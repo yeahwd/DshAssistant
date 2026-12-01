@@ -32,7 +32,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-办公桌面安装包内置本组合与本地化插件名称。
+办公桌面安装包内置本组合与本地化插件名称。本组合在 Web profile 和私有办公桌面中禁用桌面产品分析。
 
 安装版办公桌面通过专用的 workplace 模型路由从集团服务端获取目录。会话模型选择器显示本公司已获授权的模型，客户端用于调用模型的凭据仅限模型目录和推理请求使用。[集团统一模型配置](../../identity/workplace-identity/README.zh.md#use)
 

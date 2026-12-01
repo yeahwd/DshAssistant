@@ -11,7 +11,7 @@
   disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'
 
 - id: product-analytics
-  disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'
+  disabled: !!js "process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1' || ctx.get('profileContext')?.name !== 'desktop'"
 
 - id: llm-deepseek
   disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'

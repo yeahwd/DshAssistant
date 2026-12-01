@@ -862,7 +862,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'Opaque grant fingerprint or undefined if the binding cannot be verified.',
       },
       {
-        signature: 'async revokeWorkplaceGrant(id:ConnectorId,account:string,fingerprint:string,exclusive:()=>boolean,confirmed:(references:string[])=>Promise<void>):Promise<void>',
+        signature: 'async revokeWorkplaceGrant( id: ConnectorId, account: string, fingerprint: string, exclusive: () => boolean, confirmed: (references: string[]) => Promise<void>, ): Promise<void>',
         description: 'Request revocation of a pinned grant and persist an explicit provider acknowledgement.',
         parameters: [{ name: 'id', description: 'Registered connection.' }, { name: 'account', description: 'Provider account reviewed at departure.' }, { name: 'fingerprint', description: 'Pinned credential fingerprint.' }, { name: 'exclusive', description: 'Recheck live binding ownership immediately before dispatch.' }, { name: 'confirmed', description: 'Persist the provider acknowledgement before local cleanup.' }],
       },

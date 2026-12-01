@@ -32,7 +32,7 @@ The office profile also offers **Spreadsheet editor** for a supported XLSX when 
 <a id="use-this-package"></a>
 ## Use this package
 
-The Office Desktop installer includes this bundle and its translated plugin name.
+The Office Desktop installer includes this bundle and its translated plugin name. The bundle disables desktop product analytics in Web profiles and private Office Desktop.
 
 Installed Office Desktop loads the company catalog through the workplace model route. The conversation picker lists authorized models. Its inference credential grants access only to the model catalog and inference endpoint. [Group model configuration](../../identity/workplace-identity/README.md#use)
 

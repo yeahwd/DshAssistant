@@ -184,7 +184,7 @@ async workplaceGrant(id:ConnectorId,account:string):Promise<string|undefined>
  * @param exclusive Recheck live binding ownership immediately before dispatch.
  * @param confirmed Persist the provider acknowledgement before local cleanup.
  */
-async revokeWorkplaceGrant(id:ConnectorId,account:string,fingerprint:string,exclusive:()=>boolean,confirmed:(references:string[])=>Promise<void>):Promise<void>
+async revokeWorkplaceGrant( id: ConnectorId, account: string, fingerprint: string, exclusive: () => boolean, confirmed: (references: string[]) => Promise<void>, ): Promise<void>
 
 /** Remove a confirmed revoked grant only if the slot still contains the pinned credential.
  * @param id Registered connection.
