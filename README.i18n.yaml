@@ -2,33 +2,27 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
-/deepseek-harness:
-  en: f68c4f080ce55ff2
-  zh: 88a76d7f7f0b260e
-/deepseek-harness/developer-preview:
-  en: 4ef4d8a71ac143f0
-  zh: 1bfc3149ba8e5543
-/deepseek-harness/run:
-  en: 4e0248e4c6474fc6
-  zh: eb2fb8d78c7d6bc0
-/deepseek-harness/run/run-from-npm:
-  en: e22005cd42e6cbad
-  zh: 0f536f4208df1d60
-/deepseek-harness/run/run-from-source:
-  en: 819e3f7c144d0d64
-  zh: de815f040975dba7
-/deepseek-harness/community-and-support:
-  en: 20acf6451fdc869b
-  zh: d06246dd019ecef7
-/deepseek-harness/contributing:
-  en: cabc2d3e9f8898bd
-  zh: 83b6d238bae29ce3
-/deepseek-harness/development:
-  en: 803ca2b11b497bed
-  zh: 8b4071eb0e7783ef
-/deepseek-harness/citation:
-  en: 6704e9e5a8d49a91
-  zh: 85c9cdd8d56f8e9d
-/deepseek-harness/license:
-  en: 926995344fc1c72b
-  zh: c92fab5abf85932f
+/dshassistant:
+  en: a12ac9a3f421d456
+  zh: e639b97b089f48af
+/dshassistant/summary:
+  en: 6efd3b2e8930d860
+  zh: 0af13bd6d4a22368
+/dshassistant/capabilities:
+  en: 9307932d71d27902
+  zh: 0a6db68e9ca8faf3
+/dshassistant/run:
+  en: 59cff4bd3134afb9
+  zh: 17b5df11efee70c4
+/dshassistant/run/run-from-source:
+  en: 1d4cbae457f71775
+  zh: ee91096f89033714
+/dshassistant/deployment-scope:
+  en: 1a08581167252d8f
+  zh: e2dbaf9b919a4055
+/dshassistant/development:
+  en: 9e26dbcd4bfbf891
+  zh: 5f7464cc8d861528
+/dshassistant/license-and-upstream:
+  en: 39f71f386b6f8cef
+  zh: 229c1e28f834dc7a

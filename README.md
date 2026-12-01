@@ -1,77 +1,47 @@
-# DeepSeek Harness
+# DshAssistant
 
 English | [中文](README.zh.md)
 
-DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
+## Summary
 
-It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
+DshAssistant is an AI workspace for file-based office tasks and private workplace deployments. It builds on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) and its Cordis plugin architecture. Use the Web workspace to run tasks, add the Office profile for reusable assistants, or deploy the group console to govern access across companies.
 
-Documentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+## Capabilities
 
-## Developer preview
-
-DeepSeek Harness is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
-
-Review the [safety notice](SAFETY.md) before running the project.
+| Area | What you can do |
+| --- | --- |
+| Web workspace | Organize tasks by workspace, run an agent on local files, review its outputs, and reopen task history. [Web UI guide](docs/user/guide/index.md) |
+| Office profile | Configure models, create versioned experts, import skills, and use configured OAuth connections. [Office profile guide](docs/user/guide/office-profile.md) |
+| Document editing | Edit supported DOCX, XLSX, and PPTX files in working copies with a configured private ONLYOFFICE deployment. [Editor setup and file support](packages/document/document-editor-office/README.md) |
+| Group administration | Manage companies, departments, members, roles, and seats. Publish approved models and document assistants to eligible employees, and inspect usage and audit records. [Group console guide](docs/user/guide/group-console.md) |
+| Private workplace | Run document jobs on a single host and share Markdown and plain-text documents for team review. [Deployment and recovery](docs/user/guide/office-profile.md) |
 
 ## Run
 
-### Run from `npm`
-
-Install `Node.js`, then run:
-
-```sh
-npx @deepseek-ai/dsh web
-```
-
-The command starts the Web UI at `http://127.0.0.1:3080` by default and opens it in the default browser for a local launch. An SSH launch only prints the host URL because the SSH client or editor owns the local forwarded address. Pass `--no-open` to run the server without opening a browser. See [Web UI guide](docs/user/guide/index.md).
+The source checkout requires Node.js 24.9 or later, pnpm 11.28.5, and access to this repository. Review the [safety notice](SAFETY.md) before running the application.
 
 ### Run from source
 
-To run from a repository checkout:
-
 ```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
+git clone https://github.com/yeahwd/DshAssistant.git
+cd DshAssistant
 pnpm install
 pnpm run build
-pnpm dsh web
+pnpm dsh web --no-open
 ```
 
-`pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
+Open the URL printed by the launcher. Configure a model in **Settings → Models**, then add a workspace and start a task. For office-specific features, follow the [Office profile setup](docs/user/guide/office-profile.md).
 
-## Community and support
+## Deployment scope
 
-- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
-- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
-- Join <a href="https://discord.gg/4MrtZUhpxg">DeepSeek Harness Discord community</a>.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+This repository is a developer preview. Office editing requires a configured ONLYOFFICE Docs Developer deployment with Automation API access. Native Office co-editing, mobile workflows on physical devices, public distribution, and payment processing require separate qualification. [Office profile deployment guide](docs/user/guide/office-profile.md)
 
 ## Development
 
-Start with the [development guide](docs/development.md) and [architecture documentation](docs/architecture.md).
+See [architecture](docs/architecture.md) for profiles and plugin composition, the [development guide](docs/development.md) for build and test commands, and [CONTRIBUTING.md](CONTRIBUTING.md) for contribution conventions.
 
-`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets for Web and Desktop; the guide's application commands section owns the full table.
+## License and upstream
 
-For agents, follow [AGENTS.md](AGENTS.md).
+DshAssistant builds on DeepSeek Harness, developed by DeepSeek AI. Its plugin system uses [Cordis](https://github.com/cordiverse/cordis).
 
-## Citation
-
-```bibtex
-@misc{deepseek-harness2026,
-  title={DeepSeek Harness: Everything is a Plugin},
-  author={DeepSeek-AI},
-  year={2026},
-  publisher={GitHub},
-  howpublished={\url{https://github.com/deepseek-ai/deepseek-harness}},
-}
-```
-
-## License
-
-[MIT](LICENSE)
-
-Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The repository is licensed under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses.
