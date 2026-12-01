@@ -119,7 +119,13 @@ it.each([
             await page.keyboard.press('Tab')
             const focusTarget = background ? inputSection : card.getByRole('button', { name: 'Copy', exact: true })
             expect(await focusTarget.evaluate(element => document.activeElement === element)).toBe(true)
-            await page.keyboard.press('End')
+            // Native scrolling can reach the last pixel before releasing keyboard-scroll ownership.
+            await Promise.all([
+              inputSection.evaluate(element => new Promise<void>((resolve) => {
+                element.addEventListener('scrollend', () => { resolve() }, { once: true })
+              })),
+              page.keyboard.press('End'),
+            ])
             await expect.poll(() => inputSection.evaluate(element =>
               element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true)
             await page.keyboard.press('Home')

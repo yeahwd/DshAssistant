@@ -1,5 +1,7 @@
 /** `open-in-app` namespace dictionaries: the workspace split button and the document-preview path controls. */
 
+import { isMobileDevice } from '@deepseek-ai/dsh-client-ui-primitives'
+
 /** Dictionary namespace owned by this plugin. */
 export const NS = 'open-in-app'
 
@@ -39,6 +41,8 @@ const PRODUCT_NAMES = {
 
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
+  'desktop.label': '桌面端',
+  'desktop.action': '桌面端 · {action}',
   'menu.openIn': '在应用中打开',
   'menu.openInSidebar': '在侧边栏打开',
   'menu.openInFloat': '在浮窗中打开',
@@ -74,6 +78,8 @@ export const zh = {
 
 /** English dictionary, key-identical to the Chinese source of truth. */
 export const en: Record<OpenInAppKey, string> = {
+  'desktop.label': 'Desktop',
+  'desktop.action': 'Desktop · {action}',
   'menu.openIn': 'Open in',
   'menu.openInSidebar': 'Open in sidebar',
   'menu.openInFloat': 'Open in floating panel',
@@ -112,6 +118,8 @@ export type OpenInAppKey = keyof typeof zh
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  'desktop.label': 'デスクトップ',
+  'desktop.action': 'デスクトップ · {action}',
   'menu.openIn': 'アプリケーションで開く',
   'menu.openInSidebar': 'サイドバーで開く',
   'menu.openInFloat': 'フローティングパネルで開く',
@@ -147,6 +155,8 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  'desktop.label': 'Escritorio',
+  'desktop.action': 'Escritorio · {action}',
   'menu.openIn': 'Abrir con',
   'menu.openInSidebar': 'Abrir en la barra lateral',
   'menu.openInFloat': 'Abrir en un panel flotante',
@@ -181,6 +191,8 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  'desktop.label': 'Ordinateur',
+  'desktop.action': 'Ordinateur · {action}',
   'menu.openIn': 'Ouvrir avec',
   'menu.openInSidebar': 'Ouvrir dans la barre latérale',
   'menu.openInFloat': 'Ouvrir dans un panneau flottant',
@@ -215,6 +227,8 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  'desktop.label': 'Desktop',
+  'desktop.action': 'Desktop · {action}',
   'menu.openIn': 'Öffnen mit',
   'menu.openInSidebar': 'In der Seitenleiste öffnen',
   'menu.openInFloat': 'In schwebendem Panel öffnen',
@@ -249,6 +263,8 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  'desktop.label': 'Компьютер',
+  'desktop.action': 'Компьютер · {action}',
   'menu.openIn': 'Открыть с помощью',
   'menu.openInSidebar': 'Открыть на боковой панели',
   'menu.openInFloat': 'Открыть на плавающей панели',
@@ -283,6 +299,8 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  'desktop.label': 'Computador',
+  'desktop.action': 'Computador · {action}',
   'menu.openIn': 'Abrir com',
   'menu.openInSidebar': 'Abrir na barra lateral',
   'menu.openInFloat': 'Abrir em painel flutuante',
@@ -314,3 +332,12 @@ export const pt = {
   'app.filemanager': 'Arquivos',
   'app.terminal': 'Terminais',
 } satisfies Record<keyof typeof en, string>
+
+/** Label a native operation with its desktop destination on mobile devices.
+ * @param t Plugin translator.
+ * @param action Localized action on the serving desktop.
+ * @returns Visible or accessible action label.
+ */
+export function desktopActionLabel(t: (key: 'desktop.action', values: { action: string }) => string, action: string): string {
+  return isMobileDevice() ? t('desktop.action', { action }) : action
+}

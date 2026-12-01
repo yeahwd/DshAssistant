@@ -1,0 +1,50 @@
+- id: llm
+  config:
+    requireAdmission: !!js process.env.DSH_WORKPLACE_GOVERNANCE === '1'
+- id: storage-domain
+  config:
+    backend: json
+    routes:
+      workplace_group_console: sqlite
+      workplace_tenant_console: sqlite
+      workplace_governance: sqlite
+      workplace_migration: sqlite
+      workplace_model_attempts: sqlite
+      workplace_desktop_delivery: sqlite
+      workplace_objects: sqlite
+      workplace_catalog: sqlite
+      workplace_publications: sqlite
+      workplace_collaboration: sqlite
+- insert:
+    - id: workplace-sqlite
+      name: '@deepseek-ai/dsh-storage-sqlite'
+      required: true
+      config:
+        path: !!js dshHomePath('workplace.sqlite')
+        journalMode: wal
+    - id: workplace-identity
+      name: '@deepseek-ai/dsh-workplace-identity'
+      required: true
+      config:
+        groupFile: !!js process.env.DSH_WORKPLACE_GROUP_FILE
+        accountsFile: !!js process.env.DSH_WORKPLACE_ACCOUNTS_FILE
+        identityMode: !!js "process.env.DSH_WORKPLACE_OIDC_FILE ? 'oidc' : 'local'"
+        oidcFile: !!js process.env.DSH_WORKPLACE_OIDC_FILE
+        governed: !!js process.env.DSH_WORKPLACE_GOVERNANCE === '1'
+        port: !!js Number(process.env.DSH_WORKPLACE_PORT ?? 17824)
+        sessionTtlMs: 1800000
+        maxSessions: 100
+        maxBodyBytes: 8192
+    - id: workplace-connectors
+      name: '@deepseek-ai/dsh-connector'
+      required: true
+      disabled: !!js process.env.DSH_WORKPLACE_GOVERNANCE !== '1'
+      config:
+        requireAdmission: true
+        requestTimeoutMs: 30000
+        maxResultBytes: 1048576
+    - id: workplace-objects
+      name: '@deepseek-ai/dsh-storage-workplace'
+      required: true
+      config:
+        settingsFile: !!js process.env.DSH_WORKPLACE_OBJECTS_FILE

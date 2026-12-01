@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for group-console.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/group-console.md
+/:
+  en: 32ed62c38cbe16c6
+  zh: fc2dc6c75c056a8f
+/group-office-console:
+  en: 4fe4271a79454aa9
+  zh: c9f321585b9806be
+/group-office-console/summary:
+  en: ae1b5e47ce162b8b
+  zh: 5427971dae495860
+/group-office-console/daily-headquarters-administration:
+  en: 605ccbd597b3938e
+  zh: 0def358b4f8f2b15
+/group-office-console/configure-the-deployment:
+  en: 7ecc3e306fba37f9
+  zh: d75605112d6320f7
+/group-office-console/publish-a-model-to-employees:
+  en: 766d9ea25a4fab7c
+  zh: 15506c6d451dc9d2
+/group-office-console/publish-a-document-assistant:
+  en: dfe7ef29fb9e27ea
+  zh: 1f33442876544984
+/group-office-console/usage-audit-and-recovery:
+  en: 22c229a75009a228
+  zh: 546a374deaafe6ca

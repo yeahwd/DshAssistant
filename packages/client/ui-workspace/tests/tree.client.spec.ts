@@ -338,6 +338,7 @@ describe('deriveGroups', () => {
 
   it('projects the completion reminder into session and search rows (absent = false)', () => {
     const done = summary('done', 3)
+    done.projectionValues = { sessionOutcome: 'failed' }
     const plain = summary('plain', 2)
     const sessions = list(done, plain)
     const statuses: SessionStatusSnapshot = new Map([[done.id, status(undefined, { completionUnread: true })]])
@@ -347,6 +348,7 @@ describe('deriveGroups', () => {
     const doneNode = groups[0]!.sessions.find(session => session.id === done.id)!
     const plainNode = groups[0]!.sessions.find(session => session.id === plain.id)!
     expect(doneNode.completed).toBe(true)
+    expect(doneNode.outcome).toBe('failed')
     expect(plainNode.completed).toBe(false)
     expect(deriveFlat(sessions, visibleSessionIds(sessions, noArchive, 'default'), noRows, statuses)
       .find(node => node.id === done.id)!.completed).toBe(true)
@@ -355,6 +357,7 @@ describe('deriveGroups', () => {
       statuses, { items: [], hasMore: false }, 10,
     )
     expect(search.items[0]?.completed).toBe(true)
+    expect(search.items[0]?.outcome).toBe('failed')
   })
 
   it('hides subagent-origin sessions and reads direct running counts from catalogs', () => {

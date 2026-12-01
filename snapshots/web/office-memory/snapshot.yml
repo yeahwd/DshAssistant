@@ -1,0 +1,11 @@
+version: 1
+scenario: office-memory
+profile: web
+composition: web-office
+recording: authored
+platform: posix
+header:
+  class: office-memory
+  pin: true
+workspace:
+  final: true

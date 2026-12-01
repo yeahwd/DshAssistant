@@ -11,6 +11,8 @@ kind: "package-reference"
 
 在右侧 Sidebar 预览文件，并切换已注册的渲染器。Markdown 和代码支持分页文本；PDF、HTML、常见图片和表格接收完整字节；未知扩展名使用纯文本。Word 与 PowerPoint 文档在本地转换为 PDF；表格在浏览器内打开。tab 提供文件状态、渲染器选择、换行以及自动或手动重新载入。插件可在头部和不支持预览的空态中添加本地打开控件。
 
+打开工作区 MP3 或 MP4 文件后，可使用浏览器自带的控件播放。可播放的文件受浏览器编解码器与文件读取上限约束。
+
 ## 目录
 
 - [注册了什么](#what-it-registers)
@@ -44,6 +46,8 @@ kind: "package-reference"
 tab 使用 `fileAddressFor` 构造的 Session 地址，携带相对或绝对路径。路由在地址及其内容身份中保留 `.` 与 `..` 路径段，由 Host 解析。`hostFileOf(address)` 仅从地址取得 Session，不接收外部 Session 参数，也不借用当前或 Tab Session。Host 通过 Session 文件系统解析文件及关联路径，由该后端控制读取权限。任何 UI（包括 Global 组件）都共享同一完整地址的元数据。[Workspace Files README](../../api/workspace-files/README.zh.md) 定义这些规则；渲染器选择不改变导航地址。
 
 全部文本分页加载完成后，Markdown 图片通过已鉴权的 `/api/file` 路由读取绝对文件路径，以及相对于源文档所在目录的路径。相对图片等待 Host 返回文档绝对路径。URL 转义只解码一次；查询参数与片段后缀不计入文件名。HTTP(S) 图片保留原始 URL，加载失败的图片显示 alt 文本。本地图片要求应用基址为 HTTP(S) URL；图片文件不加入自动刷新依赖。
+
+路径菜单携带已加载的源文件版本。通过[文件操作](../ui-file-actions/README.zh.md)下载时会拒绝变化后的版本，并提示刷新。图片上下文菜单保存已显示的原始字节。这些操作不在磁盘中保留历史文件。
 
 <a id="how-it-reads"></a>
 ## 怎么读

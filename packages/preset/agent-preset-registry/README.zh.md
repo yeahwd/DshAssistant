@@ -25,6 +25,8 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用此包
 
+声明设置 `selectable: false` 后仍保留目录标签及显式挂载/恢复能力，但拒绝在普通切换中进入或离开其 Session。所属工作流必须检查新任务准入。通用 preset 菜单和设置会隐藏这些声明。
+
 ### 最小配置
 
 ```yaml

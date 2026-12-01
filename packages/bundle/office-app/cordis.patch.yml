@@ -1,0 +1,265 @@
+- id: ui-settings-account
+  disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'
+
+- id: account-controller
+  disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'
+
+- id: llm-deepseek-account
+  disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'
+
+- id: deepseek-account
+  disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'
+
+- id: product-analytics
+  disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'
+
+- id: llm-deepseek
+  disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'
+
+- id: llm-pi-ai
+  disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'
+
+- id: agent-default-model
+  config:
+    provider: !!js "process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1' ? 'workplace' : 'deepseek-official'"
+    model: !!js "process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1' ? (process.env.DSH_OFFICE_DEFAULT_MODEL || 'group-default') : 'deepseek-flash'"
+
+- id: llm
+  config:
+    requireAdmission: !!js process.env.DSH_WORKPLACE_GOVERNANCE === '1'
+
+- id: schedule
+  config:
+    overlapPolicy: forbid
+    missedExecutionPolicy: latest
+    deliveryFailurePolicy: pause
+
+- id: ui-brand-official
+  disabled: true
+
+- id: ui-settings-models
+  disabled: !!js process.env.DSH_OFFICE_PRIVATE_DESKTOP === '1'
+  config:
+    credentialOnboarding: false
+
+- id: agent-preset-registry
+  config:
+    default: office
+
+- insert:
+    - id: office-device-control
+      name: '@deepseek-ai/dsh-office-app'
+      required: true
+      config:
+        modelRefreshMs: 30000
+    - id: office-browser-registry
+      name: '@deepseek-ai/dsh-browser-use'
+      disabled: !!js process.env.DSH_OFFICE_BROWSER !== '1'
+    - id: office-desktop-registry
+      name: '@deepseek-ai/dsh-computer-use'
+      disabled: !!js process.platform !== 'darwin' || process.env.DSH_OFFICE_DESKTOP !== '1'
+    - id: ui-memory
+      name: '@deepseek-ai/dsh-client-ui-memory'
+    - id: personal-memory
+      name: '@deepseek-ai/dsh-personal-memory'
+      config:
+        maxEntries: 40
+        maxTextBytes: 1024
+        maxTopicBytes: 120
+        contextOrder: 100
+        protectedCredentialRefs: [DEEPSEEK_API_KEY, MINIMAX_CN_API_KEY, MINIMAX_API_KEY]
+    - id: connectors
+      name: '@deepseek-ai/dsh-connector'
+      config:
+        requireAdmission: !!js process.env.DSH_WORKPLACE_GOVERNANCE === '1'
+        requestTimeoutMs: 30000
+        maxResultBytes: 1048576
+    - id: connector-oauth
+      name: '@deepseek-ai/dsh-connector-oauth'
+      config:
+        connections: []
+        allowLoopbackHttp: false
+        requestTimeoutMs: 30000
+        attemptTimeoutMs: 300000
+        maxResponseBytes: 1048576
+    - id: connector-feishu
+      name: '@deepseek-ai/dsh-connector-feishu'
+      config:
+        connections: []
+        issuer: https://accounts.feishu.cn
+        authorizationEndpoint: https://accounts.feishu.cn/open-apis/authen/v1/authorize
+        tokenEndpoint: https://accounts.feishu.cn/oauth/v3/token
+        revocationEndpoint: https://accounts.feishu.cn/oauth/v1/revoke
+        userInfoEndpoint: https://open.feishu.cn/open-apis/authen/v1/user_info
+        apiOrigin: https://open.feishu.cn
+        allowLoopbackHttp: false
+        requestTimeoutMs: 30000
+        attemptTimeoutMs: 300000
+        maxResponseBytes: 1048576
+    - id: ui-connectors
+      name: '@deepseek-ai/dsh-client-ui-connectors'
+    - id: office-skills
+      name: '@deepseek-ai/dsh-office-skills'
+      config:
+        maxFiles: 512
+        maxBytes: 8388608
+        maxInstructionBytes: 262144
+    - id: ui-office-skills
+      name: '@deepseek-ai/dsh-client-ui-office-skills'
+    - id: office-expert-skills
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: office-experts
+    - id: office-experts
+      name: '@deepseek-ai/dsh-office-experts'
+      config:
+        instructionMaxBytes: 65536
+    - id: ui-office-experts
+      name: '@deepseek-ai/dsh-client-ui-office-experts'
+    - id: document-edit
+      name: '@deepseek-ai/dsh-document-edit'
+      config:
+        maxFileBytes: 262144
+        maxInstructionBytes: 4096
+        maxOutputTokens: 4096
+        timeoutMs: 90000
+    - id: document-editor-office
+      name: '@deepseek-ai/dsh-document-editor-office'
+      disabled: !!js "!process.env.DSH_WORD_EDITOR_ORIGIN"
+      config:
+        editorOrigin: !!js process.env.DSH_WORD_EDITOR_ORIGIN
+        deliveryOrigin: !!js process.env.DSH_WORD_DELIVERY_ORIGIN
+        secretEnv: DSH_WORD_JWT_SECRET
+        leaseMs: 3600000
+        maxFileBytes: 33554432
+        maxOpenFiles: 16
+        maxRangeCells: 256
+        maxSlideElements: 32
+        requestTimeoutMs: 30000
+    - id: ui-document-edit
+      name: '@deepseek-ai/dsh-client-ui-document-edit'
+    - id: library
+      name: '@deepseek-ai/dsh-library'
+      config:
+        teamLibraryUrl: !!js process.env.DSH_WORKPLACE_LIBRARY_URL
+    - id: library-local
+      name: '@deepseek-ai/dsh-library-local'
+      config:
+        maxSources: 100
+        maxFileBytes: 1048576
+        maxLineBytes: 4096
+        maxResults: 20
+        maxResultBytes: 65536
+        maxQueryBytes: 512
+        maxCategoryBytes: 120
+    - id: library-tools
+      name: '@deepseek-ai/dsh-library-tools'
+    - id: ui-library
+      name: '@deepseek-ai/dsh-client-ui-library'
+    - id: ui-office-home
+      name: '@deepseek-ai/dsh-client-ui-office-home'
+    - id: preset-office-team-member
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: office-team-member
+        selectable: false
+        plugins:
+          - id: member-permissions
+            name: '@deepseek-ai/dsh-office-experts/teams'
+            required: true
+            config:
+              role: member
+    - id: preset-office
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: office
+        order: 0
+        plugins:
+          - id: expert-team
+            name: '@deepseek-ai/dsh-office-experts/teams'
+            config:
+              role: coordinator
+              timeoutMs: 120000
+              members:
+                - name: analyst
+                  instruction: Extract the key facts and quantities from the brief.
+                - name: reviewer
+                  instruction: Identify inconsistencies, risks and missing evidence in the brief.
+                - name: editor
+                  instruction: Propose a concise conclusion using only the supplied material.
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: You are an office assistant powered by the {{model}} model.
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: skill-office
+            name: '@deepseek-ai/dsh-skill-office'
+            config:
+              assetRoot: !!js process.env.DSH_BUNDLED_OFFICE_SKILLS
+              cli: !!js "process.env.DSH_BUNDLED_OFFICE_CLI === '' ? false : process.env.DSH_BUNDLED_OFFICE_CLI"
+              node: !!js process.env.DSH_BUNDLED_OFFICE_NODE
+          - id: workspace-dependencies
+            name: '@deepseek-ai/dsh-tool-workspace-dependencies'
+            disabled: !!js "!(process.env.DSH_PRIMARY_RUNTIME ?? process.env.DSH_BUNDLED_PRIMARY_RUNTIME)"
+            config:
+              source: !!js "process.getBuiltinModule('node:path').resolve(process.env.DSH_PRIMARY_RUNTIME ?? process.env.DSH_BUNDLED_PRIMARY_RUNTIME ?? '')"
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: media-image
+            name: '@deepseek-ai/dsh-tool-present/media'
+            disabled: !!js process.env.DSH_OFFICE_MEDIA_IMAGE !== '1'
+            config:
+              kind: image
+              model: image-01
+              credential: MINIMAX_CN_API_KEY
+          - id: media-audio
+            name: '@deepseek-ai/dsh-tool-present/media'
+            disabled: !!js process.env.DSH_OFFICE_MEDIA_AUDIO !== '1'
+            config:
+              kind: audio
+              model: speech-02-turbo
+              credential: MINIMAX_CN_API_KEY
+          - id: media-video
+            name: '@deepseek-ai/dsh-tool-present/media'
+            disabled: !!js process.env.DSH_OFFICE_MEDIA_VIDEO !== '1'
+            config:
+              kind: video
+              model: MiniMax-Hailuo-2.3
+              credential: MINIMAX_CN_API_KEY
+              origins: [https://public-cdn-video-data-algeng.oss-cn-wulanchabu.aliyuncs.com, https://video-product.cdn.minimaxi.com, https://video-product.cdn.minimax.io, https://video-product.cdn.hailuoai.com]
+          - id: media-download
+            name: '@deepseek-ai/dsh-tool-present/media'
+            disabled: !!js process.env.DSH_OFFICE_MEDIA_DOWNLOAD !== '1'
+            config:
+              kind: download
+              origins: [https://mdn.github.io, https://interactive-examples.mdn.mozilla.net]

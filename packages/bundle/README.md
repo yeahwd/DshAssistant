@@ -25,9 +25,12 @@ This group maps the installable patch layers used by `dsh --profile`. Each packa
 | [`base`](base/README.md) | Shared core for base-backed profiles | — (patch only) |
 | [`acp-app`](acp-app/README.md) | Automation-only ACP stdio application over base | mounts the ACP bridge |
 | [`web-app`](web-app/README.md) | Browser application layer over base | mounts Web rows |
+| [`office-app`](office-app/README.md) | Optional office preset over a separate Web profile | registers the office preset |
 | [`headless`](headless/README.md) | One-shot command-line task application over base | `headless-runner` |
 | [`sdk-app`](sdk-app/README.md) | SDK JSON-RPC stdio application over base | mounts the SDK server |
 | [`sdk-minimal`](sdk-minimal/README.md) | Standalone minimal SDK application without base or Web | — (complete patch tree) |
+| [`workplace-server`](workplace-server/README.md) | Organization accounts and private object storage over base | — |
+| [`workplace-worker`](workplace-worker/README.md) | Independent document workers for a workplace server | — |
 
 In-box bundles resolve from the dsh installation; out-of-tree bundles install into a profile through `dsh plugin --profile <name> add <package>`.
 

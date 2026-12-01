@@ -1,0 +1,9 @@
+version: 1
+scenario: workplace-identity
+profile: web
+composition: web-workplace
+recording: authored
+platform: posix
+header:
+  class: workplace-identity
+  pin: true

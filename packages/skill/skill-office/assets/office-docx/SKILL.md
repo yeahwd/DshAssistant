@@ -11,6 +11,8 @@ Keep source scripts, intermediate files, and final documents in the task workspa
 
 Name Python scripts for their task, such as `edit_docx.py`; avoid module names such as `inspect.py`, `docx.py`, or `zipfile.py` that shadow imported libraries.
 
+For a Chinese quarterly report, adapt [the editable template](references/quarterly_report.py) in your workspace. Its JSON input requires `title`, `project`, `font`, `note`, and `quarters` entries with `quarter`, `revenue`, and `cost`. It refuses to overwrite an existing output.
+
 ## Create and edit
 
 For text edits, locate the target by its text or position and inspect only its runs and formatting. A title can be an ordinary paragraph without a Title style or document-property title. Update the relevant runs; assigning paragraph `.text` destroys run formatting. Save a new file unless an in-place edit is requested. For ordinary text edits, do not unzip the document, enumerate ZIP members, dump raw XML, or inspect core properties, headers, or footers unrelated to the target. Investigate these only for a concrete failure, an ambiguous target, an unsupported feature, or an explicit user requirement. Rebuilding a document can lose unsupported features.

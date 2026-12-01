@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/workflow/cloud-execution/README.md
+/:
+  en: 408a8ea490fd390d
+  zh: 6b4d4ddb782c1744
+/deepseek-ai-dsh-cloud-execution:
+  en: e11225927f7b8a3e
+  zh: 6d355b191418b73c
+/deepseek-ai-dsh-cloud-execution/summary:
+  en: 375ae702f85c31ed
+  zh: 908274d0b3d81f49
+/deepseek-ai-dsh-cloud-execution/table-of-contents:
+  en: 2ed725d94ea779e2
+  zh: 945fa8781c34a07c
+/deepseek-ai-dsh-cloud-execution/submit-and-retrieve:
+  en: 0a1d000fedea331e
+  zh: dc25d1ad63f2dbcc
+/deepseek-ai-dsh-cloud-execution/status-and-artifacts:
+  en: 46b69d8fcd936e1a
+  zh: d4509d8d6d427bd8
+/deepseek-ai-dsh-cloud-execution/internal-usage-and-reconciliation:
+  en: e9f0d7e76c82235b
+  zh: d70b1735751514a6
+/deepseek-ai-dsh-cloud-execution/lease-and-provider:
+  en: d07d7108c3cfda28
+  zh: 99464485f7acddc0
+/deepseek-ai-dsh-cloud-execution/sync-across-devices:
+  en: 0145efdd44a6c750
+  zh: 6a753506467b2be8
+/deepseek-ai-dsh-cloud-execution/mobile-workspace:
+  en: ce693913f91cd95e
+  zh: 75e1bf3b0d6496a1
+/deepseek-ai-dsh-cloud-execution/native-notifications:
+  en: fc971e40cef9640f
+  zh: b10fe27d6e78f409
+/deepseek-ai-dsh-cloud-execution/feishu-remote-assistant:
+  en: a08b831558239314
+  zh: 8edbf81782e6c9c1
+/deepseek-ai-dsh-cloud-execution/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-cloud-execution/model-experience/document-jobs:
+  en: 8b0fdc7e3dd2c7a8
+  zh: 4c35b041e9456f8d
+/deepseek-ai-dsh-cloud-execution/model-experience/document-jobs/what-the-model-sees:
+  en: e9560d64a194ea35
+  zh: 4eeef5f0fb362163
+/deepseek-ai-dsh-cloud-execution/model-experience/document-jobs/token-effect:
+  en: 5b5511048403a00e
+  zh: 7f27dc056768b822
+/deepseek-ai-dsh-cloud-execution/model-experience/document-jobs/kv-cache-effect:
+  en: ba9c3f96976eb39b
+  zh: 103dfdd798ed498d
+/deepseek-ai-dsh-cloud-execution/known-limitations-and-deferred-work:
+  en: b1b0bda3ccbe8dc9
+  zh: 8686339ef245ed96
+/deepseek-ai-dsh-cloud-execution/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

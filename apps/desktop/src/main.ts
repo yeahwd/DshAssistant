@@ -1,5 +1,9 @@
 /** Electron shell: desktop project ownership, custom protocol, windows, and lifecycle. */
 
+import { readWindowPlacement, saveWindowPlacement } from './window-placement.ts'
+import { deliveryDevice, officeOrigin, type OfficeSession } from './office-login.ts'
+import { openOfficeLogin } from './office-login-window.ts'
+import { transferOfficeData, type OfficeDataCategory } from './office-transfer.ts'
 import { installFileActions } from './file-actions.ts'
 import { configurationFailure, channelSaveFailure, configurationMessage } from './update-configuration.ts'
 import type { DesktopChannelState, DesktopChannelChangeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
@@ -8,7 +12,7 @@ import { isDesktopUpdateChannel } from './settings-file.ts'
 import type { ProductEventMap, ProductEvent } from '@deepseek-ai/dsh-client-product-analytics/types'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
 import { access, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   app,
@@ -22,6 +26,7 @@ import {
   nativeTheme,
   protocol,
   session,
+  screen,
   shell,
   type IpcMainInvokeEvent,
   type MenuItemConstructorOptions,
@@ -50,6 +55,7 @@ import { OperationJournal } from './operation-journal.ts'
 import { runOperationReportJob, type OperationReportJobResult } from './operation-report-job.ts'
 import { openWelcomeWindow } from './welcome-window.ts'
 import { WELCOME_IPC, needsWelcome, type WelcomeNotice } from './welcome-api.ts'
+import { desktopRpc, readDesktopLanguage } from './desktop-host-settings.ts'
 import { connectDesktopWelcome, type DesktopWelcomeBackend } from './welcome-backend.ts'
 import { DesktopUpdateJournal } from './update-journal.ts'
 import { DesktopUpdatePreparationError } from './update-error.ts'
@@ -71,6 +77,10 @@ import { DesktopUpdateOverlays } from './update-overlay.ts'
 import { DesktopQuitConfirmation } from './quit-confirmation.ts'
 import { DesktopTray } from './tray.ts'
 import { DesktopBackgroundNotice } from './background-notice.ts'
+
+const officeProduct = process.env.DSH_DESKTOP_AUTH_MODE === 'workplace'
+const productName = officeProduct ? 'DSH Office' : 'DeepSeek Harness'
+const officeRoot = officeProduct ? (process.env.DSH_OFFICE_HOME?.trim() || join(app.getPath('home'), '.dsh-office')) : undefined
 
 let focusPrimaryWindow = (): void => {}
 let stopForRecovery = async (): Promise<void> => { await stopOperationReports() }
@@ -95,7 +105,7 @@ const rendererConsole = new RendererConsoleTail()
 app.setAppLogsPath()
 
 function currentDesktopLocale(): ReturnType<typeof resolveDesktopLocale> {
-  return resolveDesktopLocale(windowsLanguage ?? app.getLocale())
+  return resolveDesktopLocale(windowsLanguage ?? app.getLocale(), productName)
 }
 /** Quit without the task confirmation; the caller has already decided the application must stop. */
 function quitWithoutConfirmation(): void {
@@ -103,6 +113,10 @@ function quitWithoutConfirmation(): void {
   app.quit()
 }
 const recovery = new DesktopFatalRecovery({
+  ...(officeProduct ? { copySummary: async (source: CrashReportSource, cause: 'address-in-use' | 'startup-error') => {
+    await clipboard.writeText(JSON.stringify({ product: productName, version: app.getVersion(), platform: process.platform,
+      architecture: process.arch, source, cause }))
+  } } : {}),
   messages: () => currentDesktopLocale().messages,
   show: options => dialog.showMessageBox(options),
   stop: () => { shuttingDown = true; return stopForRecovery() },
@@ -260,10 +274,11 @@ function platformLoginUrl(authorizeUrl: string): string {
   return url.href
 }
 
-function createWindow(preload: string, show = false, primary = false): BrowserWindow {
+function createWindow(preload: string, show = false, primary = false, browserSession?: Electron.Session): BrowserWindow {
   const window = new BrowserWindow({
     width: 1280,
     height: 820,
+    ...(officeProduct && primary ? readWindowPlacement(app.getPath('userData'), screen.getAllDisplays().map(display => display.workArea)) : {}),
     minWidth: 520,
     minHeight: 600,
     show,
@@ -285,6 +300,7 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
     } : {}),
     webPreferences: {
       preload,
+      ...(browserSession ? { session: browserSession } : {}),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -293,6 +309,12 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
       devTools: true,
     },
   })
+  if (officeProduct && primary) {
+    const savePlacement = () => { saveWindowPlacement(app.getPath('userData'), window.getNormalBounds()) }
+    window.on('close', savePlacement)
+    window.on('resized', savePlacement)
+    window.on('moved', savePlacement)
+  }
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (['http:', 'https:'].includes(new URL(url).protocol)) void shell.openExternal(url)
     return { action: 'deny' }
@@ -369,7 +391,8 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
   return window
 }
 
-async function main(): Promise<void> {
+async function main(officeAccount?: OfficeSession): Promise<void> {
+  const browserSession = officeAccount ? session.fromPartition('persist:workplace-' + officeAccount.directory) : session.defaultSession
   const desktopSettings = await readDesktopSettings(app.getPath('userData'))
   void pruneCrashReports(app.getPath('logs'))
   const journalDirectory = process.env.DSH_DESKTOP_UPDATE_JOURNAL_DIR
@@ -381,7 +404,7 @@ async function main(): Promise<void> {
     ? developmentPrimaryRuntime()
     : join(process.resourcesPath, 'runtime', 'primary-runtime')
   const activeProject = paths.profile
-  const manager = new DesktopProjectManager(paths, resources)
+  const manager = new DesktopProjectManager(paths, resources, officeProduct)
   // Dock and Finder launches inherit only launchd's environment; every Host shares one login-shell read.
   const loginShellRead = new AbortController()
   // The probe runs in its own process group, which outlives Desktop unless the read is aborted.
@@ -393,7 +416,18 @@ async function main(): Promise<void> {
     return result.environment
   })
   let hostEnvironment: NodeJS.ProcessEnv = process.env
-  const prepareHostEnvironment = async (): Promise<void> => { hostEnvironment = await loginShell }
+  const prepareHostEnvironment = async (): Promise<void> => {
+    hostEnvironment = { ...await loginShell }
+    if (!officeAccount) return
+    delete hostEnvironment.DSH_OFFICE_MODEL_TOKEN
+    delete hostEnvironment.DSH_OFFICE_DEFAULT_MODEL
+    const access = await officeAccount.modelAccess()
+    if (access) {
+      hostEnvironment.DSH_OFFICE_MODEL_ORIGIN = access.origin
+      hostEnvironment.DSH_OFFICE_MODEL_TOKEN = access.token
+      hostEnvironment.DSH_OFFICE_DEFAULT_MODEL = access.defaultModel
+    }
+  }
   let quitting = false
   let startup: Promise<void> | undefined
   let workspaceRecovery: Promise<void> | undefined
@@ -431,7 +465,7 @@ async function main(): Promise<void> {
     ...(channelState?.error === undefined ? {} : { configurationError: channelState.error }) })
   const systemLanguages = app.getPreferredSystemLanguages()
   let locale = windowsLanguage === undefined
-    ? resolveDesktopStartupLocale(null, systemLanguages) : resolveDesktopLocale(windowsLanguage)
+    ? resolveDesktopStartupLocale(null, systemLanguages, productName) : resolveDesktopLocale(windowsLanguage, productName)
   windowsLanguage = locale.id
   let mandatoryPolicy: DesktopMandatoryUpdatePolicy | undefined
   let mandatoryUI: DesktopMandatoryUpdateWindow | undefined
@@ -476,12 +510,13 @@ async function main(): Promise<void> {
     messages: () => currentDesktopLocale().messages,
     show: ordinaryMessageBox,
   })
-  const appPreload = fileURLToPath(new URL('./preload-app.cjs', import.meta.url))
+  const appPreload = fileURLToPath(new URL(officeProduct ? './preload-office-app.cjs' : './preload-app.cjs', import.meta.url))
   const applicationUrl = `${SCHEME}://app/`
   let hostUrl: string | undefined
   let hostCookie: string | undefined
   const browserGuests = new DesktopBrowserGuests(() => hostUrl)
   let injections: readonly unknown[] = []
+  let readLanguage: (() => Promise<string | null>) | undefined
   let welcomeBackend: DesktopWelcomeBackend | undefined
   let reportedLaunch = false
   let analyticsEnabled = false
@@ -519,7 +554,7 @@ async function main(): Promise<void> {
     navigation = next
     return next.promise
   }
-  const platformView = new DesktopPlatformView(join(app.getAppPath(), 'lib', 'preload-platform-account.cjs'),
+  const platformView = officeProduct ? undefined : new DesktopPlatformView(join(app.getAppPath(), 'lib', 'preload-platform-account.cjs'),
     () => locale.id === 'zh-CN' ? 'zh_CN' : 'en_US', process.platform === 'win32' ? 'win32' : 'darwin',
     owner => isMandatory() || updateOverlays.input(owner).blocked)
   const backend = new DesktopBackendController((onFailure) => {
@@ -527,7 +562,7 @@ async function main(): Promise<void> {
     const host = new DesktopHostProcess(resources.node, resources.dsh, activeProject,
       hostInspectPort, { ...hostEnvironment, DSH_CLIENT_VERSION: desktopClientVersion() }, onFailure,
       primaryRuntime,
-      resources, (next) => { platformView.setSession(next) }, (record) => {
+      resources, (next) => { platformView?.setSession(next) }, (record) => {
         operationJournal ??= new OperationJournal(join(app.getPath('userData'), 'plugin-operations'), {
           segmentBytes: 256 * 1024, recordBytes: 4096, queuedBytes: 64 * 1024,
         })
@@ -539,51 +574,58 @@ async function main(): Promise<void> {
         const cookie = await authenticateWebHost(ready.url)
         hostCookie = cookie
         hostUrl = ready.url
-        void removeLegacyHostCookies(session.defaultSession.cookies, ready.url)
+        void removeLegacyHostCookies(browserSession.cookies, ready.url)
           .catch((error: unknown) => { console.error('desktop: legacy Host cookie cleanup failed', error) })
         if (ready.injections === undefined) throw new Error('Desktop Host did not provide boot injections')
         injections = ready.injections
-        welcomeBackend = connectDesktopWelcome(ready.url, cookie)
-        analyticsEnabled = await welcomeBackend.analyticsEnabled().catch(() => false)
-        if (!reportedLaunch) { reportedLaunch = true; void track('desktop_app_launch', {}) }
-        stopAccount?.()
-        const accountBackend = welcomeBackend.account
-        stopAccount = accountBackend.watch((state) => {
-          if (quitting) return
-          if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
-          const attempt = state.attempt
-          if (attempt?.phase === 'waiting-browser' && attempt.authorizeUrl !== undefined && openedAttempt !== attempt.id) {
-            openedAttempt = attempt.id
-            void shell.openExternal(platformLoginUrl(attempt.authorizeUrl)).catch(() => undefined)
-          }
-          if ((attempt?.phase === 'failed' || attempt?.phase === 'expired') && returnedAttempt !== attempt.id) {
-            returnedAttempt = attempt.id
-            focusPrimaryWindow()
-          }
-          if (state.status === 'credential-stored' && attempt?.phase === 'succeeded' && welcomeWindow !== undefined) void enterWorkspace({ activate: false }).catch(() => undefined)
-          if (previousAccountStatus === 'credential-stored' && state.status === 'signed-out') {
-            void readWelcomeState().then(async (value) => {
-              if (needsWelcome(value) && !quitting) {
-                enteredWorkspace = false
-                await showWelcome()
-                if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
-              }
-              return undefined
-            }).catch(() => undefined)
-          }
-          previousAccountStatus = state.status
-        }, () => {
-          // The stream reconnects; a transport failure does not change account state.
-        }, () => {
-          void readWelcomeState().then(async (value) => {
-            if (!needsWelcome(value) || quitting) return
-            pendingWelcomeNotice = 'session-expired'
-            enteredWorkspace = false
-            await showWelcome()
-            const state = await accountBackend.state()
+        if (officeProduct) {
+          const invoke = desktopRpc(ready.url, cookie)
+          readLanguage = () => readDesktopLanguage(invoke)
+        } else {
+          welcomeBackend = connectDesktopWelcome(ready.url, cookie)
+          const publicBackend = welcomeBackend
+          readLanguage = () => publicBackend.readLocalePreference()
+          analyticsEnabled = await welcomeBackend.analyticsEnabled().catch(() => false)
+          if (!reportedLaunch) { reportedLaunch = true; void track('desktop_app_launch', {}) }
+          stopAccount?.()
+          const accountBackend = welcomeBackend.account
+          stopAccount = accountBackend.watch((state) => {
+            if (quitting) return
             if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
-          }).catch(() => undefined)
-        }, (enabled) => { analyticsEnabled = enabled })
+            const attempt = state.attempt
+            if (attempt?.phase === 'waiting-browser' && attempt.authorizeUrl !== undefined && openedAttempt !== attempt.id) {
+              openedAttempt = attempt.id
+              void shell.openExternal(platformLoginUrl(attempt.authorizeUrl)).catch(() => undefined)
+            }
+            if ((attempt?.phase === 'failed' || attempt?.phase === 'expired') && returnedAttempt !== attempt.id) {
+              returnedAttempt = attempt.id
+              focusPrimaryWindow()
+            }
+            if (state.status === 'credential-stored' && attempt?.phase === 'succeeded' && welcomeWindow !== undefined) void enterWorkspace({ activate: false }).catch(() => undefined)
+            if (previousAccountStatus === 'credential-stored' && state.status === 'signed-out') {
+              void readWelcomeState().then(async (value) => {
+                if (needsWelcome(value) && !quitting) {
+                  enteredWorkspace = false
+                  await showWelcome()
+                  if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
+                }
+                return undefined
+              }).catch(() => undefined)
+            }
+            previousAccountStatus = state.status
+          }, () => {
+            // The stream reconnects; a transport failure does not change account state.
+          }, () => {
+            void readWelcomeState().then(async (value) => {
+              if (!needsWelcome(value) || quitting) return
+              pendingWelcomeNotice = 'session-expired'
+              enteredWorkspace = false
+              await showWelcome()
+              const state = await accountBackend.state()
+              if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
+            }).catch(() => undefined)
+          }, (enabled) => { analyticsEnabled = enabled })
+        }
       },
       stop: async () => {
         analyticsEnabled = false
@@ -726,7 +768,7 @@ async function main(): Promise<void> {
         if (stillActive && !active) throw new DesktopUpdatePreparationError('tasks-changed', locale.messages.updateTasksChanged)
         mandatoryUI?.preparingRestart(stillActive)
         // The embedded Platform document holds credentials issued by the Host that is about to stop.
-        await platformView.closeAndWait()
+        await platformView?.closeAndWait()
         await disposeFileDrag().catch((error: unknown) => { console.error(error) })
         requireCleanStop = true
         updateStopFailure = undefined
@@ -785,7 +827,7 @@ async function main(): Promise<void> {
     window.once('closed', () => { resolve() })
   })
 
-  protocol.handle(SCHEME, (request) => {
+  const serveApplication = (request: Request) => {
     const url = new URL(request.url)
     // Shell-owned documents live in the application bundle and never pass through the Host.
     if (url.hostname === 'shell') return serveWebDocument(request, join(app.getAppPath(),
@@ -801,10 +843,14 @@ async function main(): Promise<void> {
       return forwardWebRequest(request, hostUrl, hostCookie)
     }
     return Promise.resolve(new Response(null, { status: 404 }))
-  })
+  }
+  if (officeAccount) {
+    browserSession.protocol.handle(SCHEME, serveApplication)
+    protocol.handle(SCHEME, request => new URL(request.url).hostname === 'shell' ? serveApplication(request) : new Response(null, { status: 403 }))
+  } else protocol.handle(SCHEME, serveApplication)
 
   installDesktopDirectoryPicker(() => mainWindow)
-  installMicrophonePermissions(session.defaultSession, () => mainWindow?.webContents)
+  installMicrophonePermissions(browserSession, () => mainWindow?.webContents)
   const shortcuts = installDesktopShortcuts(() => mainWindow, app.getPath('userData'),
     process.platform === 'darwin' ? 'macos' : process.platform === 'win32' ? 'windows' : 'linux', () => { refreshApplicationMenu() }, window => updateOverlays.input(window))
   app.on('will-quit', () => { shortcuts.dispose() })
@@ -834,7 +880,7 @@ async function main(): Promise<void> {
     return browserGuests.release(event.sender, lease)
   })
 
-  session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['ws://127.0.0.1/*', 'wss://127.0.0.1/*'] }, (details, callback) => {
+  browserSession.webRequest.onBeforeSendHeaders({ urls: ['ws://127.0.0.1/*', 'wss://127.0.0.1/*'] }, (details, callback) => {
     if (hostUrl === undefined || hostCookie === undefined || details.webContentsId !== mainWindow?.webContents.id) {
       callback({})
       return
@@ -853,21 +899,27 @@ async function main(): Promise<void> {
       || !event.senderFrame.url.startsWith('dsh-app://app/')) throw new Error('Rejected Platform command')
     return owner
   }
-  installFileActions(assertMainApplication, () => hostUrl)
-  ipcMain.on(PLATFORM_IPC.bootstrap, (event) => {
-    try { event.returnValue = platformView.bootstrap(event) }
-    catch { event.returnValue = null }
-  })
-  ipcMain.handle(PLATFORM_IPC.open, (event, page: unknown, bounds: unknown) => {
-    const owner = assertMainApplication(event)
-    if (page !== 'usage' && page !== 'top-up') throw new Error('Invalid Platform page')
-    return platformView.open(owner, page, platformBounds(bounds))
-  })
-  ipcMain.handle(PLATFORM_IPC.bounds, (event, bounds: unknown) => {
+  if (officeAccount) ipcMain.handle(DESKTOP_IPC.officeMember, (event) => {
     assertMainApplication(event)
-    platformView.setBounds(platformBounds(bounds))
+    return officeAccount.member
   })
-  ipcMain.handle(PLATFORM_IPC.close, (event) => { assertMainApplication(event); platformView.close() })
+  installFileActions(assertMainApplication, () => hostUrl, browserSession)
+  if (platformView) {
+    ipcMain.on(PLATFORM_IPC.bootstrap, (event) => {
+      try { event.returnValue = platformView.bootstrap(event) }
+      catch { event.returnValue = null }
+    })
+    ipcMain.handle(PLATFORM_IPC.open, (event, page: unknown, bounds: unknown) => {
+      const owner = assertMainApplication(event)
+      if (page !== 'usage' && page !== 'top-up') throw new Error('Invalid Platform page')
+      return platformView.open(owner, page, platformBounds(bounds))
+    })
+    ipcMain.handle(PLATFORM_IPC.bounds, (event, bounds: unknown) => {
+      assertMainApplication(event)
+      platformView.setBounds(platformBounds(bounds))
+    })
+    ipcMain.handle(PLATFORM_IPC.close, (event) => { assertMainApplication(event); platformView.close() })
+  }
   // Only the main window may synchronize its palette with the native material.
   ipcMain.on(DESKTOP_IPC.nativeThemeSet, (event, source: unknown) => {
     if (mainWindow === undefined || event.sender !== mainWindow.webContents) return
@@ -878,18 +930,18 @@ async function main(): Promise<void> {
       || new URL(event.senderFrame.url).origin !== new URL(applicationUrl).origin) {
       throw new Error('desktop welcome: rejected locale request from an unowned frame')
     }
-    if (welcomeBackend === undefined) throw new Error('desktop welcome: backend unavailable')
-    return { languages: systemLanguages, preference: await welcomeBackend.readLocalePreference() }
+    if (!readLanguage) throw new Error('Desktop Host is unavailable')
+    return { languages: systemLanguages, preference: await readLanguage() }
   })
   ipcMain.on(DESKTOP_IPC.localeChanged, (event, next: unknown) => {
     const window = mainWindow
     if (window === undefined || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame
       || typeof next !== 'string') return
-    const current = resolveDesktopStartupLocale(next, systemLanguages)
+    const current = resolveDesktopStartupLocale(next, systemLanguages, productName)
     writeDesktopLocaleCache(app.getPath('userData'), current.id)
     if (current.id === locale.id) return
     locale = current
-    platformView.notifyLocaleChanged()
+    platformView?.notifyLocaleChanged()
     windowsLanguage = locale.id
     refreshApplicationMenu()
   })
@@ -931,21 +983,23 @@ async function main(): Promise<void> {
     assertProductSender(event)
     return readDeviceInfo()
   })
-  ipcMain.handle(DESKTOP_IPC.onboardingApiKey, async (event) => {
-    assertProductSender(event)
-    return (await readWelcomeState()).hasApiKey
-  })
-  ipcMain.on(DESKTOP_IPC.onboardingActive, (event, active: unknown) => {
-    const window = mainWindow
-    if (window === undefined || window.isDestroyed() || event.sender !== window.webContents
-      || event.senderFrame !== window.webContents.mainFrame
-      || !event.senderFrame.url.startsWith(`${SCHEME}://app/`) || typeof active !== 'boolean') return
-    window.setMinimumSize(active ? 960 : 520, 600)
-    if (active) {
-      const { width, height } = window.getBounds()
-      if (width < 960) window.setSize(960, height)
-    }
-  })
+  if (!officeProduct) {
+    ipcMain.handle(DESKTOP_IPC.onboardingApiKey, async (event) => {
+      assertProductSender(event)
+      return (await readWelcomeState()).hasApiKey
+    })
+    ipcMain.on(DESKTOP_IPC.onboardingActive, (event, active: unknown) => {
+      const window = mainWindow
+      if (window === undefined || window.isDestroyed() || event.sender !== window.webContents
+        || event.senderFrame !== window.webContents.mainFrame
+        || !event.senderFrame.url.startsWith(`${SCHEME}://app/`) || typeof active !== 'boolean') return
+      window.setMinimumSize(active ? 960 : 520, 600)
+      if (active) {
+        const { width, height } = window.getBounds()
+        if (width < 960) window.setSize(960, height)
+      }
+    })
+  }
   ipcMain.handle(DESKTOP_IPC.updatesOpen, async (event) => {
     assertProductSender(event)
     await openUpdatePrompt()
@@ -1131,7 +1185,7 @@ async function main(): Promise<void> {
   const applicationIconPath = development ? join(app.getAppPath(), 'resources', 'icon-windows.png')
     : join(process.resourcesPath, 'icon.png')
   app.setAboutPanelOptions({
-    applicationName: 'DeepSeek Harness',
+    applicationName: productName,
     applicationVersion: app.getVersion(),
     // The release has no separate build number; omit Electron's bundle version.
     version: '',
@@ -1173,6 +1227,32 @@ async function main(): Promise<void> {
       { role: 'hideOthers', label: currentDesktopLocale().messages.hideOtherApplications },
       { role: 'unhide', label: currentDesktopLocale().messages.showAllApplications }, { type: 'separator' }]
     : []
+  const transferMenus = (): MenuItemConstructorOptions[] => {
+    if (!officeProduct) return []
+    const messages = currentDesktopLocale().messages
+    const groups = { sessions: messages.officeSessions, settings: messages.officeSettings, workspace: messages.officeWorkspace }
+    const choose = async (title: string): Promise<string | undefined> => {
+      const result = await dialog.showOpenDialog({ title, properties: ['openDirectory'] })
+      return result.canceled ? undefined : result.filePaths[0]
+    }
+    const copy = async (operation: 'export' | 'import', category: OfficeDataCategory): Promise<void> => {
+      const source = operation === 'import' || category === 'workspace' ? await choose(groups[category])
+        : category === 'sessions' ? join(paths.profile, '..', '..', 'sessions') : app.getPath('userData')
+      if (!source) return
+      const parent = await choose(messages.officeDestination)
+      if (!parent) return
+      const path = await transferOfficeData(operation, category, source, parent)
+      await dialog.showMessageBox({ message: messages.officeSaved, detail: path })
+    }
+    return (['export', 'import'] as const).map(operation => ({
+      label: operation === 'export' ? messages.officeExport : messages.officeImport,
+      submenu: (['sessions', 'workspace', 'settings'] as const).map(category => ({
+        label: groups[category], click: () => { void copy(operation, category).catch(() => {
+          dialog.showErrorBox(groups[category], messages.officeFailed)
+        }) },
+      })),
+    }))
+  }
   const applicationItems = (): MenuItemConstructorOptions[] => [
     // Windows has no system About panel; Electron's fallback is a plain
     // message box, so the shell shows its own dimmed dialog instead.
@@ -1182,7 +1262,16 @@ async function main(): Promise<void> {
       : { label: currentDesktopLocale().messages.aboutMenu, role: 'about' },
     { type: 'separator' },
     { label: currentDesktopLocale().messages.checkUpdatesMenu, click: () => { void openUpdatePrompt(true) } },
-    ...process.platform === 'darwin' || process.platform === 'win32'
+    ...officeAccount ? [{ label: locale.messages.officeLogout + ' · ' + officeAccount.member.user, click: () => {
+      void quitConfirmation.confirm().then((approved) => {
+        if (approved && !quitting) {
+          app.relaunch({ args: process.argv.slice(1).filter(value => value !== '--dsh-office-verification-lost') })
+          quitWithoutConfirmation()
+        }
+      }).catch((error: unknown) => { reportFatal(error, 'main') })
+    } }] : [],
+    ...transferMenus(),
+    ...!officeProduct && (process.platform === 'darwin' || process.platform === 'win32')
       ? [{ label: currentDesktopLocale().messages.cliCommandMenu, click: () => { void commandManager.show() } }] : [],
     { type: 'separator' },
     ...development ? [
@@ -1293,7 +1382,7 @@ async function main(): Promise<void> {
     }
   }
   const createMainWindow = (): BrowserWindow => {
-    const window = createWindow(appPreload, false, true)
+    const window = createWindow(appPreload, false, true, browserSession)
     mainWindow = window
     browserGuests.bind(window, (guest, name) => shortcuts.attachGuest(window, guest, name))
     shortcuts.attach(window)
@@ -1363,7 +1452,7 @@ async function main(): Promise<void> {
     }
   }
   let openingWelcome: Promise<void> | undefined
-  const showWelcome = (): Promise<void> => {
+  const showWelcome = officeProduct ? () => Promise.resolve() : (): Promise<void> => {
     if (quitting) return Promise.resolve()
     if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) {
       if (!welcomeWindow.isVisible()) void track('auth_page_view', {})
@@ -1426,9 +1515,13 @@ async function main(): Promise<void> {
   }
   const openInitialWindow = async (): Promise<void> => {
     if (quitting || recovery.active) return
-    const state = await readWelcomeState()
+    if (!readLanguage) throw new Error('Desktop Host is unavailable')
+    const state = officeProduct
+      ? { loggedIn: true, hasApiKey: false, localePreference: await readLanguage() }
+      : await readWelcomeState()
+    if (officeAccount && !await officeAccount.active()) { endWorkplaceSession(); return }
     if (isQuitting() || backend.state.phase !== 'ready') return
-    locale = resolveDesktopStartupLocale(state.localePreference, systemLanguages)
+    locale = resolveDesktopStartupLocale(state.localePreference, systemLanguages, productName)
     writeDesktopLocaleCache(app.getPath('userData'), locale.id)
     windowsLanguage = locale.id
     refreshApplicationMenu()
@@ -1456,10 +1549,11 @@ async function main(): Promise<void> {
     window.focus()
   }
 
-  if (app.isPackaged || process.env.DSH_DESKTOP_DEV_APP === '1') app.setAsDefaultProtocolClient('dsh')
+  if (app.isPackaged || process.env.DSH_DESKTOP_DEV_APP === '1') app.setAsDefaultProtocolClient(officeProduct ? 'dsh-office' : 'dsh')
   app.on('open-url', (event, url) => {
     event.preventDefault()
-    if (url === 'dsh://open' || url === 'dsh://open/') focusPrimaryWindow()
+    const scheme = officeProduct ? 'dsh-office' : 'dsh'
+    if (url === scheme + '://open' || url === scheme + '://open/') focusPrimaryWindow()
   })
 
   app.on('activate', (_event, hasVisibleWindows) => {
@@ -1469,7 +1563,57 @@ async function main(): Promise<void> {
     if (process.platform !== 'darwin') app.quit()
   })
   if (process.platform !== 'win32') powerMonitor.on('shutdown', () => { sessionEnding = true })
+  let checkingAccount = false
+  const endWorkplaceSession = (): void => {
+    if (quitting || shuttingDown) return
+    mainWindow?.hide()
+    const args = process.argv.slice(1).filter(value => value !== '--dsh-office-verification-lost')
+    app.relaunch({ args: [...args, '--dsh-office-verification-lost'] })
+    quitWithoutConfirmation()
+  }
+  let deviceId: string | undefined
+  let unmanagedZoom: number | undefined
+  const syncOfficePolicy = async () => {
+    if (!officeAccount || !app.isPackaged) return
+    deviceId ??= await deliveryDevice(app.getPath('userData'))
+    await officeAccount.syncDelivery(deviceId, process.platform + '-' + process.arch, app.getVersion(), (zoom) => {
+      if (!mainWindow || mainWindow.isDestroyed()) return undefined
+      const page = mainWindow.webContents
+      if (zoom === null) {
+        if (unmanagedZoom !== undefined) page.setZoomFactor(unmanagedZoom)
+        unmanagedZoom = undefined
+      } else {
+        unmanagedZoom ??= page.getZoomFactor()
+        page.setZoomFactor(zoom)
+      }
+      return page.getZoomFactor()
+    })
+  }
+  const verifyWorkplaceSession = async (): Promise<void> => {
+    if (!officeAccount || quitting || checkingAccount) return
+    checkingAccount = true
+    const previous = officeAccount.member
+    try {
+      if (!(await officeAccount.active())) {
+        mainWindow?.webContents.send(DESKTOP_IPC.officeMemberChanged, null)
+        endWorkplaceSession()
+      } else {
+        if (previous !== officeAccount.member)
+          mainWindow?.webContents.send(DESKTOP_IPC.officeMemberChanged, officeAccount.member)
+        await syncOfficePolicy().catch(() => {
+          console.warn('Workplace desktop policy synchronization unavailable')
+        })
+      }
+    } finally {
+      checkingAccount = false
+    }
+  }
+  const checkAccount = (): void => { void verifyWorkplaceSession() }
+  const accountTimer = officeAccount ? setInterval(checkAccount, 30_000) : undefined
+  if (officeAccount) powerMonitor.on('resume', checkAccount)
   const finishQuit = (): void => {
+    clearInterval(accountTimer)
+    if (officeAccount) powerMonitor.removeListener('resume', checkAccount)
     quitting = true
     shuttingDown = true
     updateJournal?.action('quit-requested')
@@ -1482,12 +1626,13 @@ async function main(): Promise<void> {
     updateSchedule.dispose()
     updateDialog.dispose()
     mandatoryUI?.dispose()
-    void Promise.all([stopOperationReports(), Promise.resolve(mandatoryPolicy?.dispose()).then(() => policyAuth?.dispose()),
+    void Promise.all([officeAccount?.logout() ?? Promise.resolve(), stopOperationReports(),
+      Promise.resolve(mandatoryPolicy?.dispose()).then(() => policyAuth?.dispose()),
       backend.close().then(async () => { await operationJournal?.drain(500) }, async (error: unknown) => {
         await operationJournal?.drain(500)
         throw error
       }),
-      platformView.dispose(),
+      platformView?.dispose() ?? Promise.resolve(),
       disposeFileDrag(),
     ].map(cleanup => cleanup.catch((error: unknown) => { console.error(error) })))
       .then(() => { app.quit() })
@@ -1502,7 +1647,7 @@ async function main(): Promise<void> {
       updateDialog.dispose()
       mandatoryUI?.dispose()
       // Installation preparation already awaited Platform storage cleanup.
-      void platformView.dispose().catch((error: unknown) => { console.error(error) })
+      void platformView?.dispose().catch((error: unknown) => { console.error(error) })
       return
     }
     if (quitting) return
@@ -1524,7 +1669,8 @@ async function main(): Promise<void> {
     : developmentPolicy === undefined ? undefined : JSON.parse(developmentPolicy) as unknown
   const policyConfig = resolveDesktopPolicyConfig(policyInput, !app.isPackaged)
   if (policyConfig !== undefined) {
-    if (policyConfig.authentication === 'feishu-test') {
+    if (officeProduct && policyConfig.authentication === 'feishu-test') throw new Error('Office update policy requires private deployment authentication')
+    if (!officeProduct && policyConfig.authentication === 'feishu-test') {
       policyAuth = new DesktopPolicyTestAuth(policyConfig.origin, policyConfig.allowedAuthOrigins, locale,
         () => mandatoryUI?.confirmationWindow ?? currentDialogWindow(),
         (event) => { console.info(`desktop policy authentication: ${event}`); updateJournal?.action(`policy-login-${event}`) })
@@ -1574,7 +1720,22 @@ async function main(): Promise<void> {
 
 const ownsDesktopInstance = claimDesktopSingleInstance(app, () => { focusPrimaryWindow() })
 
-if (ownsDesktopInstance) void app.whenReady().then(main).catch(async (error: unknown) => {
+async function launchDesktop(): Promise<void> {
+  if (!officeRoot) return main()
+  if (!isAbsolute(officeRoot)) throw new Error('DSH_OFFICE_HOME must be an absolute directory')
+  const origin = await officeOrigin(officeRoot, process.env.DSH_WORKPLACE_ORIGIN)
+  const login = await openOfficeLogin(currentDesktopLocale(), origin, process.argv.includes('--dsh-office-verification-lost'))
+  if (!login) { app.quit(); return }
+  const home = join(officeRoot, 'accounts', login.account.directory)
+  process.env.DSH_HOME = home
+  process.env.DSH_AGENTS_HOME = join(home, 'agents')
+  process.env.DSH_WORKSPACE_DOCUMENTS_DIRECTORY = join(home, 'workspaces')
+  process.env.DSH_OFFICE_PRIVATE_DESKTOP = '1'
+  try { await main(login.account) }
+  finally { if (!login.window.isDestroyed()) login.window.destroy() }
+}
+
+if (ownsDesktopInstance) void app.whenReady().then(launchDesktop).catch(async (error: unknown) => {
   const message = error instanceof Error ? error.message : String(error)
   console.error(error)
   const diagnosticFile = process.env.DSH_DESKTOP_DIAGNOSTIC_FILE

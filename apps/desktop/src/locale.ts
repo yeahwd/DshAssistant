@@ -63,6 +63,22 @@ export const en = {
   startupAddressInUse: 'Another DSH instance (such as dsh web or the desktop app) is running. They cannot start at the same time. Quit the other running DSH instance, then restart.',
   diagnosticTruncated: '… Error details shortened.',
   reportWrittenTo: 'Diagnostic report: {path}',
+  officeExport: 'Export a copy',
+  officeImport: 'Restore a copy',
+  officeLogin: 'Organization sign-in',
+  officeUsername: 'Username',
+  officePassword: 'Password',
+  officeDenied: 'Check your username and password or contact your administrator.',
+  officeUnavailable: 'Cannot verify your account. Check your connection to the workplace server and try again.',
+  officeOpening: 'Opening workspace…',
+  officeLogout: 'Sign out',
+  officeSessions: 'Session history',
+  officeWorkspace: 'Workspace files',
+  officeSettings: 'Desktop preferences',
+  officeDestination: 'Choose a folder for the copy',
+  officeSaved: 'Copy saved',
+  officeFailed: 'Copy failed. Check the archive, available space and folder permissions.',
+  officeDiagnostic: 'Copy diagnostic summary',
   getDiagnosticReport: 'Get diagnostic report',
   reportPending: 'The diagnostic report is still being saved. Choose Get diagnostic report to check again.',
   reportUnavailable: 'The diagnostic report could not be saved. You can provide a screenshot of this dialog when requesting support.',
@@ -256,6 +272,22 @@ export const zh = {
   startupAddressInUse: '有其他正在运行的 DSH（如其他 dsh web、桌面端），无法同时启动，请退出其他正在运行的 DSH 后重启。',
   diagnosticTruncated: '… 错误详情已截短。',
   reportWrittenTo: '诊断报告：{path}',
+  officeExport: '导出副本',
+  officeImport: '恢复副本',
+  officeLogin: '集团账号登录',
+  officeUsername: '用户名',
+  officePassword: '密码',
+  officeDenied: '请核对用户名和密码，或联系管理员确认账号状态',
+  officeUnavailable: '无法验证账号，请检查集团后台连接后重试',
+  officeOpening: '正在打开工作区…',
+  officeLogout: '退出集团账号',
+  officeSessions: '任务历史',
+  officeWorkspace: '工作区文件',
+  officeSettings: '桌面偏好设置',
+  officeDestination: '选择保存副本的文件夹',
+  officeSaved: '副本已保存',
+  officeFailed: '复制失败。请检查备份完整性、剩余空间和文件夹权限。',
+  officeDiagnostic: '复制诊断摘要',
   getDiagnosticReport: '获取诊断报告',
   reportPending: '诊断报告仍在保存，可点击“获取诊断报告”再次检查。',
   reportUnavailable: '诊断报告未能保存，反馈问题时可提供此窗口的截图。',
@@ -447,6 +479,22 @@ export const ja = {
   startupAddressInUse: '別の DSH インスタンス (dsh web やデスクトップアプリなど) が実行中です。同時に起動することはできません。実行中の他の DSH インスタンスを終了してから再起動してください。',
   diagnosticTruncated: '… エラー詳細は省略されています。',
   reportWrittenTo: '診断レポート: {path}',
+  officeExport: 'コピーを書き出す',
+  officeImport: 'コピーを復元',
+  officeLogin: '組織アカウントでログイン',
+  officeUsername: 'ユーザー名',
+  officePassword: 'パスワード',
+  officeDenied: 'アカウント情報を確認してください',
+  officeUnavailable: '組織サーバーに接続できません',
+  officeOpening: 'ワークスペースを開いています…',
+  officeLogout: 'ログアウト',
+  officeSessions: 'セッション履歴',
+  officeWorkspace: '作業フォルダーのファイル',
+  officeSettings: 'デスクトップ設定',
+  officeDestination: 'コピー先を選択',
+  officeSaved: 'コピーを保存しました',
+  officeFailed: 'アーカイブ、空き容量、アクセス権を確認してください。',
+  officeDiagnostic: '診断の概要をコピー',
   getDiagnosticReport: '診断レポートを取得',
   reportPending: '診断レポートを保存中です。「診断レポートを取得」を選択して再度確認してください。',
   reportUnavailable: '診断レポートを保存できませんでした。サポートへのお問い合わせ時に、このダイアログのスクリーンショットを提供できます。',
@@ -638,6 +686,22 @@ export const es = {
   startupAddressInUse: 'Se está ejecutando otra instancia de DSH (como la web de dsh o la aplicación de escritorio). No pueden empezar al mismo tiempo. Salga de la otra instancia DSH en ejecución y luego reinicie.',
   diagnosticTruncated: '… Detalles del error acortados.',
   reportWrittenTo: 'Informe de diagnóstico: {path}',
+  officeExport: 'Exportar una copia',
+  officeImport: 'Restaurar una copia',
+  officeLogin: 'Acceso de la organización',
+  officeUsername: 'Usuario',
+  officePassword: 'Contraseña',
+  officeDenied: 'Comprueba tus credenciales.',
+  officeUnavailable: 'No se puede verificar la cuenta. Revisa la conexión.',
+  officeOpening: 'Abriendo el espacio…',
+  officeLogout: 'Cerrar sesión',
+  officeSessions: 'Historial de sesiones',
+  officeWorkspace: 'Archivos de trabajo',
+  officeSettings: 'Preferencias de escritorio',
+  officeDestination: 'Elegir carpeta de destino',
+  officeSaved: 'Copia guardada',
+  officeFailed: 'Comprueba el archivo, el espacio disponible y los permisos.',
+  officeDiagnostic: 'Copiar resumen del diagnóstico',
   getDiagnosticReport: 'Obtener informe de diagnóstico',
   reportPending: 'El informe de diagnóstico se está guardando. Seleccione Obtener informe de diagnóstico para volver a comprobarlo.',
   reportUnavailable: 'No se pudo guardar el informe de diagnóstico. Puede proporcionar una captura de pantalla de este diálogo al solicitar asistencia.',
@@ -829,6 +893,22 @@ export const fr = {
   startupAddressInUse: "Une autre instance DSH (telle que le Web dsh ou l'application de bureau) est en cours d'exécution. Ils ne peuvent pas démarrer en même temps. Quittez l'autre instance DSH en cours d'exécution, puis redémarrez.",
   diagnosticTruncated: '… Détails de l’erreur raccourcis.',
   reportWrittenTo: 'Rapport de diagnostic : {path}',
+  officeExport: 'Exporter une copie',
+  officeImport: 'Restaurer une copie',
+  officeLogin: 'Connexion à l’organisation',
+  officeUsername: 'Identifiant',
+  officePassword: 'Mot de passe',
+  officeDenied: 'Vérifiez vos identifiants.',
+  officeUnavailable: 'Connexion au serveur impossible.',
+  officeOpening: 'Ouverture de l’espace…',
+  officeLogout: 'Se déconnecter',
+  officeSessions: 'Historique des sessions',
+  officeWorkspace: 'Fichiers de travail',
+  officeSettings: 'Préférences du bureau',
+  officeDestination: 'Choisir le dossier de destination',
+  officeSaved: 'Copie enregistrée',
+  officeFailed: 'Vérifiez l’archive, l’espace disponible et les autorisations.',
+  officeDiagnostic: 'Copier le résumé du diagnostic',
   getDiagnosticReport: 'Obtenir le rapport de diagnostic',
   reportPending: 'Le rapport de diagnostic est en cours d’enregistrement. Sélectionnez Obtenir le rapport de diagnostic pour vérifier à nouveau.',
   reportUnavailable: 'Le rapport de diagnostic n’a pas pu être enregistré. Vous pouvez fournir une capture d’écran de cette boîte de dialogue lorsque vous contactez l’assistance.',
@@ -1020,6 +1100,22 @@ export const de = {
   startupAddressInUse: 'Eine andere DSH-Instanz (z. B. dsh Web oder die Desktop-App) wird ausgeführt. Sie können nicht gleichzeitig starten. Beenden Sie die andere laufende DSH-Instanz und starten Sie sie neu.',
   diagnosticTruncated: '… Fehlerdetails gekürzt.',
   reportWrittenTo: 'Diagnosebericht: {path}',
+  officeExport: 'Kopie exportieren',
+  officeImport: 'Kopie wiederherstellen',
+  officeLogin: 'Organisationsanmeldung',
+  officeUsername: 'Benutzername',
+  officePassword: 'Passwort',
+  officeDenied: 'Bitte Zugangsdaten prüfen.',
+  officeUnavailable: 'Verbindung zum Organisationsserver prüfen.',
+  officeOpening: 'Arbeitsbereich wird geöffnet…',
+  officeLogout: 'Abmelden',
+  officeSessions: 'Sitzungsverlauf',
+  officeWorkspace: 'Arbeitsbereichsdateien',
+  officeSettings: 'Desktop-Einstellungen',
+  officeDestination: 'Zielordner auswählen',
+  officeSaved: 'Kopie gespeichert',
+  officeFailed: 'Archiv, freien Speicher und Ordnerberechtigungen prüfen.',
+  officeDiagnostic: 'Diagnoseübersicht kopieren',
   getDiagnosticReport: 'Diagnosebericht abrufen',
   reportPending: 'Der Diagnosebericht wird noch gespeichert. Wählen Sie „Diagnosebericht abrufen“, um ihn erneut zu prüfen.',
   reportUnavailable: 'Der Diagnosebericht konnte nicht gespeichert werden. Sie können bei einer Supportanfrage einen Screenshot dieses Dialogs bereitstellen.',
@@ -1211,6 +1307,22 @@ export const ru = {
   startupAddressInUse: 'Другой экземпляр DSH (например, веб-приложение dsh или настольное приложение) запущен. Они не могут начаться одновременно. Закройте другой работающий экземпляр DSH, а затем перезапустите.',
   diagnosticTruncated: '… Подробности об ошибках сокращены.',
   reportWrittenTo: 'Диагностический отчет: {path}',
+  officeExport: 'Экспортировать копию',
+  officeImport: 'Восстановить копию',
+  officeLogin: 'Вход в организацию',
+  officeUsername: 'Имя пользователя',
+  officePassword: 'Пароль',
+  officeDenied: 'Проверьте имя пользователя и пароль.',
+  officeUnavailable: 'Проверьте соединение с сервером организации.',
+  officeOpening: 'Открытие рабочего пространства…',
+  officeLogout: 'Выйти',
+  officeSessions: 'История сеансов',
+  officeWorkspace: 'Файлы рабочей области',
+  officeSettings: 'Настройки приложения',
+  officeDestination: 'Выберите папку назначения',
+  officeSaved: 'Копия сохранена',
+  officeFailed: 'Проверьте архив, свободное место и разрешения папки.',
+  officeDiagnostic: 'Скопировать сводку диагностики',
   getDiagnosticReport: 'Получить диагностический отчет',
   reportPending: 'Диагностический отчет еще сохраняется. Выберите «Получить диагностический отчет», чтобы проверить еще раз.',
   reportUnavailable: 'Не удалось сохранить диагностический отчет. При обращении в службу поддержки можно приложить снимок экрана этого диалогового окна.',
@@ -1402,6 +1514,22 @@ export const pt = {
   startupAddressInUse: 'Outra instância DSH (como dsh web ou aplicativo de desktop) está em execução. Eles não podem começar ao mesmo tempo. Saia da outra instância DSH em execução e reinicie.',
   diagnosticTruncated: '… Detalhes do erro reduzidos.',
   reportWrittenTo: 'Relatório de diagnóstico: {path}',
+  officeExport: 'Exportar uma cópia',
+  officeImport: 'Restaurar uma cópia',
+  officeLogin: 'Acesso da organização',
+  officeUsername: 'Usuário',
+  officePassword: 'Senha',
+  officeDenied: 'Confira seu usuário e sua senha.',
+  officeUnavailable: 'Verifique a conexão com o servidor da organização.',
+  officeOpening: 'Abrindo o espaço…',
+  officeLogout: 'Sair',
+  officeSessions: 'Histórico de sessões',
+  officeWorkspace: 'Arquivos do espaço de trabalho',
+  officeSettings: 'Preferências do aplicativo',
+  officeDestination: 'Escolher pasta de destino',
+  officeSaved: 'Cópia salva',
+  officeFailed: 'Verifique o arquivo, o espaço livre e as permissões da pasta.',
+  officeDiagnostic: 'Copiar resumo do diagnóstico',
   getDiagnosticReport: 'Obter relatório de diagnóstico',
   reportPending: 'O relatório de diagnóstico ainda está sendo salvo. Selecione Obter relatório de diagnóstico para verificar novamente.',
   reportUnavailable: 'Não foi possível salvar o relatório de diagnóstico. Você pode fornecer uma captura de tela desta caixa de diálogo ao solicitar suporte.',
@@ -1537,30 +1665,32 @@ export interface DesktopLocale {
   readonly messages: DesktopMessages
 }
 
-/** Resolve Electron's locale to one shipped Desktop dictionary. */
-export function resolveDesktopLocale(locale: string): DesktopLocale {
+/** Resolve the selected language with the installed product name in native dialogs. */
+export function resolveDesktopLocale(locale: string, productName = 'DeepSeek Harness'): DesktopLocale {
   const primary = locale.toLowerCase().split('-')[0]
-  if (primary !== undefined && Object.hasOwn(dictionaries, primary)) {
-    const id = primary as keyof typeof dictionaries
-    return { id: id === 'zh' ? 'zh-CN' : id, messages: dictionaries[id] }
-  }
-  return { id: 'en', messages: en }
+  const id = primary && Object.hasOwn(dictionaries, primary) ? primary as keyof typeof dictionaries : 'en'
+  const original = dictionaries[id]
+  const messages = productName === 'DeepSeek Harness' ? original : Object.fromEntries(
+    Object.entries(original).map(([key, value]) => [key, value.replaceAll('DeepSeek Harness', productName)]),
+  ) as DesktopMessages
+  return { id: id === 'zh' ? 'zh-CN' : id, messages }
 }
 
 /**
  * Choose a built-in dictionary from the shared preference, then ordered OS languages.
  * @param preference - explicit locale.preference, or null when no language was selected.
  * @param languages - operating-system languages in preference order.
+ * @param productName - Name of the installed product.
  * @returns the supported dictionary, falling back to English.
  */
-export function resolveDesktopStartupLocale(preference: string | null, languages: readonly string[]): DesktopLocale {
+export function resolveDesktopStartupLocale(preference: string | null, languages: readonly string[], productName = 'DeepSeek Harness'): DesktopLocale {
   const selected = preference?.toLowerCase()
-  if (selected !== undefined && Object.hasOwn(dictionaries, selected)) return resolveDesktopLocale(selected)
+  if (selected !== undefined && Object.hasOwn(dictionaries, selected)) return resolveDesktopLocale(selected, productName)
   for (const language of languages) {
     const primary = language.toLowerCase().split('-')[0]
-    if (primary !== undefined && Object.hasOwn(dictionaries, primary)) return resolveDesktopLocale(primary)
+    if (primary !== undefined && Object.hasOwn(dictionaries, primary)) return resolveDesktopLocale(primary, productName)
   }
-  return resolveDesktopLocale('en')
+  return resolveDesktopLocale('en', productName)
 }
 
 /** Replace named placeholders in one locale-owned message. */

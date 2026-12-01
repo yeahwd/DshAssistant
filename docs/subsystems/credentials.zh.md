@@ -220,6 +220,13 @@ abstract modifyRecord( key: CredentialKey, mutate: (current: CredentialRecord | 
  * @param key - the record to remove.
  */
 abstract deleteRecord(key: CredentialKey): Promise<void>
+
+/** Delete only the credential matching the pinned grant, under the storage writer lock.
+ * @param _key Credential slot.
+ * @param _matches Synchronous comparison against the current record.
+ * @returns Whether a matching record was removed.
+ */
+async deleteMatchingRecord(_key: CredentialKey,_matches:(record:CredentialRecord)=>boolean):Promise<boolean>
 ```
 
 Source: [`packages/credentials/credentials/src/index.ts`](../../packages/credentials/credentials/src/index.ts)

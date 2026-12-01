@@ -15,6 +15,7 @@ kind: "package-reference"
 
 - [使用本包](#use-this-package)
 - [理解实现](#understand-the-implementation)
+- [扩展分发](#catalog)
 - [模型体验](#model-experience)
 - [已知限制与延期工作](#known-limitations-and-deferred-work)
 - [开发备注](#dev-note)
@@ -101,6 +102,11 @@ Host 使用进程的 `fetch` 获取，因此配置的出站代理生效，并拒
 `marketInstallTarget` 构建安装参数：npm 为 `name@version` 加该版本的 registry，Git 为 `git+<url>.git#<commit>`，包位于子目录时追加 `&path:/<path>`。
 
 -----
+
+<a id="catalog"></a>
+## 扩展分发
+
+从[工作区扩展分发服务](../../storage/storage-workplace/README.zh.md#catalog)获取格式 1 的 `/catalog/index.json`，在「发现」中添加完整地址。包详情展示所选仓库和 DSH 兼容性。发布或撤回后可刷新索引，查看服务当前提供的版本。
 
 <a id="model-experience"></a>
 ## 模型体验

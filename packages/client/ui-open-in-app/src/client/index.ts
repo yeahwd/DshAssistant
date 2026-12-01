@@ -1,4 +1,6 @@
-import { IconFolderOpenOutlineRegular, IconCopyOutlineRegular, IconPanelLeftOutlineRegular, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import {
+  isMobileDevice, IconFolderOpenOutlineRegular, IconCopyOutlineRegular, IconPanelLeftOutlineRegular, IconRightUpOutlineRegular,
+} from '@deepseek-ai/dsh-client-ui-primitives'
 import { ContextMenuApplicationIcon, registerContextMenus } from './context-menus.tsx'
 import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
 /**
@@ -81,7 +83,7 @@ export function apply(ctx: ClientContext): void {
     return session?.cwd && appId !== undefined ? { appId, path: session.cwd } : undefined
   }
   ctx.effect(() => ctx.shortcuts.register({
-    id: 'workspace.openLocal' as ShortcutCommandId, label: () => t('open.tooltip'), aliases: ['open workspace locally', 'open in app'],
+    id: 'workspace.openLocal' as ShortcutCommandId, label: () => isMobileDevice() ? t('desktop.action', { action: t('path.open') }) : t('open.tooltip'), aliases: ['open workspace locally', 'open in app'],
     defaults: {
       'desktop:macos': { code: 'KeyO', modifiers: ['primary', 'alt'] },
       'desktop:windows': { code: 'KeyO', modifiers: ['primary', 'alt'] },

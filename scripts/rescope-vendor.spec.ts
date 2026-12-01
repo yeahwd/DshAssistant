@@ -1,7 +1,7 @@
 /** Recorded npm evidence stays intact while authored files and exact edits remain checked. */
 
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -26,12 +26,33 @@ it('lists the complete eligible corpus when tracked paths exceed one MiB', () =>
     const blob = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: root, env, input: '', encoding: 'utf8' }).trim()
     const paths = Array.from({ length: 12_000 }, (_, i) => `packages/example/src/${String(i).padStart(5, '0')}-${'x'.repeat(80)}.ts`)
     expect(Buffer.byteLength(paths.join('\0'))).toBeGreaterThan(1024 * 1024)
-    // Index-only entries exercise Git's complete output without creating thousands of source files.
+    mkdirSync(join(root, 'packages/example/src'), { recursive: true })
+    for (const path of paths) writeFileSync(join(root, path), '')
     const entries = [...paths, 'scripts/dependency-catalog/package-lock.json']
     execFileSync('git', ['update-index', '--index-info'], {
       cwd: root, env, input: entries.map(path => `100644 ${blob}\t${path}\n`).join(''),
     })
     expect(listRescopeFiles(root, env)).toEqual(paths)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('omits deleted tracked paths while checking their indexed rename destinations', () => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-rescope-rename-'))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+    !['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE'].includes(key.toUpperCase())))
+  try {
+    execFileSync('git', ['init', '--quiet'], { cwd: root, env })
+    writeFileSync(join(root, 'old path.ts'), "import 'cordis'\n")
+    writeFileSync(join(root, 'retained.ts'), "import '@deepseek-ai/cordis'\n")
+    execFileSync('git', ['add', 'old path.ts', 'retained.ts'], { cwd: root, env })
+    renameSync(join(root, 'old path.ts'), join(root, 'new path.ts'))
+    execFileSync('git', ['add', 'new path.ts'], { cwd: root, env })
+    const files = listRescopeFiles(root, env)
+    expect(files).toEqual(['new path.ts', 'retained.ts'])
+    expect(files.filter(file => rescopeText(readFileSync(join(root, file), 'utf8'), file).lines > 0))
+      .toEqual(['new path.ts'])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -85,6 +106,11 @@ describe('exactEditState', () => {
 
 describe('product identifiers', () => {
   it.each([
+    'scripts/gen-tool-catalog.ts',
+    'docs/tool-catalog.md',
+    'docs/tool-catalog.zh.md',
+    'docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.md',
+    'docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.zh.md',
     'apps/cli/tests/optional-bundle-transitions.e2e.ts',
     'apps/web/tests/agent-preset-selection.e2e.ts',
     'apps/web/tests/developer-tools-settings.e2e.ts',
@@ -180,6 +206,17 @@ describe('product identifiers', () => {
     const file = 'docs/subsystems/extensions.md'
     const text = "The `cordis` preset.\n```ts\nconst preset = 'cordis'\nimport {\n  Context,\n} from 'cordis'\n```\n"
     const scoped = "The `cordis` preset.\n```ts\nconst preset = 'cordis'\nimport {\n  Context,\n} from '@deepseek-ai/cordis'\n```\n"
+    expectRoundTrip(file, text, scoped, 1)
+  })
+
+  it.each([
+    ['scripts/gen-tool-catalog.ts', "const preset = 'cordis'\nimport { Context } from 'cordis'\n"],
+    ['docs/tool-catalog.md', "The `cordis` preset.\n```ts\nimport { Context } from 'cordis'\n```\n"],
+    ['docs/tool-catalog.zh.md', "`cordis` 预设。\n```ts\nimport { Context } from 'cordis'\n```\n"],
+    ['docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.md', "The `cordis` preset.\n```ts\nimport { Context } from 'cordis'\n```\n"],
+    ['docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.zh.md', "`cordis` 预设。\n```ts\nimport { Context } from 'cordis'\n```\n"],
+  ])('still rejects an upstream module reference in %s', (file, text) => {
+    const scoped = text.replace("from 'cordis'", "from '@deepseek-ai/cordis'")
     expectRoundTrip(file, text, scoped, 1)
   })
 

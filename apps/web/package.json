@@ -73,9 +73,22 @@
     "@deepseek-ai/dsh-experimental-cot-translation-bundle": "workspace:*",
     "@deepseek-ai/dsh-experimental-worktree": "workspace:*",
     "@deepseek-ai/dsh-experimental-plugin-market-bundle": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge-bundle": "workspace:*"
+    "@deepseek-ai/dsh-experimental-forge-bundle": "workspace:*",
+    "@deepseek-ai/dsh-credentials": "workspace:*",
+    "@deepseek-ai/dsh-personal-memory": "workspace:*",
+    "@deepseek-ai/dsh-document-editor-office": "workspace:*",
+    "@deepseek-ai/dsh-document-edit": "workspace:*",
+    "@deepseek-ai/dsh-library": "workspace:*",
+    "@deepseek-ai/dsh-library-local": "workspace:*",
+    "@deepseek-ai/dsh-library-tools": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-document-edit": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-library": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-message-quotes": "workspace:*"
+    "@deepseek-ai/dsh-message-quotes": "workspace:*",
+    "@deepseek-ai/dsh-connector": "workspace:*",
+    "@deepseek-ai/dsh-connector-oauth": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-connectors": "workspace:*",
+    "@deepseek-ai/dsh-connector-feishu": "workspace:*"
   }
 }

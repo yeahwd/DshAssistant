@@ -218,7 +218,9 @@ export function TextPreview({
 
   const frame = {
     path: displayPath,
-    pathTrigger: getTriggerProps({ kind: 'file', value: { sessionId, path: displayPath, paneId: panel.id, ...(line === undefined ? {} : { line }) } }),
+    pathTrigger: getTriggerProps({ kind: 'file', value: { sessionId, path: displayPath, paneId: panel.id,
+      ...(selected === undefined || current?.version === undefined ? {} : { version: current.version }),
+      ...(line === undefined ? {} : { line }) } }),
     useTabInfo,
     renderFactorySlot,
   }

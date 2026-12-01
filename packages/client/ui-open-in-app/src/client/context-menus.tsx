@@ -12,7 +12,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { OpenInAppController } from './controller.ts'
 import { fileAddressFor, resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
 import type { OpenInAppPathController } from './open-path.ts'
-import type { OpenInAppKey } from './locales.ts'
+import { desktopActionLabel, type OpenInAppKey } from './locales.ts'
 import type { OpenInAppToastSource } from './open-toast.tsx'
 
 /**
@@ -30,7 +30,7 @@ export function registerContextMenus(
   directories: OpenInAppController,
   report: OpenInAppToastSource['report'],
 ): void {
-  const fileManager = () => t(directories.apps.getSnapshot()?.includes('finder') ? 'menu.finder' : 'menu.reveal')
+  const fileManager = () => desktopActionLabel(t, t(directories.apps.getSnapshot()?.includes('finder') ? 'menu.finder' : 'menu.reveal'))
   const open = async (path: string, action: 'open' | 'reveal', application?: string): Promise<void> => {
     report(await paths.openPath(path, action, application))
   }
@@ -99,7 +99,7 @@ export function registerContextMenus(
         { id: 'float', icon: { key: 'open-in-app.float' }, label: t('menu.openInFloat'), disabled: !available, run: openIn('float') },
         { id: 'reveal', icon: { key: 'open-in-app.reveal' }, label: fileManager(), disabled: !desktop,
           ...absolutePath === undefined ? {} : { run: () => open(absolutePath, 'reveal') } },
-        { id: 'open', label: application ? t('open.title', { app: application.name }) : t('menu.defaultApp'),
+        { id: 'open', label: desktopActionLabel(t, application ? t('open.title', { app: application.name }) : t('menu.defaultApp')),
           icon: { key: 'open-in-app.application', ...application?.icon ? { src: application.icon } : {} },
           disabled: application === undefined,
           ...absolutePath === undefined || application === undefined ? {} : { run: () => open(absolutePath, 'open', application.id) } },

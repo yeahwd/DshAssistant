@@ -25,6 +25,8 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用此包
 
+可选字段 `selectable` 默认允许普通选择。对于独立启动工作流拥有的版本，可将其设为 `false`；注册表仍保留显式挂载及 Session 恢复能力。
+
 ```yaml
 - id: agent-preset-registry
   name: '@deepseek-ai/dsh-agent-preset-registry'

@@ -6,6 +6,7 @@
  * @module @deepseek-ai/dsh/dump-config
  */
 
+import { officeDeviceOverlay } from './office-device-overlay.ts'
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
@@ -58,6 +59,8 @@ export function collectConfigDumpLayers(
     patches: layer.patches,
   }))
   if (!defaultOnly) {
+    const devices = officeDeviceOverlay()
+    if (devices.length) layers.push({ label: 'Office device providers', patches: devices })
     if (existsSync(loaded.patchPath)) {
       layers.push({ label: loaded.patchPath, patches: loaded.patches })
     }

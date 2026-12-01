@@ -10,6 +10,12 @@ description: "Desktop 在原生应用中运行 Harness 工作区。本参考文�
 
 Desktop 在原生应用中运行 Harness 工作区。本参考文档说明应用行为、开发与集成；打包、Windows 签名和发布指南分别维护构建与发布操作。
 
+打包时设置 `DSH_DESKTOP_PRODUCT=office` 可选择 DSH Office。办公版单独保存安装、工作区、profile 和代理文件，并使用独立更新源。
+
+办公版每次启动时使用集团后台账号和密码登录，也接受该账号已配发的访问密钥。管理地址来自 `$DSH_OFFICE_HOME/workplace.json` 的 `origin`，默认数据目录为 `~/.dsh-office`；`DSH_WORKPLACE_ORIGIN` 优先。未设置地址时使用 workplace-server 默认回环入口 `http://127.0.0.1:17824`。跨机器部署使用受信任的 HTTPS 源地址。密码不落盘，会话仅存于主进程内存。客户端在打开工作区、系统唤醒及运行期间每 30 秒检查成员身份；无法验证时关闭工作区并回到登录。应用菜单可退出集团账号。左下角显示后台核验的用户名、所属公司和角色。侧栏收起时，悬停头像可查看详情。办公安装包仅包含集团登录流程。[原版本数据迁移](../../docs/upgrade-guide/v0.2.2-rc.1/office-workplace-login/guide.zh.md)。
+
+集团办公客户端的对话模型由[管理台](../../packages/identity/workplace-identity/README.zh.md#use)统一发布并按公司授权。登录后可在对话模型选择器中查看；目录定期刷新。客户端通过集团服务调用模型，上游密钥由服务端保存。
+
 ## 目录
 
 - [应用概览](#application-overview)
@@ -26,6 +32,8 @@ Desktop 在原生应用中运行 Harness 工作区。本参考文档说明应用
 - [底层开发覆盖项](#low-level-development-overrides)
 - [已知限制](#known-limitations)
 - [开发备注](#dev-note)
+
+打包的办公客户端向集团管理台上报运行版本，窗口确认应用指定缩放比例后另行上报策略回执。交付页按安装实例显示最近一次上报。
 
 <a id="application-overview"></a>
 

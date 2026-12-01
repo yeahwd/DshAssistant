@@ -73,3 +73,11 @@ export interface WelcomeAuthentication {
 export function needsWelcome(authentication: WelcomeAuthentication): boolean {
   return !authentication.loggedIn && !authentication.hasApiKey
 }
+
+/** Display-safe private sign-in bridge. The session handle stays in the main process. */
+export interface OfficeLoginApi extends DesktopLocale {
+  readonly verificationLost: boolean
+  readonly origin: string
+  /** @param user Workplace account. @param password Password or access key. @returns Localized result selector. */
+  signIn(user: string, password: string): Promise<'accepted' | 'denied' | 'unavailable'>
+}

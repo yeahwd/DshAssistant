@@ -1,0 +1,55 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/identity/workplace-identity/README.md
+/:
+  en: c801a101740761f8
+  zh: 9bbeaff4a1b2393e
+/deepseek-ai-dsh-workplace-identity:
+  en: 4456233a4d703917
+  zh: 784cc0e08f3aa452
+/deepseek-ai-dsh-workplace-identity/summary:
+  en: 56495e1d006d6735
+  zh: 4436b07678dd2b63
+/deepseek-ai-dsh-workplace-identity/table-of-contents:
+  en: 7e662ec31d1cbd53
+  zh: 4e9a428d174cbfa6
+/deepseek-ai-dsh-workplace-identity/run-the-local-account-service:
+  en: a97aaeacaf9b5a52
+  zh: 4d277a8fc500d9e8
+/deepseek-ai-dsh-workplace-identity/run-the-local-account-service/members-delegation-and-eligibility:
+  en: b71f2e207e511e50
+  zh: 9912cffe45533edc
+/deepseek-ai-dsh-workplace-identity/run-the-local-account-service/departments-workbooks-seats-and-visibility:
+  en: addf496f9995b763
+  zh: 001ef213ebe2fbb2
+/deepseek-ai-dsh-workplace-identity/run-the-local-account-service/identity-sources-and-open-applications:
+  en: 73e4c00b04829c39
+  zh: e666a1b0fd12d5cc
+/deepseek-ai-dsh-workplace-identity/run-the-local-account-service/group-managed-models:
+  en: 22381b7007dbbe07
+  zh: a1b37cdf65b304e2
+/deepseek-ai-dsh-workplace-identity/resource-access-and-recovery:
+  en: 24b8219189eb5a0f
+  zh: 1104eece88a27c97
+/deepseek-ai-dsh-workplace-identity/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-workplace-identity/model-experience/organization-membership:
+  en: f8075ad4e5e08c0c
+  zh: d873e25e1284319a
+/deepseek-ai-dsh-workplace-identity/model-experience/organization-membership/what-the-model-sees:
+  en: c23f6532cf870ce5
+  zh: 429120a05975526b
+/deepseek-ai-dsh-workplace-identity/model-experience/organization-membership/token-effect:
+  en: cb708d946cbfdd21
+  zh: d59bfcd52a838be2
+/deepseek-ai-dsh-workplace-identity/model-experience/organization-membership/kv-cache-effect:
+  en: 0fff098744e2c61d
+  zh: 14eb9873892377b6
+/deepseek-ai-dsh-workplace-identity/known-limitations-and-deferred-work:
+  en: 0cfdbdacf03847be
+  zh: e7b71b0b12441d6b
+/deepseek-ai-dsh-workplace-identity/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

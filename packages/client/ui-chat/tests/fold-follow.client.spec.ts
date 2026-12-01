@@ -128,6 +128,22 @@ function fixture(layout: { earlier: number; later: number; top: number; followin
 /** The row is partly on screen: content above the reading line never slides back, so room remains. */
 const VISIBLE_ROW = { earlier: 600, later: 0, top: 2_000, following: true }
 
+it('keeps a closing row below the reader visible while its occupied space shrinks', async () => {
+  const h = fixture({ earlier: 600, later: 500, top: 500, following: false })
+  h.viewport.motion.collapse(h.row, () => { h.row.hidden = true; h.grow(1_100) })
+  await Promise.resolve()
+  runFrameCount(7)
+  expect(Number.parseFloat(h.row.style.height)).toBeGreaterThan(0)
+  expect(Number.parseFloat(h.row.style.height)).toBeLessThan(1_800)
+  expect(h.row.style.opacity).toBe('1')
+  expect(h.row.style.translate).toBe('')
+  expect(h.list.scrollTop).toBe(500)
+  runFrames()
+  expect(h.row.hidden).toBe(true)
+  expect(h.list.scrollTop).toBe(500)
+  expect(h.reading.followingTail).toBe(false)
+})
+
 it('lands a following reader at the tail and lets content growth consume the room it keeps', async () => {
   const h = fixture(VISIBLE_ROW)
   await h.close()

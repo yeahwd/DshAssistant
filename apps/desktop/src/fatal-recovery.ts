@@ -6,6 +6,7 @@ import { formatDesktopMessage, type DesktopMessages } from './locale.ts'
 import { desktopErrorState } from './startup-error.ts'
 
 interface RecoveryOperations {
+  copySummary?(source: CrashReportSource, cause: 'address-in-use' | 'startup-error'): Promise<void>
   messages(): DesktopMessages
   show(options: MessageBoxOptions): Promise<MessageBoxReturnValue>
   stop(): Promise<void>
@@ -81,6 +82,7 @@ export class DesktopFatalRecovery {
         : [messages.exitApplication, messages.restartApplication, messages.disableThirdPartyPlugins]
       const reportButton = this.reportState.kind === 'failed' ? undefined : buttons.length
       if (reportButton !== undefined) buttons.push(messages.getDiagnosticReport)
+      const copyButton = this.operations.copySummary ? buttons.push(messages.officeDiagnostic) - 1 : undefined
       const { response } = await this.operations.show({
         type: 'error',
         title: messages.startupFailed,
@@ -93,6 +95,11 @@ export class DesktopFatalRecovery {
         cancelId: 0,
         noLink: true,
       })
+      if (response === copyButton && this.operations.copySummary) {
+        try { await this.operations.copySummary(source, addressInUse ? 'address-in-use' : 'startup-error') }
+        catch (error) { console.error('desktop diagnostic clipboard unavailable', error); message = messages.welcomeAuthCopyFailed }
+        continue
+      }
       if (response === reportButton) {
         await this.waitForReport(report)
         if (this.reportState.kind === 'ready') {

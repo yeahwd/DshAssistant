@@ -60,11 +60,13 @@ function migrateProfileSettings(projectDir: string): void {
 export class DesktopProjectManager {
   /**
    * @param paths - Electron-owned package state and reserved desktop profile paths.
-   * @param runtime - location of the bundled application runtime.
+   * @param runtime - Location of the bundled application runtime.
+   * @param office - Include the packaged Office bundle on first launch.
    */
   constructor(
     readonly paths: DesktopPaths,
     readonly runtime: { readonly dsh: string },
+    private readonly office = false,
   ) {}
 
   /**
@@ -84,7 +86,7 @@ export class DesktopProjectManager {
       // Validation only: an unreadable or mismatched runtime descriptor stops preparation before the Host starts.
       readDesktopRuntime(this.runtime.dsh)
       migrateProfileSettings(this.paths.profile)
-      createPluginProfile(this.paths.profile)
+      createPluginProfile(this.paths.profile, this.office)
       removeLinkProjections(this.paths.profile)
     })
   }
@@ -169,7 +171,11 @@ export function createDevelopmentProjectMetadata(projectDir: string, release: De
   writeFileSync(join(projectDir, 'pnpm-workspace.yaml'), workspaceFile(), { mode: 0o600 })
 }
 
-/** Create the first external plugin profile without running a package manager. */
-export function createPluginProfile(projectDir: string): void {
-  initProfile(projectDir, WEB_PROFILE.bundles)
+/**
+ * Create the initial profile without overwriting the user's bundle selection.
+ * @param projectDir - External Desktop profile directory.
+ * @param office - Seed the Office bundle after Web.
+ */
+export function createPluginProfile(projectDir: string, office = false): void {
+  initProfile(projectDir, office ? [...WEB_PROFILE.bundles, '@deepseek-ai/dsh-office-app'] : WEB_PROFILE.bundles)
 }

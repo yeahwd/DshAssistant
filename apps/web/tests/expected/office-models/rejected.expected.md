@@ -1,0 +1,14 @@
+- text: "Connection check: reply with MODEL-CONNECTION-OK. Do not use tools or change files. {{clock}}"
+- button "Copy"
+- status: Failed
+- button "Failed" [disabled] [expanded]
+- button "Injected context"
+- status:
+  - text: This turn failedAPI key rejected. Update it in Settings > Models and retry.
+  - code: AUTH
+- textbox "Message or run a task, / commands, @ files or sessions"
+- button "Add files or run commands"
+- 'button "Access mode, current: Workspace Write"': Workspace Write
+- button "Select model, current rejected": rejected
+- button "Send message" [disabled]
+- text: 1 turns 1 steps

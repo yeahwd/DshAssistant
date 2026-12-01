@@ -24,6 +24,7 @@ it.skipIf(!dataRoot || !audioPath)('prepares a real local recognizer, transcribe
     const cold = await worker.transcribe(input, new AbortController().signal)
     const warm = await worker.transcribe(input, new AbortController().signal)
     expect(cold.text.length).toBeGreaterThan(0)
+    if (process.env.DSH_SPEECH_E2E_EXPECTED_TEXT) expect(cold.text.replace(/[\p{P}\s]/gu, '')).toBe(process.env.DSH_SPEECH_E2E_EXPECTED_TEXT)
     expect(warm.text).toBe(cold.text)
     expect(warm.audioSeconds).toBeGreaterThan(0)
     await expect(worker.transcribe({ ...input, language: 'fr' }, new AbortController().signal)).rejects.toThrow('Unsupported SenseVoice language')

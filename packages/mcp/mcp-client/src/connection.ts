@@ -154,6 +154,7 @@ export function startConnection(ctx: Context, config: Config, policy: ResolvedRe
   }
 
   function clearTools(): void {
+    status.setTools([])
     for (const dispose of disposers.values()) {
       try { dispose() }
       catch (error) {
@@ -298,6 +299,7 @@ export function startConnection(ctx: Context, config: Config, policy: ResolvedRe
       try {
         await enqueueSync(record)
         if (isCurrent(record) && record.connectedAt !== undefined) {
+          status.setTools([...disposers.keys()])
           status.update({ state: 'connected', toolCount: disposers.size, connectedAt: record.connectedAt })
         }
       } catch (error) {
@@ -324,6 +326,7 @@ export function startConnection(ctx: Context, config: Config, policy: ResolvedRe
       record.wire.assertOpen()
       serverInstructions = instructions
       record.connectedAt = Date.now()
+      status.setTools([...disposers.keys()])
       status.update({ state: 'connected', toolCount: disposers.size, connectedAt: record.connectedAt })
       readiness.resolve({})
       if (failedAttempts > 0) ctx.logger.info(`${label}: reconnected and re-synced tools (attempt ${failedAttempts}/${policy.maxAttempts})`)

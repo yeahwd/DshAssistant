@@ -1,0 +1,5 @@
+{
+  "original": {"title": "季度经营报告", "revenue": [120, 150, 180], "profits": [40, 60, 70], "total": 450, "profitTotal": 170},
+  "edited": {"title": "季度经营报告（复核版）", "revenue": [135, 150, 180], "profits": [55, 60, 70], "total": 465, "profitTotal": 185},
+  "unchanged": {"project": "星河项目", "note": "请保留：负责人林宁；统计口径为含税收入。", "costs": [80, 90, 110], "sheets": ["季度数据", "保留说明"], "slides": 2, "pageBreaks": 1, "chartRevenue": [120, 150, 180]}
+}

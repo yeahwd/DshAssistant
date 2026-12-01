@@ -1,0 +1,12 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`collects three attributed reviews and keeps the board readable after one failure and one interrupt 1`] = `
+[
+  "analyst · completed",
+  "reviewer · completed",
+  "editor · completed",
+  "analyst · completed",
+  "reviewer · failed",
+  "editor · cancelled",
+]
+`;

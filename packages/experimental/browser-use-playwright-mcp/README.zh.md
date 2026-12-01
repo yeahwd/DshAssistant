@@ -1,6 +1,6 @@
 ---
 description: "通过 Playwright MCP 操作 Chromium，为每个活动 Session 保持独立浏览器状态。"
-kind: "package-reference"
+kind: "package-bundle"
 ---
 
 # @deepseek-ai/dsh-experimental-browser-use-playwright-mcp
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-通过 Playwright MCP 的上游工具检查网页并操作 Chromium。提供方在 Session 创建或恢复完成前初始化其 MCP 连接，并跨轮次保留连接。可以启动独立浏览器，也可以让一个 Session 接入已有浏览器，使用其现有标签页和登录状态。本包以实验状态发布，仅在显式挂载后启用。
+通过 Playwright MCP 的上游工具检查网页并操作 Chromium。提供方在 Session 创建或恢复完成前初始化其 MCP 连接，并跨轮次保留连接。可以启动独立浏览器，也可以让一个 Session 接入已有浏览器，使用其现有标签页和登录状态。在需要这些工具的配置中安装可选的 Playwright MCP 组件包即可启用。
 
 ## 目录
 
@@ -73,6 +73,9 @@ kind: "package-reference"
 - [Playwright MCP](https://github.com/microsoft/playwright-mcp) — 上游安装与浏览器行为。
 
 -----
+
+
+安装程序将此 Chromium 提供者作为可选组合。办公设备开关通过办公审批服务启用提供者，并使用该配置选定的浏览器可执行文件。
 
 <a id="model-experience"></a>
 ## 模型体验

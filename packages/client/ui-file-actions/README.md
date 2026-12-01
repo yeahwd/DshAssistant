@@ -43,6 +43,8 @@ Desktop downloads follow Chromium’s session and network policy. Only clipboard
 
 -----
 
+File menus capture the displayed version when the target supplies one, otherwise the version observed when the menu opens. Authorized reads require that version; a changed file produces a localized refresh notice without starting a save. Image menus with a Blob source copy and save those displayed original bytes without rereading the filesystem.
+
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 

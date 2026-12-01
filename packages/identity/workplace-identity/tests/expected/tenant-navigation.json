@@ -1,0 +1,348 @@
+[
+  {
+    "group": "组织概览",
+    "pages": [
+      {
+        "screen": "overview",
+        "title": "组织概览",
+        "view": "overview",
+        "manual": 140224
+      }
+    ]
+  },
+  {
+    "group": "企业智能体",
+    "pages": [
+      {
+        "screen": "agents",
+        "title": "智能体管理",
+        "view": "assistants",
+        "manual": 140409
+      },
+      {
+        "screen": "runtimes",
+        "title": "运行环境",
+        "view": "usage",
+        "manual": 140409
+      },
+      {
+        "screen": "agent-sessions",
+        "title": "会话管理",
+        "view": "usage",
+        "manual": 140409
+      }
+    ]
+  },
+  {
+    "group": "AI 资源管理",
+    "pages": [
+      {
+        "screen": "models",
+        "title": "模型管理",
+        "view": "policy",
+        "manual": 134418
+      },
+      {
+        "screen": "playbooks",
+        "title": "Playbook",
+        "view": "assistants",
+        "manual": 134451
+      },
+      {
+        "screen": "skills",
+        "title": "技能管理",
+        "view": "policy",
+        "manual": 134420
+      },
+      {
+        "screen": "suites",
+        "title": "套件管理",
+        "view": "policy",
+        "manual": 140494
+      },
+      {
+        "screen": "experts",
+        "title": "专家管理",
+        "view": "assistants",
+        "manual": 134421
+      },
+      {
+        "screen": "instructions",
+        "title": "自定义指令",
+        "view": "assistants",
+        "manual": 134452
+      },
+      {
+        "screen": "connectors",
+        "title": "连接器管理",
+        "view": "policy",
+        "manual": 134453
+      },
+      {
+        "screen": "buddy-apps",
+        "title": "Buddy 应用管理",
+        "view": "policy",
+        "manual": 141165
+      },
+      {
+        "screen": "knowledge",
+        "title": "知识资料",
+        "view": "knowledge",
+        "manual": null
+      }
+    ]
+  },
+  {
+    "group": "可观测中心",
+    "pages": [
+      {
+        "screen": "monitor",
+        "title": "实时监控",
+        "view": "usage",
+        "manual": 140274
+      },
+      {
+        "screen": "traces",
+        "title": "会话追踪",
+        "view": "usage",
+        "manual": 140275
+      }
+    ]
+  },
+  {
+    "group": "客户端配置",
+    "pages": [
+      {
+        "screen": "branding",
+        "title": "客户端定制",
+        "view": "delivery",
+        "manual": 139908
+      },
+      {
+        "screen": "landing",
+        "title": "默认落地页",
+        "view": "delivery",
+        "manual": 139909
+      },
+      {
+        "screen": "channels",
+        "title": "助理设置",
+        "view": "delivery",
+        "manual": 140225
+      },
+      {
+        "screen": "sharing",
+        "title": "分享与协作",
+        "view": "delivery",
+        "manual": 139910
+      },
+      {
+        "screen": "packages",
+        "title": "打包与升级",
+        "view": "delivery",
+        "manual": 140228
+      },
+      {
+        "screen": "client-features",
+        "title": "客户端功能管理",
+        "view": "delivery",
+        "manual": 140758
+      },
+      {
+        "screen": "downloads",
+        "title": "客户端获取",
+        "view": "delivery",
+        "manual": 140223
+      }
+    ]
+  },
+  {
+    "group": "安全中心",
+    "pages": [
+      {
+        "screen": "security",
+        "title": "综合管理",
+        "view": "controls",
+        "manual": 141073
+      },
+      {
+        "screen": "endpoint",
+        "title": "客户端安全",
+        "view": "controls",
+        "manual": 141074
+      }
+    ]
+  },
+  {
+    "group": "订阅与用量",
+    "pages": [
+      {
+        "screen": "subscription",
+        "title": "订阅管理",
+        "view": "overview",
+        "manual": 139897
+      },
+      {
+        "screen": "member-usage",
+        "title": "成员用量",
+        "view": "usage",
+        "manual": 139896
+      },
+      {
+        "screen": "org-usage",
+        "title": "组织用量",
+        "view": "usage",
+        "manual": 139890
+      },
+      {
+        "screen": "app-usage",
+        "title": "应用用量",
+        "view": "usage",
+        "manual": 139898
+      },
+      {
+        "screen": "ledger",
+        "title": "用量明细",
+        "view": "usage",
+        "manual": 139899
+      }
+    ]
+  },
+  {
+    "group": "数据统计",
+    "pages": [
+      {
+        "screen": "analytics",
+        "title": "研效看板",
+        "view": "usage",
+        "manual": 134450
+      },
+      {
+        "screen": "breakdown",
+        "title": "明细数据",
+        "view": "usage",
+        "manual": 139911
+      }
+    ]
+  },
+  {
+    "group": "开放与集成",
+    "pages": [
+      {
+        "screen": "applications",
+        "title": "自建应用",
+        "view": "operations",
+        "manual": 139913
+      }
+    ]
+  },
+  {
+    "group": "日志管理",
+    "pages": [
+      {
+        "screen": "admin-log",
+        "title": "管理员日志",
+        "view": "audit",
+        "manual": 134425
+      },
+      {
+        "screen": "dialogue-log",
+        "title": "对话日志",
+        "view": "audit",
+        "manual": 139912
+      }
+    ]
+  },
+  {
+    "group": "组织与成员",
+    "pages": [
+      {
+        "screen": "directory",
+        "title": "组织架构",
+        "view": "members",
+        "manual": 138246
+      },
+      {
+        "screen": "sources",
+        "title": "数据源管理",
+        "view": "access",
+        "manual": 138250
+      },
+      {
+        "screen": "auth",
+        "title": "认证源管理",
+        "view": "access",
+        "manual": 138265
+      },
+      {
+        "screen": "workbenches",
+        "title": "工作台",
+        "view": "access",
+        "manual": 140676
+      },
+      {
+        "screen": "visibility",
+        "title": "可见范围设置",
+        "view": "access",
+        "manual": 140410
+      }
+    ]
+  },
+  {
+    "group": "角色管理",
+    "pages": [
+      {
+        "screen": "roles",
+        "title": "角色管理",
+        "view": "access",
+        "manual": 134412
+      }
+    ]
+  },
+  {
+    "group": "席位管理",
+    "pages": [
+      {
+        "screen": "seats",
+        "title": "席位管理",
+        "view": "access",
+        "manual": 138273
+      }
+    ]
+  },
+  {
+    "group": "企业设置",
+    "pages": [
+      {
+        "screen": "company",
+        "title": "企业信息",
+        "view": "operations",
+        "manual": 134608
+      },
+      {
+        "screen": "proxies",
+        "title": "系统代理设置",
+        "view": "operations",
+        "manual": 138272
+      },
+      {
+        "screen": "network",
+        "title": "网络设置",
+        "view": "operations",
+        "manual": 134424
+      },
+      {
+        "screen": "meter",
+        "title": "计量设置",
+        "view": "operations",
+        "manual": 139914
+      },
+      {
+        "screen": "operations",
+        "title": "部署运维",
+        "view": "operations",
+        "manual": null
+      }
+    ]
+  }
+]

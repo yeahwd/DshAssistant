@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/schedule.md
 /host-wide-schedule:
-  en: d977861519ae2e36
-  zh: 910ba93329cfe56b
+  en: 6b882ab5ed802c4d
+  zh: 58ccc58b37cf3547
 /host-wide-schedule/durable-tasks:
-  en: 5ddc67179a897c74
-  zh: 47024e886fa70abf
+  en: 1462500f91ae36da
+  zh: eb8293d935603779
 /host-wide-schedule/storage-versioning:
-  en: ad9b7b25eebb91b3
-  zh: 6158c5cc9ef12a7f
+  en: 7a050144d91babb3
+  zh: e1ffdbba80d9a2a3
 /host-wide-schedule/recurrence-rules:
   en: f68c0b3ff09ce20e
   zh: 9fc4470739ff640c
@@ -33,8 +33,8 @@
   en: d10b60799a055427
   zh: 68d33f2f59f826b8
 /host-wide-schedule/task-management:
-  en: 7a979f8fef09af59
-  zh: 475d982686030c50
+  en: f9173d06ecd32cc1
+  zh: b0ea61a184098c44
 /host-wide-schedule/timing-edits:
   en: 93c882d1c1924527
   zh: 750b73ab93c9517a
@@ -42,7 +42,7 @@
   en: 968ae643ca6533a9
   zh: ec47298b370b2b05
 /host-wide-schedule/host-delivery:
-  en: 362e9b4c26f90b5a
+  en: afd414abb0eb1610
   zh: 37a9882fcf5bafc1
 /host-wide-schedule/historical-session-changes:
   en: 0df44daf6df88577

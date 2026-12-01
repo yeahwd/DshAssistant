@@ -25,6 +25,8 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
+连接状态句柄通过 `tools()` 返回当前注册的公开工具名，断开连接时为空。`restrictServerInstructions(ctx, names)` 在单一作用域中过滤继承的服务端指令；它要求作用域上下文，本身不限制工具执行。
+
 当模型需要像调用原生工具一样调用外部 MCP 服务器时，添加 `dsh-mcp-client`。为每台服务器指定唯一名称和传输方式。官方 SDK 优先选择可用的 2026-07-28 协议，并回退到支持的旧版协议。本地程序使用 stdio，远端服务使用 Streamable HTTP；stdio 协商会先启动临时探测进程，再启动实际服务进程。
 
 ### 最小配置

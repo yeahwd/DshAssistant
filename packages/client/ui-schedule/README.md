@@ -47,6 +47,8 @@ An open conversation's header clock remains hidden before the first successful r
 
 Time-zone enumeration and localized names use the browser's embedded ICU/CLDR data through `Intl`. There is no runtime download. The editor retains a stored alias even when enumeration omits it, and uses the system zone plus UTC when enumeration is unavailable.
 
+Manual creation offers daily review and weekly planning templates. Selecting a template fills an editable draft. New destinations offer an expert selector and save the selected expert, or the current default, explicitly. Required connection choices retain account references and remain visible when unavailable. The page explains that the device and app must keep running, and displays unconfirmed-delivery pauses before a manual retry.
+
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 

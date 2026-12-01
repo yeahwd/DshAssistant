@@ -31,6 +31,7 @@ export async function verifyMcpBrowser(
   namespace: string,
   navigate: { name: string; arguments(url: string): Record<string, unknown> },
   mode: 'launch' | 'attach',
+  testRecovery = false,
 ): Promise<void> {
   const executable = process.env.DSH_BROWSER_EXECUTABLE!
   const root = await mkdtemp(join(tmpdir(), 'dsh-browser-upstream-'))
@@ -88,6 +89,27 @@ export async function verifyMcpBrowser(
     expect(result.isError, JSON.stringify(result.content)).toBe(false)
     expect(observed.has(`/${namespace}-${mode}`)).toBe(true)
     expect(result.content.length).toBeGreaterThan(0)
+    if (testRecovery && browserConfig.mode === 'attach' && external) {
+      external.kill('SIGTERM')
+      await exited
+      const attempt = async (agent: typeof owner.agent, id: string) => executeToolFixture(ctx, { agent,
+        name: `mcp__${namespace}__${navigate.name}`, arguments: navigate.arguments(url), callId: ToolCallId(id),
+        signal: new AbortController().signal })
+      expect((await attempt(owner.agent, 'disconnected')).isError).toBe(true)
+      await owner.dispose()
+      const args = ['--headless=new', '--remote-debugging-port=' + new URL(browserConfig.endpoint).port,
+        '--user-data-dir=' + join(root, 'recovered-profile'), '--no-first-run', '--no-default-browser-check', 'about:blank']
+      external = spawn(executable, args, { stdio: 'ignore' })
+      exited = once(external, 'exit')
+      const endpoint = browserConfig.endpoint
+      await vi.waitFor(async () => { expect((await fetch(endpoint + '/json/version')).ok).toBe(true) }, { timeout: 20000 })
+      const recovered = await ctx.agents.create({ sessionId: SessionId('recovered-browser'), meta: { cwd: root } })
+      observed.clear()
+      expect((await attempt(recovered.agent, 'reconnected')).isError).toBe(false)
+      expect(observed.has(`/${namespace}-${mode}`)).toBe(true)
+      await recovered.dispose()
+      return
+    }
     await owner.dispose()
     expect(ctx.tools.schemas(owner.agent)).toEqual([])
     if (browserConfig.mode === 'attach') {

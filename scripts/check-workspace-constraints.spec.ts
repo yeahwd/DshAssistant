@@ -326,6 +326,21 @@ describe('package payload constraints', () => {
     ])
   })
 
+  it.each([
+    ['packages/bundle/workplace-worker', 'mobile-httpd.conf'],
+    ['packages/workflow/cloud-execution', 'assets/mobile.mjs'],
+    ['packages/workflow/cloud-execution', 'assets/channel.mjs'],
+    ['packages/workflow/cloud-execution', 'assets/sync.mjs'],
+    ['packages/workflow/cloud-execution', 'assets/sync-shell.mjs'],
+    ['packages/storage/storage-workplace', 'assets/library.mjs'],
+    ['packages/storage/storage-workplace', 'assets/publication.mjs'],
+  ])('requires %s to ship its runtime asset %s', (dir, asset) => {
+    const manifest = JSON.parse(readFileSync(new URL(`../${dir}/package.json`, import.meta.url), 'utf8')) as WorkspaceManifest['manifest']
+    expect(checkWorkspaceManifest({ dir, manifest })).toEqual([])
+    expect(checkWorkspaceManifest({ dir, manifest: { ...manifest, files: manifest.files!.filter(file => file !== asset) } }))
+      .toEqual([expect.stringContaining('package.json files must be')])
+  })
+
   it('accepts the Voice Input icon payload and rejects its omission', () => {
     const dir = 'packages/experimental/voice-input-bundle'
     const manifest = JSON.parse(readFileSync(new URL(`../${dir}/package.json`, import.meta.url), 'utf8')) as WorkspaceManifest['manifest']

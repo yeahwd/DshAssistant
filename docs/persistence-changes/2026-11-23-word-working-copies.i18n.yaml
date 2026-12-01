@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-11-23-word-working-copies.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-11-23-word-working-copies.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-11-23-word-working-copies:
+  en: a138c24f57ea8ff5
+  zh: ce2a7cd2017d26e4
+/2026-11-23-word-working-copies/summary:
+  en: 0346a1594dd7c0bd
+  zh: 3564b884b82b8d11
+/2026-11-23-word-working-copies/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-11-23-word-working-copies/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-11-23-word-working-copies/compatibility:
+  en: 3ab88ac052b489c3
+  zh: c72c81dbc0680a97
+/2026-11-23-word-working-copies/verification:
+  en: d807e3f31ca74ad1
+  zh: 9d85aa351e1f798f
+/2026-11-23-word-working-copies/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

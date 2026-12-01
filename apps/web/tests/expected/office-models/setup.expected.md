@@ -1,0 +1,16 @@
+- region "Verify a model":
+  - heading "Verify a model" [level=3]
+  - paragraph: Save your provider settings first; an API key is enough and an account sign-in is optional. A configured key or model list does not verify access. This check creates a separate task, sends a short real request (provider charges may apply), and selects this model as your default. Read the task result to confirm the connection.
+  - text: Model to verify
+  - combobox "Model to verify":
+    - option "DeepSeek · DeepSeek-V4-Flash"
+    - option "DeepSeek · DeepSeek-V4-Flash-Vision-Exp"
+    - option "office-check · valid" [selected]
+    - option "office-check · missing"
+    - option "office-check · rejected"
+    - option "office-check · expired"
+  - paragraph: "Images: unsupported. Use text or choose an image-capable model."
+  - paragraph: "Context capacity: 8192 tokens (input and output combined)."
+  - paragraph: "Tools: unverified. A text reply does not verify file operations; run a file task in a test workspace to check tool use."
+  - button "Create model test task"
+  - button "Refresh models"

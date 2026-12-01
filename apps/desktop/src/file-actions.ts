@@ -28,9 +28,11 @@ function saveRequest(value: unknown): { url: URL; name?: string; mediaType?: str
  * Install trusted-window original-file operations.
  * @param assertOwner - rejects shell pages, subframes, and unowned windows.
  * @param hostUrl - current application Host excluded from image reads.
+ * @param browserSession - signed-in workspace browser storage.
  */
 export function installFileActions(
   assertOwner: (event: IpcMainInvokeEvent) => BrowserWindow, hostUrl: () => string | undefined = () => undefined,
+  browserSession: Electron.Session = session.defaultSession,
 ): void {
   const timeoutMs = resolveDurationMs(process.env, 'DSH_DESKTOP_IMAGE_READ_TIMEOUT_MS', 30_000)
   const maxBytes = Number(process.env.DSH_DESKTOP_IMAGE_READ_MAX_BYTES ?? 64 * 1024 * 1024)
@@ -43,7 +45,7 @@ export function installFileActions(
     started: () => void
     item?: Electron.DownloadItem
   }>()
-  session.defaultSession.on('will-download', (_event, item, contents) => {
+  browserSession.on('will-download', (_event, item, contents) => {
     const url = item.getURLChain()[0]
     if (url === undefined || !new URL(url).hash.startsWith('#dsh-download=')) return
     const entry = pending.get(url)

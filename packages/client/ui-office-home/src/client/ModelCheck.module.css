@@ -1,0 +1,8 @@
+.check { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin-top: 12px; color: var(--dsw-alias-label-primary); }
+.check h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
+.check p, .check label { margin: 0; font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+.check p { color: var(--dsw-alias-label-secondary); }
+.check select { max-width: 100%; min-width: 0; padding: 8px; font: inherit; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-md); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions button { white-space: normal; height: auto; min-height: 36px; }
+@media (pointer: coarse) { .check select { font-size: 16px; } }

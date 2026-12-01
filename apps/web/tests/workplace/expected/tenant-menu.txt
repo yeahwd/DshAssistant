@@ -1,0 +1,68 @@
+- navigation "集团办公助手":
+  - button "组织概览"
+  - group:
+    - text: 企业智能体 Beta
+    - button "智能体管理"
+    - button "运行环境"
+    - button "会话管理"
+  - group:
+    - text: AI 资源管理
+    - button "模型管理"
+    - button "Playbook"
+    - button "技能管理"
+    - button "套件管理"
+    - button "专家管理"
+    - button "自定义指令"
+    - button "连接器管理"
+    - button "Buddy 应用管理"
+    - button "知识资料"
+  - group:
+    - text: 可观测中心
+    - button "实时监控"
+    - button "会话追踪"
+  - group:
+    - text: 客户端配置
+    - button "客户端定制"
+    - button "默认落地页"
+    - button "助理设置"
+    - button "分享与协作"
+    - button "打包与升级"
+    - button "客户端功能管理"
+    - button "客户端获取"
+  - group:
+    - text: 安全中心
+    - button "综合管理"
+    - button "客户端安全"
+  - group:
+    - text: 订阅与用量
+    - button "订阅管理"
+    - button "成员用量"
+    - button "组织用量"
+    - button "应用用量"
+    - button "用量明细"
+  - group:
+    - text: 数据统计
+    - button "研效看板"
+    - button "明细数据"
+  - group:
+    - text: 开放与集成
+    - button "自建应用"
+  - group:
+    - text: 日志管理
+    - button "管理员日志"
+    - button "对话日志"
+  - group:
+    - text: 组织与成员
+    - button "组织架构"
+    - button "数据源管理"
+    - button "认证源管理"
+    - button "可见范围设置"
+  - button "角色管理"
+  - button "席位管理"
+  - group:
+    - text: 企业设置
+    - button "企业信息"
+    - button "系统代理设置"
+    - button "网络设置"
+    - button "计量设置"
+    - button "部署运维"

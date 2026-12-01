@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/document/document-editor-office/README.md
+/:
+  en: 2f829de6c75f0417
+  zh: 2a638305f667b572
+/deepseek-ai-dsh-document-editor-office:
+  en: 5f3dd3308e23aeb2
+  zh: e15ba5fa0f032421
+/deepseek-ai-dsh-document-editor-office/summary:
+  en: 6487e92893aa448b
+  zh: edeb472f390a8140
+/deepseek-ai-dsh-document-editor-office/table-of-contents:
+  en: eb74e280172fd012
+  zh: 244dd99fe62d797e
+/deepseek-ai-dsh-document-editor-office/use-this-package:
+  en: c5e5320fd698af5b
+  zh: d3f2374fb702397d
+/deepseek-ai-dsh-document-editor-office/working-copies:
+  en: 390d045dab9d7334
+  zh: 19c84f7ada0011ad
+/deepseek-ai-dsh-document-editor-office/model-experience:
+  en: 215e7ba838619b7b
+  zh: 215e7ba838619b7b
+/deepseek-ai-dsh-document-editor-office/model-experience/selection-rewrite:
+  en: 0fe2a334545562e8
+  zh: 07418bd95b5b98e2
+/deepseek-ai-dsh-document-editor-office/model-experience/selection-rewrite/what-the-model-sees:
+  en: d8a4a569512b6bc3
+  zh: 21e307bb35c994ad
+/deepseek-ai-dsh-document-editor-office/model-experience/selection-rewrite/token-effect:
+  en: 05d2432e1dcab1b6
+  zh: 17404bde5c874e61
+/deepseek-ai-dsh-document-editor-office/model-experience/selection-rewrite/kv-cache-effect:
+  en: c0a2eeddfde496f4
+  zh: 7774619a9b607dd9
+/deepseek-ai-dsh-document-editor-office/known-limitations-and-deferred-work:
+  en: 635f1edd05318bbc
+  zh: 8a429ef80e22083e
+/deepseek-ai-dsh-document-editor-office/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

@@ -71,6 +71,11 @@ export interface WorkspaceByteRange {
 
 /** Target resolution and optional byte range for one binary file read. */
 export interface WorkspaceByteReadOptions {
+  /**
+   * Required source version when exporting a selected preview; a mismatch returns
+   * `workspace-file/changed` without bytes. Omit to read the current file.
+   */
+  readonly expectedVersion?: string
   /** Byte window; omit to read the complete file under the configured `maxFileBytes` cap. */
   readonly range?: WorkspaceByteRange
   /** Base file, absolute or workspace-relative; resolve the relative target from its directory. */
@@ -152,6 +157,8 @@ export type WorkspaceFileWatchFrame =
 
 declare module '@deepseek-ai/dsh-typert-protocol' {
   interface RemoteErrorDetailsMap {
+    /** The selected version is stale or the file changed during the read; no content is returned. */
+    'workspace-file/changed': { readonly path: string }
     /** The filesystem provider cannot initialize a watch for this target. */
     'workspace-file/watch-unsupported': { readonly path: string }
     /** No entry exists at that path inside the workspace. */

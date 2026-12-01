@@ -28,6 +28,8 @@ The catalog lists the Office router and six authoring or operation skills. Full 
 
 Mount the skill provider beside the skill registry and `dsh-tool-skill`. The provider supplies skill instructions; operation skills append absolute interpreter and CLI paths when loaded.
 
+Each authoring skill links a Chinese quarterly-report template with native editable objects. Run it with the selected Python executable, a JSON data path and a new output path. The templates refuse existing output files; spreadsheet formulas still require recalculation. Font selection and consumer rendering remain deployment-specific checks.
+
 ```yaml
 - name: '@deepseek-ai/dsh-skill-office'
 

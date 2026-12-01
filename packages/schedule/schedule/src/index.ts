@@ -22,6 +22,7 @@ import type {
   ScheduleCatalogEntry, ScheduleCreateRequest, ScheduleDeleteInactiveResult, ScheduleDeliveryHistoryRequest,
   ScheduleDeliveryHistoryResult, ScheduleEditRequest, ScheduleEditResult, ScheduleListRequest,
   ScheduleListResult, SchedulePatch, ScheduleRecord, ScheduleRunRequest, ScheduleRunResult, ScheduleSessionCreateSpec,
+  ScheduleRequirement, ScheduleRequirementChoice, SchedulePresetChoice,
   ScheduleTarget, ScheduleTargetRequest, ScheduleViewRequest, ScheduleViewResult,
 } from './types.ts'
 export type * from './client.ts'
@@ -62,6 +63,20 @@ export {
 
 declare module '@deepseek-ai/cordis' {
   interface Events {
+    /** Resolve one required resource into non-secret model context, or reject before inbox delivery.
+     * @param requirement - Persisted resource reference owned by one registered plugin.
+     * @mode waterfall
+     */
+    'schedule/requirement'(requirement: ScheduleRequirement, next: () => Promise<string>): Promise<string>
+    /** List currently selectable non-secret resource references.
+     * @mode waterfall
+     */
+    'schedule/requirements'(next: () => Promise<readonly ScheduleRequirementChoice[]>): Promise<readonly ScheduleRequirementChoice[]>
+    /** List immutable expert versions contributed by their owning plugins.
+     * @mode waterfall
+     */
+    'schedule/presets'(next: () => Promise<readonly SchedulePresetChoice[]>): Promise<readonly SchedulePresetChoice[]>
+
     /**
      * Restore a reminder's Session through its embedding's owning controller.
      * Call next() to use the Web Session controller.
@@ -78,6 +93,12 @@ declare module '@deepseek-ai/cordis' {
 
 /** Configuration for the Host Schedule domain. */
 export interface Config {
+  /** Overlap admission: `target` serializes reused Sessions; `forbid` serializes every task, including new-Session targets. */
+  overlapPolicy?: 'target' | 'forbid'
+  /** Restart handling: `latest` delivers one overdue occurrence; `skip` advances overdue tasks without delivery. */
+  missedExecutionPolicy?: 'latest' | 'skip'
+  /** `pause` persists a visible failure and stops future delivery until human recovery; `retain` keeps existing admission behavior. */
+  deliveryFailurePolicy?: 'retain' | 'pause'
   /**
    * Delivery-history window retained per task, in days; omission defaults to 30.
    * Pruning happens when an acknowledgment is appended, and `lastDelivery` is always retained.
@@ -208,6 +229,7 @@ function revisedTask(
   const { pendingDelivery, ...kept } = current
   return scheduleTaskSchema.parse({
     ...kept, record, target: nextTarget,
+    ...(patch.requirements === undefined ? {} : { requirements: patch.requirements }),
     involvedSessionIds: involved(actorSessionId, nextTarget, current.involvedSessionIds), status, updatedAt,
     ...(pendingDelivery === undefined || changedRule || retargeted ? {} : { pendingDelivery }),
   })
@@ -224,6 +246,9 @@ export class ScheduleService extends TypertRemoteService {
   static inject = ['agents', 'sessions', 'storageDomain', 'sessionPersistence']
 
   static Config: z<Config> = z.object({
+    overlapPolicy: z.union(['target', 'forbid']).default('target'),
+    missedExecutionPolicy: z.union(['latest', 'skip']).default('latest'),
+    deliveryFailurePolicy: z.union(['retain', 'pause']).default('retain'),
     deliveryHistoryDays: z.number().step(1).min(1).max(3650).default(DEFAULT_DELIVERY_HISTORY_DAYS),
     deliveryHistoryRecords: z.number().step(1).min(1).max(10_000).default(DEFAULT_DELIVERY_HISTORY_RECORDS),
     newSessionIntervalSeconds: z.number().step(1).min(MIN_EVERY_INTERVAL_SECONDS).max(604_800)
@@ -236,6 +261,24 @@ export class ScheduleService extends TypertRemoteService {
   private readonly initialized: PromiseLike<unknown>
   private chain: Promise<unknown> = Promise.resolve()
   private notifications: Promise<void> = Promise.resolve()
+  private readonly deadlines = new Set<(now: number) => Promise<number | undefined>>()
+
+  /** Attach a durable delivery source to the host clock. The callback returns its next absolute deadline.
+   * @param drive Reconcile outstanding deliveries and return the next wake time.
+   * @returns Disposer for this source.
+   */
+  registerDeadlineSource(drive: (now: number) => Promise<number | undefined>): () => void {
+    this.deadlines.add(drive)
+    this.deadlinesChanged()
+    return () => {
+      this.deadlines.delete(drive)
+      this.deadlinesChanged()
+    }
+  }
+
+  /** Recompute the shared clock after a source commits a changed deadline. */
+  deadlinesChanged(): void { this.runtime?.requestDrive() }
+
   private runtime: ScheduleRuntime | undefined
   private resolveWebAgent: ((sessionId: SessionId) => Promise<Agent>) | undefined
   private stopping = false
@@ -259,6 +302,9 @@ export class ScheduleService extends TypertRemoteService {
       })
     })
     this.limits = {
+      overlapPolicy: config.overlapPolicy ?? 'target',
+      missedExecutionPolicy: config.missedExecutionPolicy ?? 'latest',
+      deliveryFailurePolicy: config.deliveryFailurePolicy ?? 'retain',
       retention: {
         days: config.deliveryHistoryDays ?? DEFAULT_DELIVERY_HISTORY_DAYS,
         records: config.deliveryHistoryRecords ?? DEFAULT_DELIVERY_HISTORY_RECORDS,
@@ -312,6 +358,18 @@ export class ScheduleService extends TypertRemoteService {
         (sessionId) => {
           if (this.resolveWebAgent === undefined) throw new Error('schedule: no Session activation provider')
           return this.resolveWebAgent(sessionId)
+        },
+        async (now) => {
+          let next: number | undefined
+          for (const drive of this.deadlines) {
+            try {
+              const at = await drive(now)
+              if (at !== undefined) next = Math.min(next ?? at, at)
+            } catch (error) {
+              ctx.logger.warn('Schedule source unavailable: %s', error)
+            }
+          }
+          return next
         })
       this.runtime.requestDrive()
       return cleanup
@@ -351,6 +409,30 @@ export class ScheduleService extends TypertRemoteService {
   @Remote('deliveryLimits')
   deliveryLimits(): { readonly newSessionIntervalSeconds: number } {
     return { newSessionIntervalSeconds: this.limits.newSessionIntervalMs / 1_000 }
+  }
+
+  /** List expert versions contributed for scheduled Session creation.
+   * @returns Provider-owned preset identities and display names.
+   */
+  @Remote('presets')
+  presets(): Promise<readonly SchedulePresetChoice[]> {
+    return this.ctx.waterfall('schedule/presets', () => Promise.resolve([]))
+  }
+
+  /** List references from available resource owners without activating a Session.
+   * @returns Non-secret choices that can be bound to a task.
+   */
+  @Remote('requirements')
+  requirements(): Promise<readonly ScheduleRequirementChoice[]> {
+    return this.ctx.waterfall('schedule/requirements', () => Promise.resolve([]))
+  }
+
+  private async checkRequirements(requirements: readonly ScheduleRequirement[]): Promise<void> {
+    for (const requirement of requirements) {
+      await this.ctx.waterfall('schedule/requirement', requirement, () => {
+        throw new ScheduleInputError('invalid_rule', 'A required resource provider is unavailable.')
+      })
+    }
   }
 
   /**
@@ -394,10 +476,12 @@ export class ScheduleService extends TypertRemoteService {
       signal?.throwIfAborted()
       const createdAt = new Date(now).toISOString()
       const task = scheduleTaskSchema.parse({
-        record, target, involvedSessionIds: involved(actorSessionId, target, []), status: 'active',
+        record, target, ...(request.requirements === undefined ? {} : { requirements: request.requirements }), involvedSessionIds: involved(actorSessionId, target, []), status: 'active',
         createdAt, updatedAt: createdAt,
         deliveryHistory: { records: [], earlierRecordsUnavailable: false, earlierRecordsPruned: false },
       })
+      await this.checkRequirements(task.requirements ?? [])
+      signal?.throwIfAborted()
       await domain.table('tasks').put(id, task)
       this.emitChanged()
       this.runtime?.requestDrive()
@@ -578,6 +662,9 @@ export class ScheduleService extends TypertRemoteService {
         this.queueNotification(current, actorSessionId, 'deleted')
         return { id: request.id, deleted: true }
       }
+      if (request.patch.requirements !== undefined || request.patch.active === true) {
+        await this.checkRequirements(request.patch.requirements ?? current.requirements ?? [])
+      }
       const effectiveTarget = target ?? current.target
       if (target !== undefined || request.patch.timing !== undefined || request.patch.active === true) {
         await this.validateTarget(effectiveTarget, signal)
@@ -690,12 +777,14 @@ export class ScheduleService extends TypertRemoteService {
       ...task.record,
       target: task.target,
       involvedSessionIds: [...task.involvedSessionIds],
+      ...(task.requirements === undefined ? {} : { requirements: task.requirements }),
       status: task.status,
       ...(task.createdAt === undefined ? {} : { createdAt: task.createdAt }),
       ...(task.updatedAt === undefined ? {} : { updatedAt: task.updatedAt }),
       ...(this.runtime?.isExecutionActive(task.record.id) === true ? { executionActive: true as const } : {}),
       ...(floorEnd === undefined ? {} : { deliveryFloorEndsAt: new Date(floorEnd).toISOString() }),
       ...(task.lastDelivery === undefined ? {} : { lastDelivery: task.lastDelivery }),
+      ...(task.deliveryFailure === undefined ? {} : { deliveryFailure: task.deliveryFailure }),
     }
   }
 

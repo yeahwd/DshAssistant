@@ -42,7 +42,7 @@ import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { RemoteFailure, RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-client-connection/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { ScheduleId, ScheduleCatalogEntry, ScheduleDeleteResult } from '@deepseek-ai/dsh-schedule/client'
+import type { ScheduleId, ScheduleCatalogEntry, ScheduleDeleteResult, ScheduleTargetRequest } from '@deepseek-ai/dsh-schedule/client'
 import { createCatalogSource, type CatalogDeleteOutcome } from './catalog-source.ts'
 import { createClearEnded } from './clear-ended.ts'
 import { createDeleteToastSource, ScheduleDeleteToast } from './DeleteToast.tsx'
@@ -78,7 +78,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
 /** Required services for catalogs, ambient Session marks, the right Sidebar, Remote queries, linked-Session navigation, and access. */
 export const inject = [
   'slots', 'locale', 'remote', 'remote.schedule', 'conversation', 'uiConversation', 'uiWorkspace', 'sessions',
-  'workspaces', 'sidebarRightTabs', 'sidebarRight', 'remoteAccess',
+  'workspaces', 'sidebarRightTabs', 'sidebarRight', 'remoteAccess', 'remote.agentPresets',
 ]
 
 async function settle<T>(call: () => Promise<RemoteResult<T>>): Promise<RemoteResult<T> | undefined> {
@@ -167,6 +167,13 @@ export function apply(ctx: ClientContext): void {
       removeInactive: () => ctx.remote.schedule.deleteInactive(),
       refresh,
     })
+    const bindDefaultPreset = async (target: ScheduleTargetRequest): Promise<ScheduleTargetRequest | undefined> => {
+      if (target.kind === 'session' || target.create?.agentPreset !== undefined) return target
+      const roster = await settle(() => ctx.remote.agentPresets.list())
+      if (!roster?.ok) return undefined
+      const preset = roster.value.presets.find(item => item.isDefault && item.selectable !== false && item.broken === undefined)
+      return preset === undefined ? undefined : { ...target, create: { ...target.create, agentPreset: preset.id } }
+    }
     const detail: TaskDetailInjected & ScheduleTaskCatalogInjected = {
       hooks: manager.hooks,
       onDelete: reportedDelete(manager.onDelete),
@@ -174,8 +181,26 @@ export function apply(ctx: ClientContext): void {
       loadHistory: request => ctx.remote.schedule.history(request),
       onOpenSession: openSession,
       hostActions: {
+        loadRequirements: async () => {
+          const result = await settle(() => ctx.remote.schedule.requirements())
+          return result?.ok ? result.value : undefined
+        },
+        loadPresets: async () => {
+          const [result, contributed] = await Promise.all([
+            settle(() => ctx.remote.agentPresets.list()), settle(() => ctx.remote.schedule.presets()),
+          ])
+          return result?.ok && contributed?.ok
+            ? [...result.value.presets.filter(item => item.selectable !== false && item.broken === undefined), ...contributed.value]
+            : undefined
+        },
         edit: async (request) => {
-          const result = await settle(() => ctx.remote.schedule.edit(request))
+          let resolved = request
+          if (request.action === 'update' && request.patch.target !== undefined) {
+            const target = await bindDefaultPreset(request.patch.target)
+            if (target === undefined) return { failed: 'host.saveError' }
+            resolved = { ...request, patch: { ...request.patch, target } }
+          }
+          const result = await settle(() => ctx.remote.schedule.edit(resolved))
           if (result === undefined) return { failed: 'host.saveError' }
           if (!result.ok) return { failed: inputCorrection(result.error) ?? 'host.saveError' }
           await refresh()
@@ -228,7 +253,10 @@ export function apply(ctx: ClientContext): void {
           deleteToast.reportClear(outcome)
         },
         onCreateTask: async (request) => {
-          const result = await settle(() => ctx.remote.schedule.create(request))
+          const target = request.target === undefined ? undefined : await bindDefaultPreset(request.target)
+          if (request.target !== undefined && target === undefined) return { failed: 'host.createError' }
+          const resolved = target === request.target ? request : { ...request, ...(target === undefined ? {} : { target }) }
+          const result = await settle(() => ctx.remote.schedule.create(resolved))
           if (result === undefined) return { failed: 'host.createError' }
           if (!result.ok) return { failed: inputCorrection(result.error) ?? 'host.createError' }
           manager.retainCreated(result.value)

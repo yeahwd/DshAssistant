@@ -42,6 +42,8 @@ export async function buildModelCatalog(
         return {
           id: model.id,
           name: model.name,
+          ...(resolved.inputModalities === undefined ? {} : { inputModalities: [...resolved.inputModalities] }),
+          ...(resolved.context === undefined ? {} : { contextWindow: resolved.context.contextWindow }),
           ...(model.description === undefined ? {} : { description: model.description }),
           ...(reasoning === undefined ? {} : { reasoning }),
           ...(model.badge === undefined ? {} : { badge: model.badge }),

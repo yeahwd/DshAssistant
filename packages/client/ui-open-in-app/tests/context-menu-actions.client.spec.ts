@@ -4,6 +4,7 @@ import { Blob as NodeBlob } from 'node:buffer'
 import { Context } from '@deepseek-ai/cordis'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import { MenuRegistry } from '@deepseek-ai/dsh-client-ui-context-menu/src/client/registry.ts'
 import type { ContextMenus, ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
@@ -107,7 +108,7 @@ it('routes file actions through an explicit host, the line, native association a
   await vi.waitFor(() => { expect(h.notify).toHaveBeenCalledWith('menu.copied', true) })
   const source = h.fileActions.copyImage.mock.calls[0]![0]
   expect(await (await source.read!(new AbortController().signal)).text()).toBe('<svg/>')
-  h.remote.workspaceFiles.readBytes.mockResolvedValueOnce({ ok: false } as never)
+  h.remote.workspaceFiles.readBytes.mockResolvedValueOnce({ ok: false, error: new RemoteError('workspace-file/not-found', 'Missing file', { path: 'missing' }) } as never)
   await expect(source.read!(new AbortController().signal)).rejects.toThrow('Original file unavailable')
   await h.choose(file, 'file-actions.file/saveAs')
   await vi.waitFor(() => { expect(h.notify).toHaveBeenCalledWith('menu.saved', true, expect.objectContaining({ label: 'menu.reveal' })) })
@@ -187,7 +188,7 @@ it('uses original image reads and keeps menu reveal on the original after saving
   const source = h.fileActions.copyImage.mock.calls[0]![0]
   expect(source.name).toBe('file.svg')
   expect((await source.read!(new AbortController().signal)).type).toBe('image/svg+xml')
-  h.remote.workspaceFiles.readBytes.mockResolvedValueOnce({ ok: false } as never)
+  h.remote.workspaceFiles.readBytes.mockResolvedValueOnce({ ok: false, error: new RemoteError('workspace-file/not-found', 'Missing file', { path: 'missing' }) } as never)
   await expect(source.read!(new AbortController().signal)).rejects.toThrow('Original image unavailable')
   await h.choose(local, 'open-in-app.image/reveal')
   expect(h.remote.session.openWorkspacePath).toHaveBeenCalledWith({ path: '/workspace/file.svg', action: 'reveal' })
@@ -205,6 +206,16 @@ it('uses original image reads and keeps menu reveal on the original after saving
   const remote = await h.resolve({ kind: 'image', value: { url: 'https://example.com/file.png' } })
   expect(remote.source.getSnapshot().some(item => item.id.endsWith('/saveAs'))).toBe(false)
   expect(remote.source.getSnapshot().filter(item => item.id.endsWith('/reveal')).every(item => item.disabled)).toBe(true)
+})
+
+it('saves a displayed image Blob without selecting newer filesystem bytes', async () => {
+  const h = await boot()
+  const target = { kind: 'image', value: { sessionId, path: 'file.svg', url: 'blob:https://localhost/displayed-image', mediaType: 'image/svg+xml' } } as const
+  await h.choose(target, 'file-actions.image/saveAs')
+  const source = h.fileActions.save.mock.calls[0]![0]
+  expect(source.url).toBe(target.value.url)
+  expect(source.read).toBeUndefined()
+  expect(h.remote.workspaceFiles.readBytes).not.toHaveBeenCalled()
 })
 
 it.each(['darwin', 'win32'])('captures each completed destination in its %s toast action', async (platform) => {

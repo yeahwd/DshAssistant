@@ -1725,3 +1725,27 @@ it('delegates image coordinate projections and preserves images for adapters wit
     expect(() => ctx.llm.imageRequestTarget('absent', 'vision', image)).toThrow()
   } finally { await ctx.fiber.dispose() }
 })
+
+it('reauthorizes a prepared provider call at dispatch and denies calls while the policy is unmounted', async () => {
+  const ctx = new Context()
+  const runtime = ctx.plugin(LlmRuntime, { requireAdmission: true })
+  await runtime
+  const adapter = new RecordingAdapter(SCRIPT)
+  ctx.llm.registerAdapter(['test-provider'], adapter)
+  const args = { provider: 'test-provider', model: 'test-model', messages: [] }
+  let allowed = true
+  const guard = ctx.plugin(nested => nested.provide('modelAdmission', {
+    allows: (_session, provider, model) => allowed && provider === args.provider && model === args.model,
+  }))
+  await guard
+  expect(await collect(ctx.llm.stream(args))).toEqual(SCRIPT)
+  adapter.lastOptions = undefined
+  const prepared = await ctx.llm.prepareCall(args)
+  allowed = false
+  await collect(prepared.stream({ ...args, ...prepared.config }))
+  expect(adapter.lastOptions).toBeUndefined()
+  await guard.dispose()
+  await collect(ctx.llm.stream(args))
+  expect(adapter.lastOptions).toBeUndefined()
+  await runtime.dispose()
+})

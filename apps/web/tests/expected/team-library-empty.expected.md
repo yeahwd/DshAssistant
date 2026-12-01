@@ -1,0 +1,12 @@
+- main:
+  - heading "Team library" [level=1]
+  - status
+  - button "Refresh"
+  - button "Sign out"
+  - complementary:
+    - heading "Shared files" [level=2]
+    - list:
+      - listitem: No shared files
+    - heading "My invitations" [level=2]
+    - list
+    - group: Enable collaboration

@@ -15,6 +15,7 @@ English | [中文](README.zh.md)
 
 - [Use this package](#use-this-package)
 - [Understand the implementation](#understand-the-implementation)
+- [Extension distribution](#catalog)
 - [Model Experience](#model-experience)
 - [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
 - [Dev Note](#dev-note)
@@ -100,6 +101,11 @@ Entry detail reads share one reader that the service owns; document selection an
 `marketInstallTarget` builds install arguments: `name@version` with the version's registry for npm, and `git+<url>.git#<commit>` with `&path:/<path>` for a package directory in Git.
 
 -----
+
+<a id="catalog"></a>
+## Extension distribution
+
+The [workplace distribution service](../../storage/storage-workplace/README.md#catalog) supplies a format-1 index at `/catalog/index.json`. Add the full URL in Discover. The package detail shows the selected registry and DSH compatibility. After a publication or withdrawal, refresh the index to see the versions offered by the service.
 
 <a id="model-experience"></a>
 ## Model Experience

@@ -7,7 +7,7 @@ import ToolRuntime from '@deepseek-ai/dsh-tools'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import McpResources from '@deepseek-ai/dsh-mcp-resources'
 import { createScope } from '@deepseek-ai/dsh-scope'
-import { registerServerContext } from '../src/server-context.ts'
+import { registerServerContext, restrictServerInstructions } from '../src/server-context.ts'
 
 const roots: Context[] = []
 afterEach(async () => { await Promise.all(roots.splice(0).map(ctx => ctx.fiber.dispose())) })
@@ -23,6 +23,21 @@ async function setup() {
 }
 
 describe('MCP server context', () => {
+  it('filters inherited server instructions for one scope and restores them on disposal', async () => {
+    const ctx = await setup()
+    for (const server of ['alpha', 'beta']) await ctx.plugin({ apply(inner: Context) { registerServerContext(inner, server, {
+      resources: { request: async () => ({ resources: [] }) }, instructions: () => `${server} instructions`,
+    }) } })
+    const key = {}
+    const scope = createScope(ctx, key)
+    const dispose = restrictServerInstructions(scope.ctx, ['alpha'])
+    expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: key }))).toContain('alpha instructions')
+    expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: key }))).not.toContain('beta instructions')
+    expect(renderPrompt(await ctx.systemPrompt.assemble())).toContain('beta instructions')
+    dispose()
+    expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: key }))).toContain('beta instructions')
+    expect(() => restrictServerInstructions(ctx, [])).toThrow('scoped context')
+  })
   it('publishes literal instructions and withdraws the prompt and resource provider together', async () => {
     const ctx = await setup()
     let instructions = 'MCP server: docs\nKeep {{server.template}} literal.'

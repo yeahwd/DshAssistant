@@ -1,0 +1,11 @@
+version: 1
+scenario: office-preset
+profile: web
+composition: web-office
+recording: authored
+platform: posix
+header:
+  class: web-office
+  pin: true
+workspace:
+  final: true

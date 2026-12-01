@@ -4,17 +4,19 @@ English | [中文](schedule.zh.md)
 
 Schedule stores Host tasks independently of Session activation. One management API addresses tasks by id, and one evaluator handles seven authoritative timing kinds: `after`, `at`, `every`, `daily`, `weekly`, `cron`, and `rrule`. Targets reuse an existing Session, create one Session and reuse it, or create a Session for each delivery. The [package README](../../packages/schedule/schedule/README.md) owns composition and reminder framing; [`types.ts`](../../packages/schedule/schedule/src/types.ts) owns the complete value and request types.
 
+The [deployment policies](../../packages/schedule/schedule/README.md#storage-format) govern overlap, missed startup occurrences and unconfirmed delivery. `SchedulePresetChoice` lists provider-owned expert versions through `schedule/presets`. `ScheduleRequirementChoice` labels available resource references. `ScheduleRequirement` references are validated by provider-owned waterfall handlers before delivery; the resolved context is logged with the reminder.
+
 <a id="durable-tasks"></a>
 ## Durable tasks
 
-The plugin README owns the current [v2 task schema, v1 defaults, and persisted JSON example](../../packages/schedule/schedule/README.md#storage-format). The domain retains its name, routing, and whole-unit layout. All seven timing kinds remain authoritative; normalization preserves committed occurrences and does not convert Cron into RRULE.
+The plugin README owns the current [v3 task schema, v1/v2 defaults, and persisted JSON example](../../packages/schedule/schedule/README.md#storage-format). The domain retains its name, routing, and whole-unit layout. All seven timing kinds remain authoritative; normalization preserves committed occurrences and does not convert Cron into RRULE.
 
 Malformed storage, invalid rows, mismatched task keys, and unsupported versions reject before tasks activate. Failed opening leaves the medium unchanged. An absent file starts empty. Missing target Sessions remain visible in management; reading a task never activates its Session.
 
 <a id="storage-versioning"></a>
 ## Storage versioning
 
-The README defines [when tasks upgrade](../../packages/schedule/schedule/README.md#storage-format), SQLite's unchanged physical schema, mutation costs, and a future compatible v3. `compatibleVersions` admits old unit stamps for current decoding; normal edits and delivery persist current rows. Reads leave storage unchanged. The shared [domain version policy](storage.md#domain-versioning) applies to both JSON and SQLite.
+The README defines [when tasks upgrade](../../packages/schedule/schedule/README.md#storage-format), SQLite's unchanged physical schema, mutation costs, and a future compatible version. `compatibleVersions` admits old unit stamps for current decoding; normal edits and delivery persist current rows. Reads leave storage unchanged. The shared [domain version policy](storage.md#domain-versioning) applies to both JSON and SQLite.
 
 <a id="recurrence-rules"></a>
 ## Recurrence rules
@@ -99,7 +101,7 @@ All callers use the same `ScheduleCreateRequest`, `ScheduleCatalogEntry`, `Sched
 | `run({ id }, signal?)` | Deliver now through normal admission without changing the scheduled occurrence or lifecycle. |
 | `deliveryLimits()` | Read the configured minimum spacing for `new` targets. |
 
-Remote routes expose `create`, `list`, `catalog`, `view`, `history`, `edit`, `deleteInactive`, `run`, and `deliveryLimits`; the transport wrappers delegate to the same management methods. Remote validation failures use `schedule/input-invalid` with the Schedule input code. Native callers receive `ScheduleInputError`.
+Remote routes expose `create`, `list`, `catalog`, `view`, `history`, `edit`, `deleteInactive`, `run`, `requirements`, and `deliveryLimits`; the transport wrappers delegate to the same management methods. Remote validation failures use `schedule/input-invalid` with the Schedule input code. Native callers receive `ScheduleInputError`.
 
 A successful nonempty `deleteInactive` batch emits `schedule/changed` for readers to refresh; it queues no Agent notices. A rejected batch also emits that event so readers discard stale state. A normal failure preserves all rows; an `unknown-state` failure can have removed rows and quarantines the domain until reopening. The failed call rejects instead of reporting a deletion count.
 
@@ -124,7 +126,7 @@ History follows append order despite clock rollback. Acknowledgment appends and 
 <a id="host-delivery"></a>
 ## Host delivery
 
-One Host timer drives active tasks. Runtime and management writes share one FIFO. Existing and reserved Sessions resolve through `schedule/resolve-agent`, so the embedding owns activation and the injected Web controller is the fallback. Reused-Session tasks hold their execution slot until the target Agent becomes idle; intervening occurrences coalesce. A `new` target permits executions beside one another. Due recurring records targeting the same existing Session share one message; `after` and `at` deliver separately.
+One Host timer drives active tasks. Runtime and management writes share one FIFO. Existing and reserved Sessions resolve through `schedule/resolve-agent`, so the embedding owns activation and the injected Web controller is the fallback. Reused-Session tasks hold their execution slot until the target Agent becomes idle; intervening occurrences coalesce. `overlapPolicy: forbid` also serializes `new` targets. Due recurring records targeting the same existing Session share one message; `after` and `at` deliver separately.
 
 Timed and manual deliveries obey a per-task minimum interval of 60 seconds. `newSessionIntervalSeconds` can raise it for `new` targets, up to one week. The floor uses the last occurrence when the saved successor preserves the interval, otherwise the last acknowledgment, so delivery latency does not move the rule's anchor. Reads expose `executionActive` and `deliveryFloorEndsAt` only while applicable.
 
@@ -154,10 +156,29 @@ Shared management service; reads and management writes never activate a Session,
 `sessionPersistence` supplies header-only target validation and the `session/flush` listener that acknowledges durable inbox delivery through `ctx.sessions.flush()`.
 
 ```ts cordis-catalog
+/** Attach a durable delivery source to the host clock. The callback returns its next absolute deadline.
+ * @param drive Reconcile outstanding deliveries and return the next wake time.
+ * @returns Disposer for this source.
+ */
+registerDeadlineSource(drive: (now: number) => Promise<number | undefined>): () => void
+
+/** Recompute the shared clock after a source commits a changed deadline. */
+deadlinesChanged(): void
+
 /** Read effective delivery limits without loading or activating a task.
  * @returns The configured minimum spacing between deliveries that each create a Session, in seconds.
  */
 @Remote('deliveryLimits') deliveryLimits(): { readonly newSessionIntervalSeconds: number }
+
+/** List expert versions contributed for scheduled Session creation.
+ * @returns Provider-owned preset identities and display names.
+ */
+@Remote('presets') presets(): Promise<readonly SchedulePresetChoice[]>
+
+/** List references from available resource owners without activating a Session.
+ * @returns Non-secret choices that can be bound to a task.
+ */
+@Remote('requirements') requirements(): Promise<readonly ScheduleRequirementChoice[]>
 
 /**
  * Create one task with a Host-generated identity for a human Remote caller.
@@ -291,6 +312,52 @@ Durable task set changed; clients refetch global task and Session-active catalog
 ```
 
 Source: [`packages/schedule/schedule/src/types.ts`](../../packages/schedule/schedule/src/types.ts)
+
+<a id="schedulepresets--waterfall"></a>
+
+#### `schedule/presets` — waterfall
+
+List immutable expert versions contributed by their owning plugins.
+
+```ts cordis-catalog
+/** List immutable expert versions contributed by their owning plugins.
+ * @mode waterfall
+ */
+'schedule/presets'(next: () => Promise<readonly SchedulePresetChoice[]>): Promise<readonly SchedulePresetChoice[]>
+```
+
+Source: [`packages/schedule/schedule/src/index.ts`](../../packages/schedule/schedule/src/index.ts)
+
+<a id="schedulerequirement--waterfall"></a>
+
+#### `schedule/requirement` — waterfall
+
+Resolve one required resource into non-secret model context, or reject before inbox delivery.
+
+```ts cordis-catalog
+/** Resolve one required resource into non-secret model context, or reject before inbox delivery.
+ * @param requirement - Persisted resource reference owned by one registered plugin.
+ * @mode waterfall
+ */
+'schedule/requirement'(requirement: ScheduleRequirement, next: () => Promise<string>): Promise<string>
+```
+
+Source: [`packages/schedule/schedule/src/index.ts`](../../packages/schedule/schedule/src/index.ts)
+
+<a id="schedulerequirements--waterfall"></a>
+
+#### `schedule/requirements` — waterfall
+
+List currently selectable non-secret resource references.
+
+```ts cordis-catalog
+/** List currently selectable non-secret resource references.
+ * @mode waterfall
+ */
+'schedule/requirements'(next: () => Promise<readonly ScheduleRequirementChoice[]>): Promise<readonly ScheduleRequirementChoice[]>
+```
+
+Source: [`packages/schedule/schedule/src/index.ts`](../../packages/schedule/schedule/src/index.ts)
 
 <a id="scheduleresolve-agent--waterfall"></a>
 

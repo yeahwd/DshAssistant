@@ -21,19 +21,21 @@ function EyeGlyph({ path }: { readonly path: string }) {
 }
 
 /**
- * Split the masked form into kept text and mask runs. Mask runs keep their
- * characters for copying and assistive technology but draw centered marks,
- * because a font's own asterisk sits near the cap height.
+ * Keep the same text segments when revealing, avoiding per-segment rounding changes.
+ * Mask runs retain their characters for copying and assistive technology but draw
+ * centered marks because a font's own asterisk sits near the cap height.
  */
-function MaskedText({ masked }: { readonly masked: string }) {
+function CredentialText({ masked, raw }: { readonly masked: string; readonly raw: string | undefined }) {
+  // Each mask mark represents one code point, including a surrogate pair.
+  const characters = raw === undefined ? undefined : Array.from(raw)
   let offset = 0
   return masked.split(MASK_RUNS).map((part) => {
     const key = offset
-    offset += part.length
+    offset += Array.from(part).length
     if (part === '') return null
-    return part.startsWith(MASK)
-      ? <span key={key} className={css.mask}>{part}</span>
-      : <span key={key}>{part}</span>
+    return <span key={key} className={raw === undefined && part.startsWith(MASK) ? css.mask : undefined}>
+      {characters === undefined ? part : characters.slice(key, offset).join('')}
+    </span>
   })
 }
 
@@ -51,7 +53,7 @@ export function SecretText({ node, raw, interactive, t }: SecretTextProps) {
   const revealed = interactive && revealedRaw === raw
   return (
     <span className={css.secret} data-secret="">
-      <span className={css.value}>{revealed ? raw : <MaskedText masked={node.data.masked} />}</span>
+      <span className={css.value}><CredentialText masked={node.data.masked} raw={revealed ? raw : undefined} /></span>
       {interactive && (
         <button
           type="button"

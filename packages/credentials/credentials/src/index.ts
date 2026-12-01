@@ -255,6 +255,16 @@ export abstract class CredentialProvider extends Service {
    */
   abstract deleteRecord(key: CredentialKey): Promise<void>
 
+  /** Delete only the credential matching the pinned grant, under the storage writer lock.
+   * @param _key Credential slot.
+   * @param _matches Synchronous comparison against the current record.
+   * @returns Whether a matching record was removed.
+   */
+  async deleteMatchingRecord(_key: CredentialKey,_matches:(record:CredentialRecord)=>boolean):Promise<boolean> {
+    throw new Error('Credential provider does not support conditional deletion')
+  }
+
+
   /**
    * Fan `credentials/reference-updated` out with contained listener failures: every
    * listener runs, and a sync throw or async rejection is logged without

@@ -233,6 +233,19 @@ describe('record mutation', () => {
     expect(await ctx.credentials.readRecord(CODEX)).toBeUndefined()
   })
 
+  it('retains a replacement grant when another client cleans up the previous grant', async () => {
+    const path = join(await tempDir(), '.credentials.yaml')
+    const owner = await boot({ path, watch: false })
+    await put(owner, CODEX, { kind: 'grant', payload: 'previous' })
+    const cleaner = await boot({ path, watch: false })
+    await put(owner, CODEX, { kind: 'grant', payload: 'replacement' })
+    const remove = (payload: string) => cleaner.credentials.deleteMatchingRecord(CODEX, r => r.kind === 'grant' && r.payload === payload)
+    expect(await remove('previous')).toBe(false)
+    expect(await cleaner.credentials.readRecord(CODEX)).toEqual({ kind: 'grant', payload: 'replacement' })
+    expect(await remove('replacement')).toBe(true)
+    expect(await remove('replacement')).toBe(false)
+  })
+
   it('removes a later record without disturbing the annotation above the first', async () => {
     const dir = await tempDir()
     const path = join(dir, '.credentials.yaml')

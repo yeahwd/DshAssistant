@@ -2,6 +2,9 @@
 
 English | [中文](mcp.zh.md)
 
+
+The optional [connection owner](../../packages/connector/connector/README.md) manages OAuth HTTP accounts separately from MCP transports. It checks current scopes for every action and retains uncertain external writes for reconciliation. Existing MCP entries remain owned by `mcpManager`.
+
 ## Summary
 
 Model Context Protocol (MCP) connects the model to tools supplied by external servers. Each configured server contributes ordinary harness tools with cancellation, permission checks, recorded results, and supported image output. Shared tools discover and read resources when a server is configured in the caller's scope, while server instructions join the logged system prompt. The official SDK negotiates modern or supported legacy protocol revisions. This reference covers the MCP package group's responsibilities, scope, and composition choices; the [client README](../../packages/mcp/mcp-client/README.md) owns server configuration.
@@ -122,6 +125,118 @@ MCP prompt templates, human-input elicitation, task-based execution, and resourc
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
+<a id="ctxconnectors--connectors"></a>
+
+### `ctx.connectors` — `Connectors`
+
+Durable connection admission and receipt recovery; credentials remain with their provider.
+
+```ts cordis-catalog
+/** Register one provider and its explicitly declared tools for the caller's lifetime.
+ * @param provider Protocol adapter owning one credential record and action set.
+ * @returns Awaitable disposer; outstanding calls settle before its resources may close.
+ */
+register(provider: ConnectorProvider): () => Promise<void>
+
+/** Read current metadata without exposing credential payloads.
+ * @returns Registered providers plus retained disconnected connection identities.
+ */
+@Remote async list(): Promise<ConnectorView[]>
+
+/** Start a new explicit authorization; no existing record counts as a successful attempt.
+ * @param id Registered connection.
+ * @returns Once the attempt has been admitted; list supplies progress.
+ */
+@Remote async connect(id: ConnectorId): Promise<void>
+
+/** Withdraw the pending attempt and await its provider before permitting another.
+ * @param id Registered connection.
+ */
+@Remote async cancel(id: ConnectorId): Promise<void>
+
+/** Change local admission; disabling aborts outstanding requests without assuming remote rollback.
+ * @param id Connection identity.
+ * @param enabled New local intent.
+ */
+@Remote async setEnabled(id: ConnectorId, enabled: boolean): Promise<void>
+
+/** Explicitly refresh under the credential store's exclusive lock; never repeat an external write.
+ * @param id Enabled, non-revoked connection.
+ */
+@Remote async refresh(id: ConnectorId): Promise<void>
+
+/** Block locally before attempting remote revocation; failures retain the grant for an explicit retry.
+ * @param id Registered connection.
+ */
+@Remote async revoke(id: ConnectorId): Promise<void>
+
+/** Pin the provider's current local grant without exporting its credentials.
+ * @param id Registered connection.
+ * @param account Expected provider account.
+ * @returns Opaque grant fingerprint or undefined if the binding cannot be verified.
+ */
+async workplaceGrant(id:ConnectorId,account:string):Promise<string|undefined>
+
+/** Request revocation of a pinned grant and persist an explicit provider acknowledgement.
+ * @param id Registered connection.
+ * @param account Provider account reviewed at departure.
+ * @param fingerprint Pinned credential fingerprint.
+ * @param exclusive Recheck live binding ownership immediately before dispatch.
+ * @param confirmed Persist the provider acknowledgement before local cleanup.
+ */
+async revokeWorkplaceGrant(id:ConnectorId,account:string,fingerprint:string,exclusive:()=>boolean,confirmed:(references:string[])=>Promise<void>):Promise<void>
+
+/** Remove a confirmed revoked grant only if the slot still contains the pinned credential.
+ * @param id Registered connection.
+ * @param account Provider account.
+ * @param fingerprint Pinned grant fingerprint.
+ * @returns Whether this exact credential was removed.
+ */
+async clearWorkplaceGrant(id:ConnectorId,account:string,fingerprint:string):Promise<boolean>
+
+/** Execute a read through the same admission as model tools; Remote callers cannot request writes.
+ * @param id Connection identity.
+ * @param action Registered read action.
+ * @param input Arguments validated by its provider.
+ * @returns Bounded, secret-redacted provider output.
+ */
+@Remote async read(id: ConnectorId, action: string, input: JsonValue): Promise<ConnectorResult>
+
+/** Read for a server-authorized workplace member using the current provider account.
+ * @param id Registered connector.
+ * @param name Published read operation.
+ * @param input Provider-validated arguments.
+ * @param allows Host check for this employee, release, action and verified external account.
+ * @returns Bounded, redacted provider result after a final account check.
+ */
+async workplaceRead( id: ConnectorId, name: string, input: unknown, allows: (account: ConnectorAccountId) => boolean, ): Promise<JsonValue>
+
+/** Execute one provider action after current identity, scope and optional human approval checks.
+ * @param id Registered connection.
+ * @param name Action name.
+ * @param input Untrusted arguments.
+ * @param execution Tool authority required for writes; omission permits only reads.
+ * @returns Canonical data and a durable receipt for a write; unknown outcomes block later writes.
+ */
+async execute(id: ConnectorId, name: string, input: unknown, execution?: ToolRunContext): Promise<ConnectorResult>
+
+/** Check the saved write at its provider; never resubmit its request.
+ * @param id Durable pending receipt.
+ * @returns Confirmed effect, absence or unresolved uncertainty.
+ */
+@Remote async reconcile(id: ConnectorOperationId): Promise<'succeeded' | 'absent' | 'unknown'>
+
+/** Tool names owned by this registration, for expert capability selection.
+ * @param id Registered connection.
+ * @returns Explicit action tool names.
+ */
+toolNames(id: ConnectorId): readonly string[]
+```
+
+Types: [ToolRunContext](tools.md)
+
+Source: [`packages/connector/connector/src/index.ts`](../../packages/connector/connector/src/index.ts)
+
 <a id="ctxmcpmanager--mcpservermanager"></a>
 
 ### `ctx.mcpManager` — `McpServerManager`
@@ -134,6 +249,12 @@ The manager service. Reconciliation and `restart` serialize instance replacement
  * @returns configured entries in document order, then registered entries, then retained records for removed entries.
  */
 list(): McpManagedServerView[]
+
+/** Read tools owned by a connected server, including normalized public names.
+ * @param name Configured or contributed server identity.
+ * @returns Current public tool names, empty for missing or disconnected servers.
+ */
+toolNames(name: string): readonly string[]
 
 /**
  * Contribute one server for the calling plugin's lifetime. A registered
@@ -204,6 +325,26 @@ register(server: string, provider: McpResourceProvider): () => void
 ```
 
 Source: [`packages/mcp/mcp-resources/src/index.ts`](../../packages/mcp/mcp-resources/src/index.ts)
+
+<a id="connectors-events"></a>
+
+### `connectors/*` events
+
+<a id="connectorschanged--emit"></a>
+
+#### `connectors/changed` — emit
+
+A committed connection or receipt changed.
+
+```ts cordis-catalog
+/** A committed connection or receipt changed.
+ * @mode emit
+ * @param id Connection to reload.
+ */
+'connectors/changed'(id: ConnectorId): void
+```
+
+Source: [`packages/connector/connector/src/types.ts`](../../packages/connector/connector/src/types.ts)
 
 <a id="mcp-manager-events"></a>
 

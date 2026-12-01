@@ -1,0 +1,47 @@
+- region "连接器":
+  - heading "连接器" [level=1]
+  - paragraph: 管理账号授权，核查结果未确认的写入
+  - button "返回任务"
+  - button "刷新状态"
+  - button "管理 MCP 服务"
+  - paragraph: MCP 服务继续由插件管理器管理，请在那里查看和修改已有连接配置
+  - article:
+    - heading "Feishu calendar" [level=2]
+    - paragraph: 已连接
+    - paragraph: "账号: Dedicated Feishu test account"
+    - paragraph: "已授予范围: calendar:calendar.event:read, docx:document:readonly, im:message:readonly, im:message.group_msg:get_as_user"
+    - group:
+      - text: 可用操作
+      - list:
+        - listitem: list_events · 读取
+        - listitem: get_event · 读取
+    - button "禁用"
+    - button "授权账号"
+    - button "刷新授权"
+    - button "撤销授权"
+  - article:
+    - heading "Feishu documents" [level=2]
+    - paragraph: 已连接
+    - paragraph: "账号: Dedicated Feishu test account"
+    - paragraph: "已授予范围: calendar:calendar.event:read, docx:document:readonly, im:message:readonly, im:message.group_msg:get_as_user"
+    - group:
+      - text: 可用操作
+      - list:
+        - listitem: read_document · 读取
+    - button "禁用"
+    - button "授权账号"
+    - button "刷新授权"
+    - button "撤销授权"
+  - article:
+    - heading "Feishu messaging" [level=2]
+    - paragraph: 已连接
+    - paragraph: "账号: Dedicated Feishu test account"
+    - paragraph: "已授予范围: calendar:calendar.event:read, docx:document:readonly, im:message:readonly, im:message.group_msg:get_as_user"
+    - group:
+      - text: 可用操作
+      - list:
+        - listitem: list_messages · 读取
+    - button "禁用"
+    - button "授权账号"
+    - button "刷新授权"
+    - button "撤销授权"

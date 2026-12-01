@@ -179,6 +179,8 @@ Read these pages when the provider-level contract is not enough. They move from 
 
 -----
 
+Conditional deletion checks the current grant while holding the credential file lock. A different grant written to the same slot survives cleanup of an older grant.
+
 <a id="model-experience"></a>
 ## Model Experience
 

@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/mcp.md
 /mcp:
-  en: 8e65e07d162dcc41
-  zh: 5f4ae607cd468767
+  en: 17fe2aff3fe859c4
+  zh: 10bb908550ab11b7
 /mcp/summary:
   en: 7855928245a9ae43
   zh: 41a2e31cfe7c68c3

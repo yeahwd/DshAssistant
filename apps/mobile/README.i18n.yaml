@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write apps/mobile/README.md
+/:
+  en: 81db0ff1fd681fb6
+  zh: 2f79c43e24a6815c
+/mobile-workplace-clients:
+  en: 654a4093bbbb8e91
+  zh: 9698f515dfd146c7
+/mobile-workplace-clients/summary:
+  en: bff653a4acd4d5e5
+  zh: 0c024f6faea24924
+/mobile-workplace-clients/table-of-contents:
+  en: af4b1673a8ee26ce
+  zh: 46e1f2c74d8eb09b
+/mobile-workplace-clients/connect-an-app:
+  en: b5d8a805fe5823b4
+  zh: eac38fd8ed582a0d
+/mobile-workplace-clients/ios:
+  en: ec027a3ee89c0732
+  zh: 1b11515af3d1f628
+/mobile-workplace-clients/android:
+  en: 270ecdbd88ce7d9e
+  zh: a4a6e2864673fff5
+/mobile-workplace-clients/wechat-mini-program:
+  en: 8401835debd2f3b2
+  zh: cec17bb951da057e
+/mobile-workplace-clients/deployment-and-recovery:
+  en: ddddff04cfb0edef
+  zh: 18a1ab5d65b33926

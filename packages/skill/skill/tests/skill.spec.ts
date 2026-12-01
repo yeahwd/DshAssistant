@@ -58,6 +58,28 @@ function scopedSkills(ctx: Context): SkillRegistry {
 }
 
 describe('SkillRegistry registry', () => {
+  it('intersects scoped allowlists for discovery and direct loading and restores cached visibility on disposal', async () => {
+    const ctx = new Context()
+    try {
+      await ctx.plugin(SkillRegistry)
+      registerProvider(ctx, new MemoryProvider([memorySkill('alpha', 'A', 1), memorySkill('beta', 'B', 1)]))
+      const first = createScope(ctx, {})
+      const second = createScope(ctx, {})
+      const options = { scope: scopeOf(first.ctx) }
+      expect((await ctx.skills.list(options)).map(row => row.name)).toEqual(['alpha', 'beta'])
+      const remove = scopedSkills(first.ctx).restrict(['alpha'])
+      scopedSkills(second.ctx).restrict(['beta'])
+      expect((await ctx.skills.list(options)).map(row => row.name)).toEqual(['alpha'])
+      expect(await ctx.skills.get('beta', options)).toBeUndefined()
+      expect((await ctx.skills.list({ scope: scopeOf(second.ctx) })).map(row => row.name)).toEqual(['beta'])
+      const nested = scopedSkills(first.ctx).restrict([])
+      expect(await ctx.skills.list(options)).toEqual([])
+      nested()
+      remove()
+      expect((await ctx.skills.list(options)).map(row => row.name)).toEqual(['alpha', 'beta'])
+      expect(() => ctx.skills.restrict([])).toThrow('scoped context')
+    } finally { await ctx.fiber.dispose() }
+  })
   it('registers providers, resolves duplicates first-wins, and disposes providers', async () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)

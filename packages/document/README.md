@@ -27,6 +27,8 @@ Each package owns its configuration and lifetime rules; the subsystem reference 
 | Package | Role | ctx key |
 |---|---|---|
 | [office-to-pdf](office-to-pdf/README.md) | Authorized Office bytes to complete PDFs with bounded queues and caching | `ctx.officeToPdf` |
+| [document-edit](document-edit/README.md) | Versioned Markdown selection editing and review | `ctx.documentEdit` |
+| [document-editor-office](document-editor-office/README.md) | Signed DOCX working copies for a private ONLYOFFICE deployment | `ctx.documentEdit` |
 
 -----
 

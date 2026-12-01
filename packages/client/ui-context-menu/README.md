@@ -53,6 +53,8 @@ The optional keyed `contextMenu.content` Slot hosts component contributions. Exi
 
 -----
 
+A `file` target may include `version`, the displayed source freshness token. File operations use it to reject a stale selection; omitting it selects the current file when the menu opens.
+
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 

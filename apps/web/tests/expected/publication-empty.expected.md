@@ -1,0 +1,19 @@
+- main:
+  - heading "应用发布" [level=1]
+  - status
+  - button "刷新"
+  - button "退出"
+  - paragraph: 本机托管，链接仅在这台设备上可用。
+  - paragraph: 页面仅使用文件内的脚本、样式和数据。
+  - paragraph: 还没有网站。选择一个 HTML 文件来保存首版。
+  - text: 网站
+  - combobox "网站":
+    - option "新建网站" [selected]
+  - text: 网站名称
+  - textbox "网站名称"
+  - text: 单文件 HTML
+  - button "单文件 HTML"
+  - text: 已有 HTML 对象编号
+  - textbox "已有 HTML 对象编号"
+  - button "保存草稿"
+  - group: 微信小程序

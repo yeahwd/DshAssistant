@@ -1,4 +1,5 @@
 /** Composer adapter for one pending tool-approval waterfall. */
+import { isMobileDevice } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { ApprovalComposerProps } from './contract/slots.ts'
 
 /**
@@ -12,6 +13,7 @@ export function ApprovalPanel(props: ApprovalComposerProps) {
   return props.renderFactorySlot('conversation.approval.card', {
     requestKey: approval.key,
     title: reason ?? props.t('escalation', { toolName: approval.toolName }),
+    ...(reason && isMobileDevice() ? { subject: { name: approval.toolName } } : {}),
     ...(approval.callId === undefined ? {} : { callId: approval.callId }),
     canAnswer: () => approval.answerable,
     onAllow: () => approval.answer('allowed-once'),

@@ -1,0 +1,14 @@
+- text: "Connection check: reply with MODEL-CONNECTION-OK. Do not use tools or change files. {{clock}}"
+- button "Copy"
+- status: Failed
+- button "Failed" [disabled] [expanded]
+- button "Injected context"
+- status:
+  - text: This turn failedAccount authorization expired or was revoked. Sign in again and retry.
+  - code: ACCOUNT_TOKEN_INVALID
+- textbox "Message or run a task, / commands, @ files or sessions"
+- button "Add files or run commands"
+- 'button "Access mode, current: Workspace Write"': Workspace Write
+- button "Select model, current expired": expired
+- button "Send message" [disabled]
+- text: 1 turns 1 steps

@@ -1,17 +1,22 @@
 /** Select and copy the local npm tarball closures that supply Desktop dsh and its private Host. */
 
+import { desktopProduct } from './desktop-product.mjs'
 import { createHash } from 'node:crypto'
 import {
   constants,
   copyFileSync,
   globSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { dumpCordisYaml, loadCordisYaml } from '../../../scripts/cordis-yaml.ts'
 import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import * as yaml from 'js-yaml'
@@ -28,7 +33,7 @@ import { tarballFiles } from '../../../scripts/release/tarball.ts'
 import { desktopTargetPlatform, resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
 
 const DSH_PACKAGE = '@deepseek-ai/dsh'
-const ROOT_PACKAGES = [DSH_PACKAGE, DESKTOP_HOST_PACKAGE] as const
+const OFFICE_PACKAGE = '@deepseek-ai/dsh-office-app'
 const APP_ROOT = resolve(import.meta.dirname, '..')
 const REPOSITORY_ROOT = resolve(APP_ROOT, '..', '..')
 
@@ -66,11 +71,13 @@ function dependencyNames(manifest: Readonly<Record<string, unknown>>, section: s
  * Reads the repository workspace manifest and package manifests to distinguish required local packages from npm-resolved externals.
  * @param available - Packed packages indexed by package name.
  * @param target - Platform and architecture of the installer payload.
+ * @param office - Include the office bundle and its local dependencies.
  * @returns Selected packages sorted by name.
  */
 export function selectDesktopPackageClosure(
   available: ReadonlyMap<string, PackedDesktopPackage>,
   target: ReturnType<typeof desktopTargetPlatform>,
+  office = false,
 ): PackedDesktopPackage[] {
   const workspace = yaml.load(readFileSync(join(REPOSITORY_ROOT, 'pnpm-workspace.yaml'), 'utf8')) as { packages: string[] }
   const workspaceNames = new Set(globSync(workspace.packages.map(pattern => `${pattern}/package.json`), { cwd: REPOSITORY_ROOT })
@@ -95,7 +102,7 @@ export function selectDesktopPackageClosure(
         && supportsTarget(optional.manifest, 'cpu', target.arch)) visit(dependency)
     }
   }
-  for (const name of ROOT_PACKAGES) {
+  for (const name of [DSH_PACKAGE, DESKTOP_HOST_PACKAGE, ...(office ? [OFFICE_PACKAGE] : [])]) {
     if (!available.has(name)) throw new Error(`desktop package set: packed inputs omit ${name}`)
     visit(name)
   }
@@ -142,6 +149,47 @@ export function assertDesktopHostPackageFiles(files: readonly string[]): void {
   }
 }
 
+// These contributions implement the public consumer account, including onboarding and billing.
+const publicAccounts = new Map([
+  ['deepseek-account', '@deepseek-ai/dsh-deepseek-account-platform'],
+  ['llm-deepseek-account', '@deepseek-ai/dsh-llm-deepseek-account'],
+  ['product-analytics', '@deepseek-ai/dsh-client-product-analytics'],
+  ['ui-settings-account', '@deepseek-ai/dsh-client-ui-settings-account'],
+  ['account-controller', '@deepseek-ai/dsh-api-account-controller'],
+])
+
+function officePatch(entries: unknown): unknown[] {
+  if (!Array.isArray(entries)) throw new Error('Office bundle requires a Loader patch list')
+  return entries.filter((row: unknown) => {
+    if (!row || typeof row !== 'object') throw new Error('Invalid Office bundle patch')
+    return !('id' in row && typeof row.id === 'string' && publicAccounts.has(row.id))
+  }).map((row: Record<string, unknown>) => Array.isArray(row.insert) ? { ...row, insert: officePatch(row.insert) } : row)
+}
+
+function prepareOfficeBundles(available: Map<string, PackedDesktopPackage>, staging: string): void {
+  for (const name of ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', OFFICE_PACKAGE]) {
+    const original = available.get(name)
+    if (!original) throw new Error(`Missing Office profile layer ${name}`)
+    const dir = mkdtempSync(join(staging, 'layer-'))
+    execFileSync('tar', ['-xzf', original.tarball, '-C', dir])
+    const manifest = { ...original.manifest }
+    for (const key of REQUIRED_DEPENDENCY_SECTIONS) {
+      const deps = manifest[key]
+      if (deps && typeof deps === 'object') {
+        const filtered = { ...deps }
+        for (const pkg of publicAccounts.values()) Reflect.deleteProperty(filtered, pkg)
+        manifest[key] = filtered
+      }
+    }
+    writeFileSync(join(dir, 'package/package.json'), JSON.stringify(manifest) + '\n')
+    const patch = join(dir, 'package/cordis.patch.yml')
+    writeFileSync(patch, dumpCordisYaml(officePatch(loadCordisYaml(readFileSync(patch, 'utf8')))))
+    const tarball = join(dir, basename(original.tarball))
+    execFileSync('tar', ['-czf', tarball, '-C', dir, 'package'])
+    available.set(name, { tarball, manifest })
+  }
+}
+
 /**
  * Prepare a package set from release tarball directories.
  * @param inputs - Release tarball directories.
@@ -151,7 +199,22 @@ export function assertDesktopHostPackageFiles(files: readonly string[]): void {
 export function prepareDesktopPackageSet(
   inputs: readonly string[], output: string, target: ReturnType<typeof desktopTargetPlatform>,
 ): void {
-  const selected = selectDesktopPackageClosure(packedPackages(inputs), target)
+  const available = packedPackages(inputs)
+  const office = desktopProduct(process.env).office
+  const staging = office ? mkdtempSync(join(tmpdir(), 'office-profiles-')) : undefined
+  try {
+    if (staging) prepareOfficeBundles(available, staging)
+    const selected = selectDesktopPackageClosure(available, target, office)
+    if (office && selected.some(pkg => [...publicAccounts.values()].includes(String(pkg.manifest.name)))) {
+      throw new Error('Office runtime includes a public account plugin')
+    }
+    writePackageSet(selected, output)
+  } finally {
+    if (staging) rmSync(staging, { recursive: true, force: true })
+  }
+}
+
+function writePackageSet(selected: readonly PackedDesktopPackage[], output: string): void {
   const host = selected.find(packed => packed.manifest.name === DESKTOP_HOST_PACKAGE)
   if (host === undefined) throw new Error(`desktop package set: selected closure omits ${DESKTOP_HOST_PACKAGE}`)
   assertDesktopHostPackageFiles(tarballFiles(host.tarball))

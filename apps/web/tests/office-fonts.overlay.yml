@@ -1,0 +1,9 @@
+# Browser fixtures use system fonts without scanning the developer's installed Office applications or private font caches.
+- id: office-to-pdf
+  config:
+    fontDirectories: !!js |
+      process.platform === 'darwin'
+        ? ['/System/Library/Fonts', '/Library/Fonts']
+        : process.platform === 'win32'
+          ? [(process.env.SystemRoot ?? 'C:\\Windows') + '\\Fonts']
+          : ['/usr/local/share/fonts', '/usr/share/fonts']

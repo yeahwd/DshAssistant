@@ -1,0 +1,20 @@
+- main:
+  - heading "Device sync" [level=1]
+  - status: Up to date
+  - button "Sync now"
+  - heading "Synced items" [level=2]
+  - list:
+    - listitem: No items yet
+  - button "New item"
+  - heading "Cloud runs" [level=2]
+  - button "Refresh notifications"
+  - list
+  - status
+  - heading "Registered devices" [level=2]
+  - list:
+    - listitem:
+      - text: Office
+      - button "Revoke"
+    - listitem:
+      - text: Travel
+      - button "Revoke"

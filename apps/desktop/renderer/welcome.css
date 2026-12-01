@@ -142,7 +142,8 @@ body {
   width: 240px;
 }
 
-.actions button {
+.actions button,
+.office-login button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,12 +165,14 @@ body {
     color var(--ds-transition-duration-slow) var(--ds-ease-in-out);
 }
 
-.actions button:disabled {
+.actions button:disabled,
+.office-login button:disabled {
   cursor: not-allowed;
   opacity: 0.4;
 }
 
-.actions button:focus-visible {
+.actions button:focus-visible,
+.office-login button:focus-visible {
   outline: 2px solid var(--dsw-alias-label-primary);
   outline-offset: 3px;
 }
@@ -220,7 +223,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .actions button {
+  .actions button,
+.office-login button {
     transition: none;
   }
 }
@@ -341,3 +345,22 @@ body {
 .actions .welcome-loading { color: inherit; }
 
 .auth-waiting .copy-link:disabled { cursor: default; }
+
+.office-login {
+  width: min(100%, 380px);
+  margin: auto;
+  padding: 16px;
+  overflow: auto;
+  font-family: var(--dsw-font-family);
+  font-weight: 400;
+}
+.office-login h1 { margin: 0; font-size: 26px; font-weight: 500; }
+.office-login header p { color: var(--dsw-alias-label-secondary); overflow-wrap: anywhere; }
+.office-login form, .office-login label { display: grid; gap: 8px; }
+.office-login form { margin-top: 32px; gap: 16px; }
+.office-login input {
+  width: 100%; padding: 10px 12px; font: inherit; color: inherit;
+  background: var(--dsw-alias-button-elevated-fill);
+  border: 1px solid var(--dsw-alias-border-l4); border-radius: 8px;
+}
+.office-login .key-error { position: static; margin: 0; }

@@ -16,7 +16,7 @@ import { ScheduleRuntime, type ScheduleRuntimeLimits } from '../src/runtime.ts'
 import type { ScheduleTask } from '../src/storage.ts'
 import { agentFor, harness, seededTask, type HarnessAgent } from './harness.ts'
 
-const LIMITS: ScheduleRuntimeLimits = { retention: { days: 30, records: 200 }, newSessionIntervalMs: 3_600_000 }
+const LIMITS: ScheduleRuntimeLimits = { retention: { days: 30, records: 200 }, overlapPolicy: 'target' as const, missedExecutionPolicy: 'latest' as const, deliveryFailurePolicy: 'retain' as const, newSessionIntervalMs: 3_600_000 }
 const active: Awaited<ReturnType<typeof harness>>[] = []
 const runtimes: ScheduleRuntime[] = []
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime('2026-09-16T00:00:00Z') })
@@ -268,7 +268,7 @@ it('delivers two tasks of one Session in one message again after a manual run he
 
 it('limits a frequent recurring new-Session task to one creation per configured interval', async () => {
   const tasks = [task({ kind: 'new', create: {} }, 'DTSTART:20260916T000001Z\nRRULE:FREQ=MINUTELY')]
-  const test = await setup(tasks, { ...LIMITS, newSessionIntervalMs: 7_200_000 })
+  const test = await setup(tasks, { ...LIMITS, overlapPolicy: 'target' as const, missedExecutionPolicy: 'latest' as const, deliveryFailurePolicy: 'retain' as const, newSessionIntervalMs: 7_200_000 })
   test.runtime.requestDrive()
   await vi.advanceTimersByTimeAsync(1000)
   expect(test.createSession).toHaveBeenCalledOnce()
@@ -281,7 +281,7 @@ it('limits a frequent recurring new-Session task to one creation per configured 
 
 it('launches each occurrence of a new-Session task while the earlier launches still run', async () => {
   const tasks = [task({ kind: 'new', create: {} }, 'DTSTART:20260916T000001Z\nRRULE:FREQ=MINUTELY;COUNT=3')]
-  const test = await setup(tasks, { ...LIMITS, newSessionIntervalMs: 60_000 })
+  const test = await setup(tasks, { ...LIMITS, overlapPolicy: 'target' as const, missedExecutionPolicy: 'latest' as const, deliveryFailurePolicy: 'retain' as const, newSessionIntervalMs: 60_000 })
   keepCreatedSessionsBusy(test)
   test.runtime.requestDrive()
   await vi.advanceTimersByTimeAsync(121_000)
@@ -293,7 +293,7 @@ it('launches each occurrence of a new-Session task while the earlier launches st
 
 it('admits a manual run of a new-Session task while its earlier launch still runs', async () => {
   const tasks = [task({ kind: 'new', create: {} }, 'DTSTART:20260916T010000Z\nRRULE:FREQ=DAILY')]
-  const test = await setup(tasks, { ...LIMITS, newSessionIntervalMs: 60_000 })
+  const test = await setup(tasks, { ...LIMITS, overlapPolicy: 'target' as const, missedExecutionPolicy: 'latest' as const, deliveryFailurePolicy: 'retain' as const, newSessionIntervalMs: 60_000 })
   keepCreatedSessionsBusy(test)
   const id = tasks[0]!.record.id
   expect(await test.runtime.runNow(id)).toMatchObject({ admitted: true })
@@ -314,7 +314,7 @@ it('wakes the idle earlier Session of a new-Session task and still launches the 
     lastDelivery: receipt,
     deliveryHistory: { records: [{ ...receipt, prompt: 'Do work' }], earlierRecordsUnavailable: false, earlierRecordsPruned: false },
   })]
-  const test = await setup(tasks, { ...LIMITS, newSessionIntervalMs: 60_000 })
+  const test = await setup(tasks, { ...LIMITS, overlapPolicy: 'target' as const, missedExecutionPolicy: 'latest' as const, deliveryFailurePolicy: 'retain' as const, newSessionIntervalMs: 60_000 })
   const waiting = agentFor(test.ctx, previous)
   const remove = vi.fn()
   Object.assign(waiting, { inbox: { ...waiting.inbox, nextTurn: [earlier], remove } })

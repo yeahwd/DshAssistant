@@ -102,6 +102,8 @@ The Owner Gateway decides each call on the Session and Workspace it names and re
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
+`personalMemory` management and Schedule preset/requirement discovery remain owner-only. Sharing a Session can expose saved-memory snapshots already recorded in that Session history.
+
 <details>
 <summary>Implementation internals — click to expand</summary>
 

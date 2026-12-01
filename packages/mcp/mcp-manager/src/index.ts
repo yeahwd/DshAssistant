@@ -276,6 +276,15 @@ export default class McpServerManager extends TypertRemoteService {
     }))
   }
 
+  /** Read tools owned by a connected server, including normalized public names.
+   * @param name Configured or contributed server identity.
+   * @returns Current public tool names, empty for missing or disconnected servers.
+   */
+  toolNames(name: string): readonly string[] {
+    const handle = this.instances.get(name)?.handle
+    return handle === undefined ? [] : connectionStatusOf(handle)?.tools() ?? []
+  }
+
   /**
    * Contribute one server for the calling plugin's lifetime. A registered
    * entry is enabled while registered; its removal awaits the instance's

@@ -1,0 +1,24 @@
+{
+  "formatVersion": 2,
+  "roots": [
+    {"key":"event:document-edit/presentation","kind":"event","event":"document-edit/presentation","surface":false,"digest":"aacd822b311da1ba5f67155e75e80bd88ea13c739535fef6889a3c668637c1dc"}
+  ],
+  "types": [],
+  "nodes": {
+    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
+    "15e4f33605dc00d3": {"kind":"union","types":["8baab82c3835028f","b050f2f62a561d3c"]},
+    "2d2e6cc1e4c544c2": {"kind":"literal","value":"proposed"},
+    "2e671931f8a983a0": {"kind":"literal","value":"decision"},
+    "42e16ffe56dec670": {"kind":"object","properties":[{"name":"destination","type":"4cd48f3e5108bd6e","optional":false},{"name":"kind","type":"15e4f33605dc00d3","optional":false},{"name":"path","type":"4cd48f3e5108bd6e","optional":false},{"name":"sha256","type":"4cd48f3e5108bd6e","optional":false},{"name":"version","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
+    "742fd0d132dacf6e": {"kind":"literal","value":"document-edit/presentation"},
+    "7e82f70636d04e50": {"kind":"object","properties":[{"name":"accept","type":"aa93010d0e521ad7","optional":false},{"name":"bookmark","type":"4cd48f3e5108bd6e","optional":false},{"name":"key","type":"4cd48f3e5108bd6e","optional":false},{"name":"kind","type":"2e671931f8a983a0","optional":false},{"name":"path","type":"4cd48f3e5108bd6e","optional":false},{"name":"version","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "87467417f81f5393": {"kind":"object","properties":[{"name":"after","type":"4cd48f3e5108bd6e","optional":false},{"name":"before","type":"4cd48f3e5108bd6e","optional":false},{"name":"bookmark","type":"4cd48f3e5108bd6e","optional":false},{"name":"key","type":"4cd48f3e5108bd6e","optional":false},{"name":"kind","type":"2d2e6cc1e4c544c2","optional":false},{"name":"path","type":"4cd48f3e5108bd6e","optional":false},{"name":"version","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "8baab82c3835028f": {"kind":"literal","value":"exported"},
+    "aa93010d0e521ad7": {"kind":"primitive","type":"boolean"},
+    "aacd822b311da1ba": {"kind":"object","properties":[{"name":"data","type":"bffc1931fd1d0594","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"742fd0d132dacf6e","optional":false}],"indices":[]},
+    "b050f2f62a561d3c": {"kind":"literal","value":"export-intent"},
+    "bffc1931fd1d0594": {"kind":"union","types":["42e16ffe56dec670","7e82f70636d04e50","87467417f81f5393"]},
+    "dacf3d5f3e4ff619": {"kind":"literal","value":true}
+  }
+}

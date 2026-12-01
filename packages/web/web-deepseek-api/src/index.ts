@@ -20,10 +20,8 @@ import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
 import type {} from '@deepseek-ai/dsh-llm'
 import {
   deepSeekApiKeyConfigured, rejectDeepSeekAccountToken, resolveDeepSeekAccountToken, resolveDeepSeekApiKey,
+  plainAccountOptions, resolveAccountOptions, type AccountRouteConfig,
 } from '@deepseek-ai/dsh-llm-deepseek'
-import {
-  plainAccountOptions, resolveAccountOptions, type Config as AccountRouteConfig,
-} from '@deepseek-ai/dsh-llm-deepseek-account'
 import {
   plainOptions as plainOfficialOptions, resolveAdapterOptions as resolveOfficialOptions, type Config as OfficialRouteConfig,
 } from '@deepseek-ai/dsh-llm-deepseek-api-key'

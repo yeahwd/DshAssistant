@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/identity/workplace-identity/integrations/README.md
+/:
+  en: 87bf648fbc61cffa
+  zh: 5069eb7b258628b3
+/enterprise-identity-integrations:
+  en: 6e86ff438a700911
+  zh: 837744dfa8076dc8
+/enterprise-identity-integrations/summary:
+  en: 0de4ab401edb7628
+  zh: 2e0c52883cf136eb
+/enterprise-identity-integrations/contents:
+  en: 9bef771b8f506821
+  zh: dfc7665ed8a95ff5
+/enterprise-identity-integrations/deployment-and-recovery:
+  en: c17e17eebc4cc25c
+  zh: a97545734128913b
+/enterprise-identity-integrations/directory-sources:
+  en: d19de3a282d40007
+  zh: 90c1821b733b421d
+/enterprise-identity-integrations/identity-and-workbenches:
+  en: 937f5844eb7365e1
+  zh: ef6b3af006599fed
+/enterprise-identity-integrations/open-applications:
+  en: 1d4b55be54e182fc
+  zh: b0ddd16a1006a390
+/enterprise-identity-integrations/limitations:
+  en: 8fc9c6b46c6e3b7d
+  zh: 8d703d7660693e33

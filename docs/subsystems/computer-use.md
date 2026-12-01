@@ -134,4 +134,12 @@ Browser controls for provider-owned native permission and application decisions.
 ```
 
 Source: [`packages/experimental/cua/src/access.ts`](../../packages/experimental/cua/src/access.ts)
+
+<a id="ctxofficedevicecontrol--officedevicecontrol"></a>
+
+### `ctx.officeDeviceControl` — `OfficeDeviceControl`
+
+Office hosts sharing the user's desktop hold a single writer lock until the owning task releases it.
+
+Source: [`packages/bundle/office-app/src/index.ts`](../../packages/bundle/office-app/src/index.ts)
 <!-- END GENERATED cordis-surface -->

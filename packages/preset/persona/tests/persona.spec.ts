@@ -18,6 +18,15 @@ async function personaText(ctx: Context, scope?: ScopeKey): Promise<string | und
 }
 
 describe('the persona row', () => {
+  it('preserves literal role instructions when template interpolation is disabled', async () => {
+    const ctx = await harness('Deployment')
+    try {
+      const key: ScopeKey = {}
+      const scoped = createScope(ctx, key)
+      await scoped.ctx.plugin(Persona, { prefix: 'Keep {{unregistered}} literal.', interpolate: false })
+      expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: key }))).toContain('Keep {{unregistered}} literal.')
+    } finally { await ctx.fiber.dispose() }
+  })
   it('shadows and interpolates the environment per scope, restoring both defaults on disposal', async () => {
     const ctx = new Context()
     try {

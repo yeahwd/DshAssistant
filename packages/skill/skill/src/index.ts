@@ -329,6 +329,7 @@ class SkillLayer implements ScopeLayer {
   readonly providers: NamedEntries<RegisteredProvider>
   /** Runtime skills registered through contexts carrying this scope. */
   readonly runtime = new Map<string, SkillDefinition>()
+  readonly restrictions = new Set<ReadonlySet<string>>()
 
   constructor(scope: ScopeKey | undefined) {
     this.providers = new NamedEntries(name => new Error(scope === undefined
@@ -338,7 +339,7 @@ class SkillLayer implements ScopeLayer {
 
   /** Whether every contribution table in this aggregate layer is empty. */
   isEmpty(): boolean {
-    return this.providers.isEmpty() && this.runtime.size === 0
+    return this.providers.isEmpty() && this.runtime.size === 0 && this.restrictions.size === 0
   }
 }
 
@@ -459,6 +460,19 @@ export class SkillRegistry extends Service {
     )
   }
 
+  /** Limit skill discovery and loading in this scope and its descendants.
+   * @param names Allowed skill names; an empty list hides every skill.
+   * @returns The lifecycle-owned disposer restoring the preceding policy.
+   */
+  restrict(names: readonly string[]): () => void {
+    if (scopeOf(this.ctx) === undefined) throw new Error('skills.restrict() requires a scoped context')
+    const allowed = new Set(names)
+    return this.layers.effect(this.ctx, (layer) => {
+      layer.restrictions.add(allowed)
+      return () => { layer.restrictions.delete(allowed) }
+    }, { label: 'skills.restrict()' })
+  }
+
   /**
    * List invocation-neutral skill summaries for a workspace. Consumers apply
    * model or user invocation policy at their operational boundary. Lookup
@@ -560,6 +574,11 @@ export class SkillRegistry extends Service {
       const collected = await this.collectLayer(layer, options)
       if (!collected.cacheable) cacheable = false
       for (const entry of collected.entries) merged.set(entry.candidate.name, entry)
+    }
+    for (const layer of layers) {
+      for (const allowed of layer.restrictions) {
+        for (const name of merged.keys()) if (!allowed.has(name)) merged.delete(name)
+      }
     }
     return { entries: merged, cacheable }
   }

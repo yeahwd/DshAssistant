@@ -1,0 +1,40 @@
+- region "Experts":
+  - heading "Experts" [level=1]
+  - paragraph: Save role instructions and capabilities for repeatable tasks.
+  - button "Back to task"
+  - text: Task workspace
+  - combobox "Task workspace":
+    - option "workspace" [selected]
+  - button "Create expert"
+  - button "Refresh"
+  - alert:
+    - paragraph: Restore these required capabilities, then try again.
+    - list:
+      - listitem: "Skill: missing-expert-skill"
+  - article:
+    - heading "Writing expert" [level=2]
+    - paragraph: Version 2
+    - paragraph: Updated role for new tasks only.
+    - button "Start task"
+    - button "Edit"
+    - button "Copy"
+    - button "Disable"
+    - button "Delete"
+  - article:
+    - heading "Review expert" [level=2]
+    - paragraph: Version 1
+    - paragraph: Review a proposed report without changing files.
+    - button "Start task"
+    - button "Edit"
+    - button "Copy"
+    - button "Disable"
+    - button "Delete"
+  - article:
+    - heading "Missing dependency" [level=2]
+    - paragraph: Version 1
+    - paragraph: Needs an absent skill.
+    - button "Start task"
+    - button "Edit"
+    - button "Copy"
+    - button "Disable"
+    - button "Delete"

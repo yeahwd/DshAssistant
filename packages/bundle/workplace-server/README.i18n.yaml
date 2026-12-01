@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/bundle/workplace-server/README.md
+/:
+  en: 3c6cb0af20149610
+  zh: 30c1f4bf37b1aca1
+/deepseek-ai-dsh-workplace-server:
+  en: 258c0e5041e851bd
+  zh: beb9588a44e906ef
+/deepseek-ai-dsh-workplace-server/summary:
+  en: 80249cba7315f7ec
+  zh: 52597481b2c0afb3
+/deepseek-ai-dsh-workplace-server/table-of-contents:
+  en: c5e4cd11b3034283
+  zh: 21064cc2ac0c5743
+/deepseek-ai-dsh-workplace-server/start-a-dedicated-profile:
+  en: fa817aaf32dfa1ae
+  zh: e62c1ad772f1ddb3
+/deepseek-ai-dsh-workplace-server/private-settings:
+  en: 9d3bdaf9e1d5dbe3
+  zh: 48dccf813db92db4
+/deepseek-ai-dsh-workplace-server/app-publishing:
+  en: 6e977477d12c95fa
+  zh: b2e9656b1c7ce14f
+/deepseek-ai-dsh-workplace-server/extension-distribution:
+  en: f9f7e7b7e97f7c4a
+  zh: 1f95081e1b84ca7f
+/deepseek-ai-dsh-workplace-server/stop-back-up-and-restore:
+  en: 4902f2b7bf7be605
+  zh: 5ef197a0cccc829a
+/deepseek-ai-dsh-workplace-server/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-workplace-server/model-experience/object-storage:
+  en: 321c56dc6689ec16
+  zh: 2d31860c3b4e66f8
+/deepseek-ai-dsh-workplace-server/model-experience/object-storage/what-the-model-sees:
+  en: f7df27f7fbe31411
+  zh: 2b496d1b0ea9b72d
+/deepseek-ai-dsh-workplace-server/model-experience/object-storage/token-effect:
+  en: 1c4ec1bfa2a30451
+  zh: f83d5b59eff74182
+/deepseek-ai-dsh-workplace-server/model-experience/object-storage/kv-cache-effect:
+  en: 66701b027da3d45a
+  zh: b75acac29a87d1c4
+/deepseek-ai-dsh-workplace-server/known-limitations-and-deferred-work:
+  en: 3d3bc4f46e38ee19
+  zh: 666810b90b6deb7d
+/deepseek-ai-dsh-workplace-server/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

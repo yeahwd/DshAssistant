@@ -1441,3 +1441,10 @@
     font-size: 16px;
   }
 }
+
+.resourceChoice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}

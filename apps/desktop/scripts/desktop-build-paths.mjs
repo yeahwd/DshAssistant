@@ -1,5 +1,6 @@
 /** Resolve target-owned Desktop outputs and shared package caches. */
 
+import { desktopProduct } from './desktop-product.mjs'
 import { isAbsolute, join, resolve } from 'node:path'
 
 const APP_ROOT = resolve(import.meta.dirname, '..')
@@ -47,7 +48,7 @@ export function desktopTargetBuildPaths(target, environment = process.env) {
   if (!cacheRoot.trim() || !isAbsolute(cacheRoot) || cacheRoot.includes('\0')) {
     throw new Error('desktop package: DSH_DESKTOP_PACKAGE_CACHE_DIR must be a nonempty absolute directory')
   }
-  const root = join(BUILD_ROOT, 'targets', target)
+  const root = join(BUILD_ROOT, desktopProduct(environment).office ? 'office-targets' : 'targets', target)
   const packed = join(root, 'packed')
   return {
     root,

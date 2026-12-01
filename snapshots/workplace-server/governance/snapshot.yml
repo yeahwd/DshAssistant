@@ -1,0 +1,9 @@
+version: 1
+scenario: governance
+profile: workplace-server
+composition: workplace-server
+recording: authored
+platform: posix
+header:
+  class: governance
+  pin: true

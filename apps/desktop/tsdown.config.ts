@@ -52,10 +52,10 @@ export default defineConfig([
     codeSplitting: false,
     deps: { alwaysBundle: ['@deepseek-ai/dsh-atomic-write'] },
   },
-  {
-    entry: ['lib/types/main.js'],
+  ...[false, true].map(office => ({
+    entry: { [office ? 'office-main' : 'main']: 'lib/types/main.js' },
     plugins: [packagedImportsPlugin(mainProcessImports)],
-    define: clientVersionDefine,
+    define: { ...clientVersionDefine, 'process.env.DSH_DESKTOP_AUTH_MODE': JSON.stringify(office ? 'workplace' : 'public') },
     onSuccess: async () => {
       await build({
         configFile: false,
@@ -75,10 +75,10 @@ export default defineConfig([
         esbuild: { jsx: 'automatic' },
         define: { 'process.env.NODE_ENV': JSON.stringify('production') },
         build: {
-          outDir: 'lib/welcome',
+          outDir: office ? 'lib/office-welcome' : 'lib/welcome',
           emptyOutDir: true,
           lib: {
-            entry: 'src/client/welcome.tsx',
+            entry: office ? 'src/client/office-welcome.tsx' : 'src/client/welcome.tsx',
             formats: ['iife'],
             name: 'DesktopWelcome',
             fileName: () => 'welcome.js',
@@ -88,17 +88,18 @@ export default defineConfig([
       })
     },
     outDir: 'lib',
-    format: ['esm'],
-    platform: 'node',
+    format: 'esm' as const,
+    platform: 'node' as const,
     target: 'es2024',
     fixedExtension: false,
     dts: false,
     clean: false,
     deps: { neverBundle: ['electron'] },
-  },
-  ...(['preload-app', 'preload-welcome', 'preload-platform-account', 'preload-mandatory', 'preload-update-dialog'] as const).map(name => ({
+  })),
+  ...(['preload-office-app', 'preload-office-login', 'preload-app', 'preload-welcome', 'preload-platform-account', 'preload-mandatory', 'preload-update-dialog'] as const).map(name => ({
     // Sandboxed Electron preloads run as CommonJS even though the application package is ESM.
-    entry: { [name]: `lib/types/${name}.js` },
+    entry: { [name]: `lib/types/${name === 'preload-office-app' ? 'preload-app' : name}.js` },
+    define: { 'process.env.DSH_DESKTOP_AUTH_MODE': JSON.stringify(name === 'preload-office-app' ? 'workplace' : 'public') },
     plugins: [packagedImportsPlugin(preloadImports)],
     outDir: 'lib',
     format: 'cjs' as const,

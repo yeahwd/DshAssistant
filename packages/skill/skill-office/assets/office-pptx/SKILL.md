@@ -11,6 +11,8 @@ Keep scripts and output files in the task workspace. The runtime and skill direc
 
 Name Python scripts for their task, such as `edit_pptx.py`; avoid module names such as `inspect.py`, `pptx.py`, or `zipfile.py` that shadow imported libraries.
 
+For a Chinese quarterly report, adapt [the editable template](references/quarterly_report.py) in your workspace. Its JSON input requires `title`, `project`, `font`, `note`, and `quarters` entries with `quarter`, `revenue`, and `cost`. It refuses to overwrite an existing output.
+
 ## Create and edit
 
 Use `python-pptx` to inspect or modify an existing presentation. Inspect slide layouts, text runs, images, tables, and charts before editing. Change only the requested content, preserve mixed text formatting, and save to a new file unless the user requests an in-place edit. Rebuilding slides can discard unsupported animation, SmartArt, or other extension content.

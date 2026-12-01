@@ -1,14 +1,14 @@
 /** Fields shared by manual creation and editing inside the existing Rules view. */
 import type { ReactNode } from 'react'
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { ScheduleCatalogEntry, SchedulePatch, ScheduleTargetRequest } from '@deepseek-ai/dsh-schedule/client'
+import type { ScheduleCatalogEntry, SchedulePatch, ScheduleTargetRequest, ScheduleRequirement, ScheduleRequirementChoice } from '@deepseek-ai/dsh-schedule/client'
 import { Cron, RRule } from '@deepseek-ai/dsh-util-time'
 import clsx from 'clsx'
 import { DEFAULT_WORKSPACE_DIRECTORY, workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
-import { IconClockOutlineRegular, Input, PathLabel } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, IconClockOutlineRegular, Input, PathLabel } from '@deepseek-ai/dsh-client-ui-primitives'
 import { ClockPicker } from './ClockPicker.tsx'
 import { DatePicker } from './DatePicker.tsx'
 import { defaultTiming, rruleFromDraft, timingFromDraft, timingFromRecord } from './editor-timing.ts'
@@ -28,6 +28,8 @@ export interface TaskEditorDraft extends TimingDraft {
   readonly target: 'session' | 'new_once' | 'new'
   readonly sessionId: string
   readonly cwd: string
+  readonly agentPreset: string
+  readonly requirements: readonly ScheduleRequirement[]
 }
 
 /** Registered Workspaces offered as the directory of a created Session. */
@@ -47,7 +49,7 @@ export function projectChoices(workspaces: WorkspaceSnapshot['items'], defaultNa
 
 /** Initialize a new task without creating or activating a Session. */
 export function newTaskDraft(): TaskEditorDraft {
-  return { ...defaultTiming(), title: '', prompt: '', target: 'new_once', sessionId: '', cwd: '' }
+  return { ...defaultTiming(), title: '', prompt: '', target: 'new_once', sessionId: '', cwd: '', agentPreset: '', requirements: [] }
 }
 
 /** Seed an edit without normalizing unsupported stored rules. */
@@ -56,6 +58,8 @@ export function taskDraft(task: ScheduleCatalogEntry): TaskEditorDraft {
     ...timingFromRecord(task), title: task.title, prompt: task.prompt,
     target: task.target.kind, sessionId: task.target.kind === 'session' ? task.target.sessionId : '',
     cwd: task.target.kind === 'session' ? '' : task.target.create.cwd ?? '',
+    agentPreset: task.target.kind === 'session' ? '' : task.target.create.agentPreset ?? '',
+    requirements: task.requirements ?? [],
   }
 }
 
@@ -88,48 +92,64 @@ export function taskDraftIssue(draft: TaskEditorDraft, changes?: SchedulePatch):
 export function taskDraftPatch(draft: TaskEditorDraft, original: ScheduleCatalogEntry, intervalFromNow = false): SchedulePatch {
   const seeded = taskDraft(original)
   const timingChanged = JSON.stringify(timingFromDraft(draft)) !== JSON.stringify(timingFromDraft(seeded))
-  const targetChanged = draft.target !== seeded.target || draft.sessionId !== seeded.sessionId || draft.cwd !== seeded.cwd
+  const targetChanged = draft.target !== seeded.target || draft.sessionId !== seeded.sessionId
+    || draft.cwd !== seeded.cwd || draft.agentPreset !== seeded.agentPreset
   return {
+    ...(JSON.stringify(draft.requirements) === JSON.stringify(seeded.requirements) ? {} : { requirements: draft.requirements }),
     ...(draft.title.trim() === seeded.title.trim() ? {} : { title: draft.title.trim() }),
     ...(draft.prompt.trim() === seeded.prompt.trim() ? {} : { prompt: draft.prompt.trim() }),
     ...(timingChanged ? { timing: timingFromDraft(draft, intervalFromNow) } : {}),
-    ...(targetChanged ? { target: draftTarget(draft, original) } : {}),
+    ...(targetChanged ? { target: draftTarget(draft) } : {}),
   }
 }
 
 /** Reapply changed field groups only after the user chooses to review a newer revision. */
 export function reapplyTaskDraft(draft: TaskEditorDraft, latest: ScheduleCatalogEntry, changes: SchedulePatch): TaskEditorDraft {
-  const { title, prompt, target, sessionId, cwd, ...timing } = draft
+  const { title, prompt, target, sessionId, cwd, agentPreset, requirements, ...timing } = draft
   const { title: latestTitle, prompt: latestPrompt, target: latestTarget,
-    sessionId: latestSessionId, cwd: latestCwd, ...latestTiming } = taskDraft(latest)
+    sessionId: latestSessionId, cwd: latestCwd, agentPreset: latestPreset, requirements: latestRequirements, ...latestTiming
+  } = taskDraft(latest)
   return {
     ...(changes.timing === undefined ? latestTiming : timing),
+    requirements: changes.requirements === undefined ? latestRequirements : requirements,
     title: changes.title === undefined ? latestTitle : title,
     prompt: changes.prompt === undefined ? latestPrompt : prompt,
-    ...(changes.target === undefined ? { target: latestTarget, sessionId: latestSessionId, cwd: latestCwd } : { target, sessionId, cwd }),
+    ...(changes.target === undefined
+      ? { target: latestTarget, sessionId: latestSessionId, cwd: latestCwd, agentPreset: latestPreset }
+      : { target, sessionId, cwd, agentPreset }),
   }
 }
 
-/** Resolve the explicit destination, preserving an existing preset when the project is unchanged. */
-export function draftTarget(draft: TaskEditorDraft, original?: ScheduleCatalogEntry): ScheduleTargetRequest {
+/** Resolve the selected destination, workspace and expert. */
+export function draftTarget(draft: TaskEditorDraft): ScheduleTargetRequest {
   if (draft.target === 'session') return { kind: 'session', sessionId: draft.sessionId as SessionId }
-  const previous = original?.target.kind === 'session' ? undefined : original?.target.create
   const create = {
     ...(draft.cwd === '' ? {} : { cwd: draft.cwd }),
-    ...((previous?.cwd ?? '') === draft.cwd && previous?.agentPreset !== undefined ? { agentPreset: previous.agentPreset } : {}),
+    ...(draft.agentPreset === '' ? {} : { agentPreset: draft.agentPreset }),
   }
   return { kind: draft.target, create }
 }
 
 /** Render manual creation and inline edits with the existing task rule controls. */
-export function TaskEditorFields({ draft, onChange, projects, disabled, original, t }: {
+export function TaskEditorFields({ draft, onChange, projects, disabled, original, loadPresets, loadRequirements, t }: {
   readonly draft: TaskEditorDraft
   readonly onChange: (draft: TaskEditorDraft) => void
   readonly projects: ProjectChoices
   readonly disabled: boolean
   readonly original?: ScheduleCatalogEntry | undefined
+  readonly loadRequirements: () => Promise<readonly ScheduleRequirementChoice[] | undefined>
+  readonly loadPresets: () => Promise<readonly { id: string; name?: string }[] | undefined>
   readonly t: PropsLocale<'schedule.manager'>['t']
 }): ReactNode {
+  const [resources, setResources] = useState<readonly ScheduleRequirementChoice[] | 'error'>([])
+  const [presets, setPresets] = useState<readonly { id: string; name?: string }[] | 'loading' | 'error'>('loading')
+  const [reload, setReload] = useState(0)
+  useEffect(() => {
+    let active = true
+    void loadRequirements().then((value) => { if (active) setResources(value ?? 'error') })
+    void loadPresets().then((value) => { if (active) setPresets(value ?? 'error') })
+    return () => { active = false }
+  }, [loadPresets, loadRequirements, reload])
   const [dateOpen, setDateOpen] = useState(false)
   const [clockOpen, setClockOpen] = useState(false)
   const dateAnchor = useRef<HTMLButtonElement>(null)
@@ -163,6 +183,13 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, original
     if (dateOpen) { setDateOpen(false); dateAnchor.current?.focus() }
     else { setClockOpen(false); clockAnchor.current?.focus() }
   }}>
+    {original === undefined && <RuleSelectRow label={t('automation.template')} value="" current={t('automation.chooseTemplate')}
+      disabled={disabled} items={(['daily', 'weekly'] as const).map(id => ({ id, label: t(`automation.${id}Title`) }))}
+      onChange={(value) => {
+        const kind = value === 'daily' ? 'daily' : 'weekly'
+        change({ title: t(`automation.${kind}Title`), prompt: t(`automation.${kind}Prompt`), frequency: kind,
+          interval: '1', dailyTime: '09:00', weekdays: [1], start: `${draft.start.slice(0, 10)}T09:00:00` })
+      }} />}
     <label className={css.editorField}>{t('detail.name')}<Input value={draft.title} maxLength={120} aria-required placeholder={t('detail.namePlaceholder')}
       onChange={(event) => { change({ title: event.target.value }) }} /></label>
     <label className={css.editorField}>{t('detail.instruction')}<textarea className={css.instruction} aria-required placeholder={t('detail.instructionPlaceholder')}
@@ -183,7 +210,29 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, original
         current={projects.items.find(choice => choice.value === draft.cwd)?.label ?? (draft.cwd || t('host.ungrouped'))}
         listClassName={css.workspaceMenu} items={workspaceItems.length === 0 ? [{ id: '', label: t('host.ungrouped'), disabled: true }]
           : workspaceItems} onChange={(cwd) => { change({ cwd }) }} />}
+      {draft.target !== 'session' && <RuleSelectRow label={t('automation.expert')} value={draft.agentPreset} disabled={disabled || presets === 'loading'}
+        current={typeof presets !== 'string' ? presets.find(item => item.id === draft.agentPreset)?.name ?? (draft.agentPreset || t('automation.defaultExpert')) : draft.agentPreset || t('automation.defaultExpert')}
+        items={[{ id: '', label: t('automation.defaultExpert') }, ...(typeof presets === 'string' ? [] : presets.map(item => ({ id: item.id, label: item.name ?? item.id })))]}
+        onChange={(agentPreset) => { change({ agentPreset }) }} />}
+      {draft.target !== 'session' && presets === 'error' && <p className={css.saveFailure} role="alert">{t('automation.expertsError')}
+        <Button size="sm" onClick={() => { setPresets('loading'); setReload(value => value + 1) }}>{t('list.retry')}</Button></p>}
     </div>
+    <section className={css.editorField} aria-label={t('automation.connections')}>
+      <h3>{t('automation.connections')}</h3>
+      {resources === 'error' ? <p role="alert">{t('automation.connectionsError')}</p>
+        : resources.length === 0 && draft.requirements.length === 0 ? <p>{t('automation.noConnections')}</p> : null}
+      {[...(resources === 'error' ? [] : resources), ...draft.requirements.filter(required => resources === 'error'
+        || !resources.some(choice => choice.provider === required.provider && choice.reference === required.reference))
+        .map(required => ({ ...required, label: t('automation.unavailableConnection') }))].map((choice) => {
+        const selected = draft.requirements.some(required =>
+          required.provider === choice.provider && required.reference === choice.reference)
+        return <label key={JSON.stringify([choice.provider, choice.reference])} className={css.resourceChoice}>
+          <input type="checkbox" disabled={disabled} checked={selected} onChange={() => { change({ requirements: selected
+            ? draft.requirements.filter(required => required.provider !== choice.provider || required.reference !== choice.reference)
+            : [...draft.requirements, { provider: choice.provider, reference: choice.reference }] }) }} />{choice.label}
+        </label>
+      })}
+    </section>
     <section className={css.editorField} aria-label={t('rule.title')}><h3>{t('rule.title')}</h3><div className={css.ruleRows}>
       <RuleSelectRow label={t('rule.repeat')} value={frequencyValue} disabled={disabled} items={frequencyItems}
         current={(frequencyItems.find(item => item.id === frequencyValue) as { label: string }).label} onChange={(value) => {

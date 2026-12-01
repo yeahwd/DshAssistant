@@ -10,6 +10,15 @@ import agentTeamsRemote from '@deepseek-ai/dsh-agent-team/remote'
 export type {} from '@deepseek-ai/dsh-agent-team/remote'
 import accountRemote from '@deepseek-ai/dsh-api-account-controller/remote'
 import settingsControllerRemote from '@deepseek-ai/dsh-api-settings-controller/remote'
+import connectorsRemote from '@deepseek-ai/dsh-connector/remote'
+import officeSkillsRemote from '@deepseek-ai/dsh-office-skills/remote'
+import documentEditRemote from '@deepseek-ai/dsh-document-edit/remote'
+export type {} from '@deepseek-ai/dsh-document-edit/remote'
+import libraryRemote from '@deepseek-ai/dsh-library/remote'
+export type {} from '@deepseek-ai/dsh-library/remote'
+import personalMemoryRemote from '@deepseek-ai/dsh-personal-memory/remote'
+export type {} from '@deepseek-ai/dsh-personal-memory/remote'
+import officeExpertsRemote from '@deepseek-ai/dsh-office-experts/remote'
 import officeToPdfRemote from '@deepseek-ai/dsh-office-to-pdf/remote'
 import goalsRemote from '@deepseek-ai/dsh-goal/remote'
 import scheduleRemote from '@deepseek-ai/dsh-schedule/remote'
@@ -47,6 +56,7 @@ export type {
 export type { McpManagedServerStatus, McpManagedServerView } from '@deepseek-ai/dsh-mcp-manager/types'
 export type {} from '@deepseek-ai/dsh-plugin-manager/remote'
 export type {} from '@deepseek-ai/dsh-mcp-manager/remote'
+export type {} from '@deepseek-ai/dsh-connector/remote'
 export type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/remote'
 export type {} from '@deepseek-ai/dsh-client-ui-trajectory/remote'
 export type {} from '@deepseek-ai/dsh-plugin-market/remote'
@@ -63,6 +73,8 @@ export type {} from '@deepseek-ai/dsh-api-settings-controller/remote'
 export type {} from '@deepseek-ai/dsh-api-account-controller/remote'
 export type {} from '@deepseek-ai/dsh-goal/remote'
 export type {} from '@deepseek-ai/dsh-schedule/remote'
+export type {} from '@deepseek-ai/dsh-office-experts/remote'
+export type {} from '@deepseek-ai/dsh-office-skills/remote'
 export type {} from '@deepseek-ai/dsh-office-to-pdf/remote'
 export type {} from '@deepseek-ai/dsh-llm/remote'
 export type {} from '@deepseek-ai/dsh-host-plugin-inventory/remote'
@@ -197,7 +209,10 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
   const disposers: Array<() => Promise<void>> = []
   try {
     for (const contribution of [
-      productAnalyticsRemote, agentPresetsRemote, commandsRemote, agentTeamsRemote, settingsControllerRemote, accountRemote,
+      documentEditRemote,
+      libraryRemote, personalMemoryRemote, connectorsRemote, officeSkillsRemote, officeExpertsRemote, productAnalyticsRemote,
+      agentPresetsRemote, commandsRemote, agentTeamsRemote,
+      settingsControllerRemote, accountRemote,
       goalsRemote, llmRemote, dynamicRemote, scheduleRemote,
       pluginInventoryRemote, pluginManagerRemote, mcpManagerRemote, pluginMarketRemote, pluginRegistryProbeRemote,
       toolResultsRemote,

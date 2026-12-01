@@ -11,6 +11,8 @@ Keep scripts, working files, and outputs in the task workspace. The runtime and 
 
 Name Python scripts for their task, such as `edit_xlsx.py`; avoid module names such as `inspect.py`, `openpyxl.py`, or `pandas.py` that shadow imported libraries.
 
+For a Chinese quarterly report, adapt [the editable template](references/quarterly_report.py) in your workspace. Its JSON input requires `title`, `project`, `font`, `note`, and `quarters` entries with `quarter`, `revenue`, and `cost`. It refuses to overwrite an existing output.
+
 ## Read and modify
 
 Use `openpyxl` for existing XLSX workbooks and targeted cell or style changes. Load with `data_only=False` when formulas must survive. Inspect sheet names, the affected cell types, formulas, styles, merged ranges, and referenced ranges before editing. Check the saved file by reopening it, including unchanged content that the request requires preserving.

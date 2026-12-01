@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/connector/connector/README.md
+/:
+  en: bd28545e6b4565cb
+  zh: 0fee455da09e43c6
+/deepseek-ai-dsh-connector:
+  en: 6c974df6e1355b03
+  zh: 76ba1ef70f8a624e
+/deepseek-ai-dsh-connector/summary:
+  en: 67e0d1a2bfbe8b19
+  zh: 6945c3634cfc053c
+/deepseek-ai-dsh-connector/table-of-contents:
+  en: 122f0d41696980b1
+  zh: 5bd53e7a49bafa4f
+/deepseek-ai-dsh-connector/use-this-package:
+  en: 5d5c8c0e43fc7708
+  zh: 97bfce7916d3c95c
+/deepseek-ai-dsh-connector/understand-the-implementation:
+  en: 6afcc0dde701e500
+  zh: 7b1839049697c55a
+/deepseek-ai-dsh-connector/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-connector/model-experience/declared-actions-and-results:
+  en: e4d44a4b9361cff9
+  zh: d814afe72b0f9d1e
+/deepseek-ai-dsh-connector/model-experience/declared-actions-and-results/what-the-model-sees:
+  en: c816f117ea7167ac
+  zh: ef6ddb1b55d49bcb
+/deepseek-ai-dsh-connector/model-experience/declared-actions-and-results/token-effect:
+  en: 8af3e091b930516b
+  zh: 9e67155bcd24cc68
+/deepseek-ai-dsh-connector/model-experience/declared-actions-and-results/kv-cache-effect:
+  en: d4722035b86fa339
+  zh: 37220512af85c21b
+/deepseek-ai-dsh-connector/known-limitations-and-deferred-work:
+  en: be5a1cfbbe11e0fa
+  zh: f4e08262d3a7251a
+/deepseek-ai-dsh-connector/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

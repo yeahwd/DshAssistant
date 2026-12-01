@@ -813,6 +813,98 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'connectors',
+    summary: 'Durable connection admission and receipt recovery; credentials remain with their provider.',
+    description: 'Durable connection admission and receipt recovery; credentials remain with their provider.',
+    methods: [
+      {
+        signature: 'register(provider: ConnectorProvider): () => Promise<void>',
+        description: 'Register one provider and its explicitly declared tools for the caller\'s lifetime.',
+        parameters: [{ name: 'provider', description: 'Protocol adapter owning one credential record and action set.' }],
+        returns: 'Awaitable disposer; outstanding calls settle before its resources may close.',
+      },
+      {
+        signature: '@Remote async list(): Promise<ConnectorView[]>',
+        description: 'Read current metadata without exposing credential payloads.',
+        parameters: [],
+        returns: 'Registered providers plus retained disconnected connection identities.',
+      },
+      {
+        signature: '@Remote async connect(id: ConnectorId): Promise<void>',
+        description: 'Start a new explicit authorization; no existing record counts as a successful attempt.',
+        parameters: [{ name: 'id', description: 'Registered connection.' }],
+        returns: 'Once the attempt has been admitted; list supplies progress.',
+      },
+      {
+        signature: '@Remote async cancel(id: ConnectorId): Promise<void>',
+        description: 'Withdraw the pending attempt and await its provider before permitting another.',
+        parameters: [{ name: 'id', description: 'Registered connection.' }],
+      },
+      {
+        signature: '@Remote async setEnabled(id: ConnectorId, enabled: boolean): Promise<void>',
+        description: 'Change local admission; disabling aborts outstanding requests without assuming remote rollback.',
+        parameters: [{ name: 'id', description: 'Connection identity.' }, { name: 'enabled', description: 'New local intent.' }],
+      },
+      {
+        signature: '@Remote async refresh(id: ConnectorId): Promise<void>',
+        description: 'Explicitly refresh under the credential store\'s exclusive lock; never repeat an external write.',
+        parameters: [{ name: 'id', description: 'Enabled, non-revoked connection.' }],
+      },
+      {
+        signature: '@Remote async revoke(id: ConnectorId): Promise<void>',
+        description: 'Block locally before attempting remote revocation; failures retain the grant for an explicit retry.',
+        parameters: [{ name: 'id', description: 'Registered connection.' }],
+      },
+      {
+        signature: 'async workplaceGrant(id:ConnectorId,account:string):Promise<string|undefined>',
+        description: 'Pin the provider\'s current local grant without exporting its credentials.',
+        parameters: [{ name: 'id', description: 'Registered connection.' }, { name: 'account', description: 'Expected provider account.' }],
+        returns: 'Opaque grant fingerprint or undefined if the binding cannot be verified.',
+      },
+      {
+        signature: 'async revokeWorkplaceGrant(id:ConnectorId,account:string,fingerprint:string,exclusive:()=>boolean,confirmed:(references:string[])=>Promise<void>):Promise<void>',
+        description: 'Request revocation of a pinned grant and persist an explicit provider acknowledgement.',
+        parameters: [{ name: 'id', description: 'Registered connection.' }, { name: 'account', description: 'Provider account reviewed at departure.' }, { name: 'fingerprint', description: 'Pinned credential fingerprint.' }, { name: 'exclusive', description: 'Recheck live binding ownership immediately before dispatch.' }, { name: 'confirmed', description: 'Persist the provider acknowledgement before local cleanup.' }],
+      },
+      {
+        signature: 'async clearWorkplaceGrant(id:ConnectorId,account:string,fingerprint:string):Promise<boolean>',
+        description: 'Remove a confirmed revoked grant only if the slot still contains the pinned credential.',
+        parameters: [{ name: 'id', description: 'Registered connection.' }, { name: 'account', description: 'Provider account.' }, { name: 'fingerprint', description: 'Pinned grant fingerprint.' }],
+        returns: 'Whether this exact credential was removed.',
+      },
+      {
+        signature: '@Remote async read(id: ConnectorId, action: string, input: JsonValue): Promise<ConnectorResult>',
+        description: 'Execute a read through the same admission as model tools; Remote callers cannot request writes.',
+        parameters: [{ name: 'id', description: 'Connection identity.' }, { name: 'action', description: 'Registered read action.' }, { name: 'input', description: 'Arguments validated by its provider.' }],
+        returns: 'Bounded, secret-redacted provider output.',
+      },
+      {
+        signature: 'async workplaceRead( id: ConnectorId, name: string, input: unknown, allows: (account: ConnectorAccountId) => boolean, ): Promise<JsonValue>',
+        description: 'Read for a server-authorized workplace member using the current provider account.',
+        parameters: [{ name: 'id', description: 'Registered connector.' }, { name: 'name', description: 'Published read operation.' }, { name: 'input', description: 'Provider-validated arguments.' }, { name: 'allows', description: 'Host check for this employee, release, action and verified external account.' }],
+        returns: 'Bounded, redacted provider result after a final account check.',
+      },
+      {
+        signature: 'async execute(id: ConnectorId, name: string, input: unknown, execution?: ToolRunContext): Promise<ConnectorResult>',
+        description: 'Execute one provider action after current identity, scope and optional human approval checks.',
+        parameters: [{ name: 'id', description: 'Registered connection.' }, { name: 'name', description: 'Action name.' }, { name: 'input', description: 'Untrusted arguments.' }, { name: 'execution', description: 'Tool authority required for writes; omission permits only reads.' }],
+        returns: 'Canonical data and a durable receipt for a write; unknown outcomes block later writes.',
+      },
+      {
+        signature: '@Remote async reconcile(id: ConnectorOperationId): Promise<\'succeeded\' | \'absent\' | \'unknown\'>',
+        description: 'Check the saved write at its provider; never resubmit its request.',
+        parameters: [{ name: 'id', description: 'Durable pending receipt.' }],
+        returns: 'Confirmed effect, absence or unresolved uncertainty.',
+      },
+      {
+        signature: 'toolNames(id: ConnectorId): readonly string[]',
+        description: 'Tool names owned by this registration, for expert capability selection.',
+        parameters: [{ name: 'id', description: 'Registered connection.' }],
+        returns: 'Explicit action tool names.',
+      },
+    ],
+  },
+  {
     key: 'cotTranslation',
     summary: 'Optional reasoning translation delegates Session-bound storage to the translator.',
     description: 'Optional reasoning translation delegates Session-bound storage to the translator.',
@@ -886,6 +978,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         signature: 'abstract deleteRecord(key: CredentialKey): Promise<void>',
         description: 'Remove one record; removing an absent record is a no-op.',
         parameters: [{ name: 'key', description: 'the record to remove.' }],
+      },
+      {
+        signature: 'async deleteMatchingRecord(_key: CredentialKey,_matches:(record:CredentialRecord)=>boolean):Promise<boolean>',
+        description: 'Delete only the credential matching the pinned grant, under the storage writer lock.',
+        parameters: [{ name: '_key', description: 'Credential slot.' }, { name: '_matches', description: 'Synchronous comparison against the current record.' }],
+        returns: 'Whether a matching record was removed.',
       },
     ],
   },
@@ -1115,6 +1213,120 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Create one child directory for a Remote caller\'s in-app browser.',
         parameters: [{ name: 'path', description: 'absolute existing parent directory.' }, { name: 'name', description: 'single non-blank path segment.' }],
         returns: 'the created directory\'s absolute path.',
+      },
+    ],
+  },
+  {
+    key: 'documentEdit',
+    summary: 'Optional Markdown editing service for owner-accessible workspace files.',
+    description: 'Optional Markdown editing service for owner-accessible workspace files.',
+    methods: [
+      {
+        signature: 'register(provider: DocumentEditProvider): () => void',
+        description: 'Register one file format.',
+        parameters: [{ name: 'provider', description: 'Suffixes and lossless selection mapper.' }],
+        returns: 'Lifetime disposer.',
+      },
+      {
+        signature: 'registerWord(provider: WordProvider): () => void',
+        description: 'Install a private Word editor for the lifetime of its delivery routes.',
+        parameters: [{ name: 'provider', description: 'Owner of signed editor configurations.' }],
+        returns: 'Registration disposer.',
+      },
+      {
+        signature: '@Remote async openWord(agent: Agent, path: string, signal: AbortSignal): Promise<WordLaunch>',
+        description: 'Open a DOCX working copy in the configured private editor.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'path', description: 'Workspace file.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Signed editor configuration.',
+      },
+      {
+        signature: '@Remote async openWorkbook(agent: Agent, path: string, signal: AbortSignal): Promise<WordLaunch>',
+        description: 'Open a supported workbook as a private working copy.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'path', description: 'XLSX file in the workspace.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Signed editor configuration.',
+      },
+      {
+        signature: '@Remote async openPresentation(agent: Agent, path: string, previewOnly: boolean, signal: AbortSignal): Promise<WordLaunch>',
+        description: 'Open an editable presentation or an isolated preview that cannot publish.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'path', description: 'Workspace presentation.' }, { name: 'previewOnly', description: 'Whether saves must be discarded.' }, { name: 'signal', description: 'Client cancellation.' }],
+        returns: 'Signed editor configuration.',
+      },
+      {
+        signature: '@Remote async checkWord(agent: Agent, key: WordCopyId, signal: AbortSignal): Promise<string>',
+        description: 'Check the opened source before editing or exporting its working copy.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'key', description: 'Working copy identifier.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Current source version.',
+      },
+      {
+        signature: '@Remote async abandonWord(agent: Agent, key: WordCopyId): Promise<void>',
+        description: 'Release an unused launch grant. An editor that fetched its source can still finish saving.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'key', description: 'Working copy identifier.' }],
+      },
+      {
+        signature: '@Remote async suggestWord( agent: Agent, key: WordCopyId, bookmark: WordBookmarkId, before: string, start: number, end: number, instruction: string, signal: AbortSignal, ): Promise<string>',
+        description: 'Request a plain-text replacement for a bookmarked passage.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'key', description: 'Working copy identifier.' }, { name: 'bookmark', description: 'Editor bookmark for the selected passage.' }, { name: 'before', description: 'Selected text.' }, { name: 'start', description: 'First selected position.' }, { name: 'end', description: 'Exclusive end.' }, { name: 'instruction', description: 'Requested rewrite.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Replacement for review.',
+      },
+      {
+        signature: '@Remote async suggestWorkbook(agent: Agent, key: WordCopyId, bookmark: WordBookmarkId, before: string, instruction: string, signal: AbortSignal): Promise<string>',
+        description: 'Generate a rectangular replacement for a selected workbook range.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'key', description: 'Opened workbook.' }, { name: 'bookmark', description: 'Hidden defined name tracking the selected cells.' }, { name: 'before', description: 'JSON selection with the sheet, address, values, formulas and formats.' }, { name: 'instruction', description: 'User instruction.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Canonical typed cell matrix for review.',
+      },
+      {
+        signature: '@Remote async workbookExport(agent: Agent, key: WordCopyId, signal: AbortSignal): Promise<string | null>',
+        description: 'Locate the latest XLSX copy confirmed by a signed save notification.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'key', description: 'Workbook grant.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Verified download address or null while awaiting a save.',
+      },
+      {
+        signature: '@Remote async suggestSlide(agent: Agent, key: WordCopyId, bookmark: WordBookmarkId, before: string, instruction: string, signal: AbortSignal): Promise<string>',
+        description: 'Prepare typed changes for the selected slide drawings.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'key', description: 'Presentation working copy.' }, { name: 'bookmark', description: 'Review identifier.' }, { name: 'before', description: 'Selected properties in JSON.' }, { name: 'instruction', description: 'Requested changes.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Reviewed set of changes in JSON.',
+      },
+      {
+        signature: '@Remote async slideExport(agent: Agent, key: WordCopyId, signal: AbortSignal): Promise<string | null>',
+        description: 'Locate a confirmed PPTX save for this owner and source revision.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'key', description: 'Primary editor grant.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Verified download address, or null before a successful save.',
+      },
+      {
+        signature: '@Remote async decideWord(agent: Agent, key: WordCopyId, bookmark: WordBookmarkId, accept: boolean, signal: AbortSignal): Promise<string | null>',
+        description: 'Record the review decision against the current source and matching working copy.',
+        parameters: [{ name: 'agent', description: 'Owner Session.' }, { name: 'key', description: 'Working copy identifier.' }, { name: 'bookmark', description: 'Reviewed selection.' }, { name: 'accept', description: 'Whether the user authorizes the proposed replacement.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'The authorized replacement, or null after rejection.',
+      },
+      {
+        signature: '@Remote async open(agent: Agent, path: string, signal: AbortSignal): Promise<EditSnapshot>',
+        description: 'Read the current file and recover applicable editing actions.',
+        parameters: [{ name: 'agent', description: 'Addressed Session.' }, { name: 'path', description: 'Markdown file.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Current file and applicable actions.',
+      },
+      {
+        signature: '@Remote async suggest( agent: Agent, path: string, version: string, start: number, end: number, instruction: string, signal: AbortSignal, ): Promise<EditSnapshot>',
+        description: 'Generate a replacement for an exact selection.',
+        parameters: [{ name: 'agent', description: 'Addressed Session.' }, { name: 'path', description: 'File.' }, { name: 'version', description: 'Displayed revision.' }, { name: 'start', description: 'Selection start.' }, { name: 'end', description: 'Selection end.' }, { name: 'instruction', description: 'Requested rewrite.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Reviewable replacement without saving the file.',
+      },
+      {
+        signature: '@Remote async save(agent: Agent, path: string, version: string, draft: string, signal: AbortSignal): Promise<EditSnapshot>',
+        description: 'Commit a manual draft against the displayed revision.',
+        parameters: [{ name: 'agent', description: 'Editing Session.' }, { name: 'path', description: 'Markdown file.' }, { name: 'version', description: 'Base version.' }, { name: 'draft', description: 'Complete edited text.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Saved revision.',
+      },
+      {
+        signature: '@Remote async decide(agent: Agent, path: string, id: ProposalId, accept: boolean, signal: AbortSignal): Promise<EditSnapshot>',
+        description: 'Accept or reject the displayed proposal.',
+        parameters: [{ name: 'agent', description: 'Reviewing Session.' }, { name: 'path', description: 'File.' }, { name: 'id', description: 'Displayed proposal.' }, { name: 'accept', description: 'Apply or discard it.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Latest file and history.',
+      },
+      {
+        signature: '@Remote async restore(agent: Agent, path: string, version: string, redo: boolean, signal: AbortSignal): Promise<EditSnapshot>',
+        description: 'Undo or redo the last saved change.',
+        parameters: [{ name: 'agent', description: 'Editing Session.' }, { name: 'path', description: 'File.' }, { name: 'version', description: 'Displayed revision.' }, { name: 'redo', description: 'Reapply the last undone change.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Saved revision.',
       },
     ],
   },
@@ -1471,6 +1683,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     summary: 'Abstract filesystem provider.',
     description: 'Abstract filesystem provider. Targets must preserve identity across aliases; reads expose regular UTF-8 text or typed errors, listings are stable and content-free, and single-file publication is atomic. Moves can retain their source after publishing the destination. Optional guards add stale protection without changing the unguarded provider contract.',
     methods: [
+      {
+        signature: 'createBytes( target: FsTarget, bytes: Uint8Array, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy, ): Promise<void>',
+        description: 'Publish binary data as a new file. Existing destinations are never replaced.',
+        parameters: [{ name: 'target', description: 'Resolved destination.' }, { name: 'bytes', description: 'Complete file.' }, { name: 'signal', description: 'Cancellation before publication.' }, { name: 'sandboxPolicy', description: 'Current Session policy.' }],
+        returns: 'Resolves after publication. Unsupported providers reject.',
+      },
       {
         signature: 'watch(target: FsTarget, changed: (error?: Error) => void, signal: AbortSignal): Promise<() => Promise<void>>',
         description: 'Observe one file or a directory\'s direct entries in this provider\'s execution world.',
@@ -1838,6 +2056,122 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'library',
+    summary: 'Library management and retrieval; Remote callers must own the host.',
+    description: 'Library management and retrieval; Remote callers must own the host.',
+    methods: [
+      {
+        signature: '@Remote collaborationAddress(): Promise<string | null>',
+        description: 'Get the configured team library sign-in address for the local host owner.',
+        parameters: [],
+        returns: 'Address or null when the team library is not configured.',
+      },
+      {
+        signature: 'hasSources(workspaceId: WorkspaceId): boolean',
+        description: 'Whether retrieval has registered sources.',
+        parameters: [{ name: 'workspaceId', description: 'Workspace identity.' }],
+        returns: 'Whether retrieval has registered sources and an active provider.',
+      },
+      {
+        signature: 'register(provider: LibraryProvider): () => void',
+        description: 'Register the sole active storage provider.',
+        parameters: [{ name: 'provider', description: 'Storage and access implementation.' }],
+        returns: 'Lifetime disposer.',
+      },
+      {
+        signature: 'registerCollection(name: string, provider: Pick<LibraryProvider, \'hasSources\' | \'search\' | \'resolve\'>): () => void',
+        description: 'Add a read-only collection whose provider checks the active workspace grant on each request.',
+        parameters: [{ name: 'name', description: 'Stable installation-owned provider name.' }, { name: 'provider', description: 'Workspace-scoped retrieval and version-aware citation reader.' }],
+        returns: 'Removal of this registration and access to its outstanding citations.',
+      },
+      {
+        signature: 'registerParser(parser: LibraryParser): () => void',
+        description: 'Register a lossless source parser.',
+        parameters: [{ name: 'parser', description: 'Extension-specific parser.' }],
+        returns: 'Lifetime disposer.',
+      },
+      {
+        signature: 'parse(extension: string, bytes: Uint8Array): string',
+        description: 'Parse complete bounded source bytes.',
+        parameters: [{ name: 'extension', description: 'Lowercase suffix.' }, { name: 'bytes', description: 'Bounded input.' }],
+        returns: 'Parsed original text.',
+      },
+      {
+        signature: '@Remote list(workspaceId: WorkspaceId, signal: AbortSignal): Promise<readonly LibraryEntry[]>',
+        description: 'Operate on current owner-accessible workspace sources.',
+        parameters: [{ name: 'workspaceId', description: 'Selected workspace.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Revalidated index states.',
+      },
+      {
+        signature: '@Remote importFile(workspaceId: WorkspaceId, path: string, category: string, signal: AbortSignal): Promise<LibraryEntry>',
+        description: 'Import or reclassify a path without copying or modifying the original file.',
+        parameters: [{ name: 'workspaceId', description: 'Selected workspace.' }, { name: 'path', description: 'Relative path.' }, { name: 'category', description: 'User label.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Durable registration and explicit indexing outcome.',
+      },
+      {
+        signature: '@Remote delete(workspaceId: WorkspaceId, sourceId: LibrarySourceId, signal: AbortSignal): Promise<void>',
+        description: 'Operate on current owner-accessible workspace sources.',
+        parameters: [{ name: 'workspaceId', description: 'Selected workspace.' }, { name: 'sourceId', description: 'Registered identity.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Resolution after durable removal; original files and Session history remain.',
+      },
+      {
+        signature: '@Remote search(workspaceId: WorkspaceId, query: string, signal: AbortSignal): Promise<LibrarySearch>',
+        description: 'Operate on current owner-accessible workspace sources.',
+        parameters: [{ name: 'workspaceId', description: 'Selected workspace.' }, { name: 'query', description: 'Literal terms.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Current authorized excerpts and incomplete-source notices.',
+      },
+      {
+        signature: '@Remote resolve(workspaceId: WorkspaceId, citation: LibraryCitation, signal: AbortSignal): Promise<LibraryHit>',
+        description: 'Operate on current owner-accessible workspace sources.',
+        parameters: [{ name: 'workspaceId', description: 'Selected workspace.' }, { name: 'citation', description: 'Version-bound locator.' }, { name: 'signal', description: 'Cancellation.' }],
+        returns: 'Revalidated excerpt; stale citations reject.',
+      },
+    ],
+  },
+  {
+    key: 'libraryLocal',
+    summary: 'Local provider owns the durable registration queue and ephemeral text index.',
+    description: 'Local provider owns the durable registration queue and ephemeral text index.',
+    methods: [
+      {
+        signature: 'hasSources(workspaceId: WorkspaceId): boolean',
+        description: 'Report registered sources without reading file content.',
+        parameters: [{ name: 'workspaceId', description: 'Workspace identity.' }],
+        returns: 'Whether any registrations belong to this workspace.',
+      },
+      {
+        signature: 'list(workspaceId: WorkspaceId, signal: AbortSignal): Promise<readonly LibraryEntry[]>',
+        description: 'Revalidate the current registrations.',
+        parameters: [{ name: 'workspaceId', description: 'Selected workspace.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'Current indexed or incomplete states.',
+      },
+      {
+        signature: 'importFile(workspaceId: WorkspaceId, path: string, category: string, signal: AbortSignal): Promise<LibraryEntry>',
+        description: 'Register a path or update its category without changing the original file.',
+        parameters: [{ name: 'workspaceId', description: 'Selected workspace.' }, { name: 'path', description: 'Relative file path.' }, { name: 'category', description: 'User label.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'Durable registration and indexing outcome.',
+      },
+      {
+        signature: 'remove(workspaceId: WorkspaceId, sourceId: LibrarySourceId, signal: AbortSignal): Promise<void>',
+        description: 'Remove only the selected registration.',
+        parameters: [{ name: 'workspaceId', description: 'Selected workspace.' }, { name: 'sourceId', description: 'Registration identity.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'Resolution after the registration is durably removed.',
+      },
+      {
+        signature: 'search(workspaceId: WorkspaceId, query: string, signal: AbortSignal): Promise<LibrarySearch>',
+        description: 'Reauthorize and reread each source before searching its current index.',
+        parameters: [{ name: 'workspaceId', description: 'Selected workspace.' }, { name: 'query', description: 'Literal keywords.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'Bounded current hits with explicit incomplete sources.',
+      },
+      {
+        signature: 'resolve(workspaceId: WorkspaceId, citation: LibraryCitation, signal: AbortSignal): Promise<LibraryHit>',
+        description: 'Revalidate a citation against current bytes and access.',
+        parameters: [{ name: 'workspaceId', description: 'Selected workspace.' }, { name: 'citation', description: 'Previously returned version and line.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'Current exact excerpt; stale or inaccessible citations reject.',
+      },
+    ],
+  },
+  {
     key: 'liveshareShares',
     summary: 'Owner-only Remote surface over the share-management operations.',
     description: 'Owner-only Remote surface over the share-management operations.\n\nThe Gateway decides each call through remote access, so a `share-viewer` Peer is refused before a method runs; the owner Peer reaches the one implementation that owns each share-management side effect. `create` takes its Session as the `sessionId` of its single request object, so the Session resource kind\'s default resolver names that Session for the call without a reader declared here.',
@@ -2051,6 +2385,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'configured entries in document order, then registered entries, then retained records for removed entries.',
       },
       {
+        signature: 'toolNames(name: string): readonly string[]',
+        description: 'Read tools owned by a connected server, including normalized public names.',
+        parameters: [{ name: 'name', description: 'Configured or contributed server identity.' }],
+        returns: 'Current public tool names, empty for missing or disconnected servers.',
+      },
+      {
         signature: 'register(name: string, entry: McpServerRegistration): () => void',
         description: 'Contribute one server for the calling plugin\'s lifetime. A registered entry is enabled while registered; its removal awaits the instance\'s unmount, so plugin disposal withdraws the server\'s tools before settling.',
         parameters: [{ name: 'name', description: 'server key and tool namespace, unique across configured and registered servers.' }, { name: 'entry', description: 'transport, endpoint, and budgets, validated like a configured entry.' }],
@@ -2119,6 +2459,114 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Delete one item after checking its version; absence succeeds without an event.',
         parameters: [{ name: 'request', description: 'Session, message, and observed item version.' }],
         returns: 'the stable absent postcondition or an explicit failure.',
+      },
+    ],
+  },
+  {
+    key: 'officeDeviceControl',
+    summary: 'Office hosts sharing the user\'s desktop hold a single writer lock until the owning task releases it.',
+    description: 'Office hosts sharing the user\'s desktop hold a single writer lock until the owning task releases it.',
+    methods: [],
+  },
+  {
+    key: 'officeExperts',
+    summary: 'Versioned expert definitions; persisted revisions remain available after disablement or deletion.',
+    description: 'Versioned expert definitions; persisted revisions remain available after disablement or deletion.',
+    methods: [
+      {
+        signature: '@Remote list(): ExpertSummary[]',
+        description: 'Read visible experts; deletion tombstones remain private.',
+        parameters: [],
+        returns: 'Current saved versions and conflict tokens.',
+      },
+      {
+        signature: '@Remote async catalog(workspaceId?: WorkspaceId): Promise<ExpertCatalog>',
+        description: 'Discover installed capabilities in an existing workspace.',
+        parameters: [{ name: 'workspaceId', description: 'Existing workspace identity; omission discovers user-level skills.' }],
+        returns: 'Skill names, completeness and configured connector readiness.',
+      },
+      {
+        signature: '@Remote async create(draft: ExpertDraft): Promise<ExpertSummary>',
+        description: 'Save a new expert with its first immutable version.',
+        parameters: [{ name: 'draft', description: 'User-authored configuration.' }],
+        returns: 'The durably saved expert; a broken composition is reported at preparation.',
+      },
+      {
+        signature: '@Remote async save(id: ExpertId, revision: number, draft: ExpertDraft): Promise<ExpertSummary>',
+        description: 'Append a version without altering configurations already bound to Sessions.',
+        parameters: [{ name: 'id', description: 'Expert identity.' }, { name: 'revision', description: 'Conflict token read by the editor.' }, { name: 'draft', description: 'Replacement configuration.' }],
+        returns: 'New version and updated conflict token.',
+      },
+      {
+        signature: '@Remote async setEnabled(id: ExpertId, revision: number, enabled: boolean): Promise<ExpertSummary>',
+        description: 'Enable or disable future launches; existing Sessions retain their configuration.',
+        parameters: [{ name: 'id', description: 'Expert identity.' }, { name: 'revision', description: 'Conflict token.' }, { name: 'enabled', description: 'Whether new tasks may start.' }],
+        returns: 'Updated editor row.',
+      },
+      {
+        signature: '@Remote(\'delete\') async remove(id: ExpertId, revision: number): Promise<void>',
+        description: 'Hide an expert while retaining all revisions needed by historical Sessions.',
+        parameters: [{ name: 'id', description: 'Expert identity.' }, { name: 'revision', description: 'Conflict token.' }],
+        returns: 'Once the deletion tombstone is durable.',
+      },
+      {
+        signature: '@Remote async prepare(id: ExpertId, revision: number, workspaceId?: WorkspaceId): Promise<string>',
+        description: 'Check dependencies before the normal Session controller creates an expert task.',
+        parameters: [{ name: 'id', description: 'Expert identity.' }, { name: 'revision', description: 'Conflict token of the selected editor row.' }, { name: 'workspaceId', description: 'Existing workspace in which the task will run.' }],
+        returns: 'The immutable preset identity for Session creation.',
+      },
+    ],
+  },
+  {
+    key: 'officeSkills',
+    summary: 'Owner-only management of instruction bundles; importing never installs executable plugins.',
+    description: 'Owner-only management of instruction bundles; importing never installs executable plugins.',
+    methods: [
+      {
+        signature: '@Remote async list(workspaceId?: WorkspaceId): Promise<OfficeSkillCatalog>',
+        description: 'Read managed versions and the selected workspace\'s existing catalog.',
+        parameters: [{ name: 'workspaceId', description: 'Existing workspace, or user-level discovery when omitted.' }],
+        returns: 'Availability and concrete missing prerequisites.',
+      },
+      {
+        signature: '@Remote async detail(name: string, workspaceId?: WorkspaceId, id?: OfficeSkillId): Promise<string | undefined>',
+        description: 'Read instructions, including disabled managed entries.',
+        parameters: [{ name: 'name', description: 'Skill invocation name.' }, { name: 'workspaceId', description: 'Workspace for read-only external skill discovery.' }, { name: 'id', description: 'Managed identity when viewing a library row; omission reads the winning external catalog entry.' }],
+        returns: 'Saved or externally supplied instructions, if present.',
+      },
+      {
+        signature: '@Remote async inspect(path: string): Promise<SkillInspection>',
+        description: 'Inspect a bounded local copy without installing or executing it.',
+        parameters: [{ name: 'path', description: 'Absolute Host directory or SKILL.md path.' }],
+        returns: 'Static risk indicators and current missing prerequisites; no findings does not establish safety.',
+      },
+      {
+        signature: '@Remote history(id: OfficeSkillId): SkillHistoryEntry[]',
+        description: 'Read retained instructions without changing the selected version.',
+        parameters: [{ name: 'id', description: 'Managed library identity.' }],
+        returns: 'All installed versions in ascending order, including removed records.',
+      },
+      {
+        signature: '@Remote async import(path: string): Promise<OfficeSkillId>',
+        description: 'Import an explicit local bundle under its declared skill name.',
+        parameters: [{ name: 'path', description: 'Absolute Host directory or SKILL.md path chosen by the owner.' }],
+        returns: 'Durable library identity.',
+      },
+      {
+        signature: '@Remote async update(id: OfficeSkillId, revision: number, path: string): Promise<number>',
+        description: 'Validate a replacement before changing the installed version.',
+        parameters: [{ name: 'id', description: 'Library identity.' }, { name: 'revision', description: 'Conflict token.' }, { name: 'path', description: 'Absolute replacement bundle path; its invocation name must match.' }],
+        returns: 'Newly installed version number; failures retain the previous version.',
+      },
+      {
+        signature: '@Remote async setEnabled(id: OfficeSkillId, revision: number, enabled: boolean): Promise<void>',
+        description: 'Change future catalog visibility without deleting files.',
+        parameters: [{ name: 'id', description: 'Library identity.' }, { name: 'revision', description: 'Conflict token.' }, { name: 'enabled', description: 'Whether invocation is allowed when prerequisites are ready.' }],
+      },
+      {
+        signature: '@Remote async delete(id: OfficeSkillId, revision: number): Promise<void>',
+        description: 'Remove future availability while retaining historical resource versions.',
+        parameters: [{ name: 'id', description: 'Library identity.' }, { name: 'revision', description: 'Conflict token.' }],
       },
     ],
   },
@@ -2213,6 +2661,43 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         signature: 'set(session: Session, name: string): void',
         description: 'Record a changed preset, then update each changed knob through its own setter. Selecting the effective preset again appends nothing.',
         parameters: [{ name: 'session', description: 'the session the switch belongs to.' }, { name: 'name', description: 'the preset to switch to; unknown names throw.' }],
+      },
+    ],
+  },
+  {
+    key: 'personalMemory',
+    summary: 'Local owner-managed facts; each queued mutation commits one complete scope document.',
+    description: 'Local owner-managed facts; each queued mutation commits one complete scope document.',
+    methods: [
+      {
+        signature: '@Remote({ resources: { workspace: scope => scope.kind === \'workspace\' ? scope.workspaceId : undefined } }) read(scope: MemoryScope): MemoryCollection',
+        description: 'Read one scope; an unsaved scope is enabled and empty. Non-owner Remote callers are rejected.',
+        parameters: [{ name: 'scope', description: 'Personal home or existing workspace.' }],
+        returns: 'Current facts and scope revision; no historical versions.',
+      },
+      {
+        signature: '@Remote({ resources: { workspace: scope => scope.kind === \'workspace\' ? scope.workspaceId : undefined } }) save(scope: MemoryScope, revision: number, draft: MemoryDraft, id?: MemoryId): Promise<MemoryCollection>',
+        description: 'Explicitly save or correct one fact; topic collisions and stale edits reject before writing.',
+        parameters: [{ name: 'scope', description: 'Destination; an existing fact cannot move to another scope.' }, { name: 'revision', description: 'Scope revision returned by read.' }, { name: 'draft', description: 'User-authored topic, text and enabled state.' }, { name: 'id', description: 'Existing fact for correction; omit to create a new identity.' }],
+        returns: 'Committed collection. Transport/storage errors require reloading before retry.',
+      },
+      {
+        signature: '@Remote({ resources: { workspace: scope => scope.kind === \'workspace\' ? scope.workspaceId : undefined } }) delete(scope: MemoryScope, revision: number, id: MemoryId): Promise<MemoryCollection>',
+        description: 'Remove a fact from later recall and current storage; historical Sessions remain unchanged.',
+        parameters: [{ name: 'scope', description: 'Fact\'s original scope.' }, { name: 'revision', description: 'Current scope revision.' }, { name: 'id', description: 'Fact to delete; a missing identity rejects.' }],
+        returns: 'Committed collection without the fact.',
+      },
+      {
+        signature: '@Remote({ resources: { workspace: scope => scope.kind === \'workspace\' ? scope.workspaceId : undefined } }) setEnabled(scope: MemoryScope, revision: number, enabled: boolean): Promise<MemoryCollection>',
+        description: 'Enable or disable all recall from a scope while retaining its saved facts.',
+        parameters: [{ name: 'scope', description: 'Scope to change.' }, { name: 'revision', description: 'Current scope revision.' }, { name: 'enabled', description: 'Whether later requests recall this scope.' }],
+        returns: 'Committed collection.',
+      },
+      {
+        signature: '@Remote({ resources: { workspace: scope => scope.kind === \'workspace\' ? scope.workspaceId : undefined } }) setExtraction(scope: MemoryScope, revision: number, enabled: boolean): Promise<MemoryCollection>',
+        description: 'Opt into extraction candidates for this scope; existing facts and pending candidates remain.',
+        parameters: [{ name: 'scope', description: 'Personal home or existing workspace.' }, { name: 'revision', description: 'Current scope revision.' }, { name: 'enabled', description: 'Whether models may propose new disabled candidates.' }],
+        returns: 'Committed collection; absent legacy settings remain disabled.',
       },
     ],
   },
@@ -2453,6 +2938,11 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         parameters: [],
       },
       {
+        signature: 'readonly installationPatches?: readonly PatchOptions[]',
+        description: 'Installation-owned optional provider entries, below profile and home overrides.',
+        parameters: [],
+      },
+      {
         signature: 'readonly overlays: readonly PatchOptions[]',
         description: 'Parsed command-line overlays, applied above profile and home patches.',
         parameters: [],
@@ -2597,10 +3087,33 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     description: 'Shared management service; reads and management writes never activate a Session, and only delivery creates or resumes one.\n\n`sessionPersistence` supplies header-only target validation and the `session/flush` listener that acknowledges durable inbox delivery through `ctx.sessions.flush()`.',
     methods: [
       {
+        signature: 'registerDeadlineSource(drive: (now: number) => Promise<number | undefined>): () => void',
+        description: 'Attach a durable delivery source to the host clock. The callback returns its next absolute deadline.',
+        parameters: [{ name: 'drive', description: 'Reconcile outstanding deliveries and return the next wake time.' }],
+        returns: 'Disposer for this source.',
+      },
+      {
+        signature: 'deadlinesChanged(): void',
+        description: 'Recompute the shared clock after a source commits a changed deadline.',
+        parameters: [],
+      },
+      {
         signature: '@Remote(\'deliveryLimits\') deliveryLimits(): { readonly newSessionIntervalSeconds: number }',
         description: 'Read effective delivery limits without loading or activating a task.',
         parameters: [],
         returns: 'The configured minimum spacing between deliveries that each create a Session, in seconds.',
+      },
+      {
+        signature: '@Remote(\'presets\') presets(): Promise<readonly SchedulePresetChoice[]>',
+        description: 'List expert versions contributed for scheduled Session creation.',
+        parameters: [],
+        returns: 'Provider-owned preset identities and display names.',
+      },
+      {
+        signature: '@Remote(\'requirements\') requirements(): Promise<readonly ScheduleRequirementChoice[]>',
+        description: 'List references from available resource owners without activating a Session.',
+        parameters: [],
+        returns: 'Non-secret choices that can be bound to a task.',
       },
       {
         signature: '@Remote(\'create\') async remoteCreate(request: ScheduleCreateRequest, signal?: AbortSignal): Promise<ScheduleCatalogEntry>',
@@ -3445,6 +3958,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Register a borrowed readonly runtime skill into the calling context\'s layer. Project entries outrank runtime entries, which outrank user entries, within one layer. Same-name runtime entries in one layer are first-wins; a duplicate logs a warning and receives a no-op disposer so it cannot remove the winner.',
         parameters: [{ name: 'skill', description: 'the skill definition input; omitted invocation and provider fields receive defaults.' }],
         returns: 'the exact Cordis effect disposer, preserving composite teardown order and invalidating caches.',
+      },
+      {
+        signature: 'restrict(names: readonly string[]): () => void',
+        description: 'Limit skill discovery and loading in this scope and its descendants.',
+        parameters: [{ name: 'names', description: 'Allowed skill names; an empty list hides every skill.' }],
+        returns: 'The lifecycle-owned disposer restoring the preceding policy.',
       },
       {
         signature: 'async list(options: SkillViewOptions = {}): Promise<SkillSummary[]>',
@@ -4485,6 +5004,109 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'workplaceExecutionProvider',
+    summary: 'Provider implementations retain completed output until explicit release.',
+    description: 'Provider implementations retain completed output until explicit release.',
+    methods: [
+      {
+        signature: 'identity(): Promise<string>',
+        description: 'Identify the execution store before interpreting absent resources.',
+        parameters: [],
+        returns: 'Stable environment identifier.',
+      },
+      {
+        signature: 'resources(): Promise<ReadonlySet<WorkplaceLeaseId>>',
+        description: 'List existing provider resources tagged as workplace attempts, including unstarted containers.',
+        parameters: [],
+        returns: 'Current lease identifiers; the coordinator acts only on its own ledger.',
+      },
+      {
+        signature: 'create(job: WorkplaceDispatch): Promise<void>',
+        description: 'Create a stopped workspace. An ambiguous response must be reconciled by lease.',
+        parameters: [{ name: 'job', description: 'Private, immutable dispatch request.' }],
+      },
+      {
+        signature: 'observe(lease: WorkplaceLeaseId): Promise<WorkplaceWorkerObservation>',
+        description: 'Inspect a lease without executing work.',
+        parameters: [{ name: 'lease', description: 'Server-generated attempt ID.' }],
+        returns: 'Resource status and any completion receipt.',
+      },
+      {
+        signature: 'start(lease: WorkplaceLeaseId): Promise<void>',
+        description: 'Start only an existing, never-started workspace.',
+        parameters: [{ name: 'lease', description: 'Server-generated attempt ID.' }],
+      },
+      {
+        signature: 'release(lease: WorkplaceLeaseId): Promise<void>',
+        description: 'Release one verified workspace and all its private resources.',
+        parameters: [{ name: 'lease', description: 'Server-generated attempt ID.' }],
+      },
+    ],
+  },
+  {
+    key: 'workplaceGroupLibrary',
+    summary: 'The team library retains document authorization for console and Agent reads.',
+    description: 'The team library retains document authorization for console and Agent reads.',
+    methods: [
+      {
+        signature: 'migrationDigest?(org: string): string',
+        description: 'Fingerprint company document revisions and pending or active sharing permissions for a migration.',
+        parameters: [{ name: 'org', description: 'Authorized company.' }],
+        returns: 'Stable SHA-256 of the sharing ledger and reviewed versions.',
+      },
+      {
+        signature: 'skills?(org: string): string[]',
+        description: 'List exact published skill versions available to the company.',
+        parameters: [{ name: 'org', description: 'Company.' }],
+        returns: 'Published skill references.',
+      },
+      {
+        signature: 'list(actor: WorkplaceConsoleMember): { id: string; name: string; owner: string; role?: string }[]',
+        description: 'List sources accessible to the active member.',
+        parameters: [{ name: 'actor', description: 'Active workplace member.' }],
+        returns: 'Resource identifiers and visible document names.',
+      },
+      {
+        signature: 'read(actor: WorkplaceConsoleMember, owner: string, id: string, revision?: number): OfficeSource',
+        description: 'Read an authorized accepted revision.',
+        parameters: [{ name: 'actor', description: 'Active workplace member.' }, { name: 'owner', description: 'Document owner in the member\'s company.' }, { name: 'id', description: 'Source document identifier.' }, { name: 'revision', description: 'Reviewed revision, or the latest accepted revision on submission.' }],
+        returns: 'Accepted document name, revision and text.',
+      },
+    ],
+  },
+  {
+    key: 'workplaceGroupUsage',
+    summary: 'The execution provider projects counts for a company within the caller\'s authorized scope.',
+    description: 'The execution provider projects counts for a company within the caller\'s authorized scope.',
+    methods: [
+      {
+        signature: 'entries?(org: string): WorkerEntry[]',
+        description: 'Read the source ledger entries for a company.',
+        parameters: [{ name: 'org', description: 'Authorized company.' }],
+        returns: 'Redacted worker entries.',
+      },
+      {
+        signature: 'usage(org: string): CompanyUsage',
+        description: 'Read current task and metering totals.',
+        parameters: [{ name: 'org', description: 'Authorized company.' }],
+        returns: 'State counts, occupied internal units and the remaining allowance.',
+      },
+    ],
+  },
+  {
+    key: 'workplaceUsageReports',
+    summary: 'A group report reader retains no usage writer or model credentials.',
+    description: 'A group report reader retains no usage writer or model credentials.',
+    methods: [
+      {
+        signature: 'report(token: string, org: string): CompanyUsageStatement',
+        description: 'Read current company rows after rechecking the login.',
+        parameters: [{ name: 'token', description: 'Live administrator or auditor login.' }, { name: 'org', description: 'Company requested.' }],
+        returns: 'Individual rows and their totals.',
+      },
+    ],
+  },
+  {
     key: 'workspaceChanges',
     summary: 'Serves the summaries and file comparisons the recorder keeps for live Sessions.',
     description: 'Serves the summaries and file comparisons the recorder keeps for live Sessions.',
@@ -4591,8 +5213,8 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       {
         signature: '@Remote async readBytes( workspaceFileScope: WorkspaceFileScope, path: string, options: WorkspaceByteReadOptions, signal: AbortSignal, ): Promise<WorkspaceFileBytes>',
         description: 'Read a complete regular file or one byte range without text decoding.',
-        parameters: [{ name: 'workspaceFileScope', description: 'header-derived workspace root for the Session identity on the wire.' }, { name: 'path', description: 'target path, absolute or workspace-relative; relative to the base file\'s directory when provided.' }, { name: 'options', description: 'optional base file and range; without a range the complete-file cap applies.' }, { name: 'signal', description: 'caller cancellation.' }],
-        returns: 'native bytes with the file\'s version and size at the preceding stat, byte offset, and EOF marker.',
+        parameters: [{ name: 'workspaceFileScope', description: 'header-derived workspace root for the Session identity on the wire.' }, { name: 'path', description: 'target path, absolute or workspace-relative; relative to the base file\'s directory when provided.' }, { name: 'options', description: 'optional base file, range, and selected version; without a range the complete-file cap applies.' }, { name: 'signal', description: 'caller cancellation.' }],
+        returns: 'native bytes with metadata checked before and after reading; a stale selected version or a concurrent change fails with `workspace-file/changed`.',
       },
       {
         signature: '@Remote async stat(workspaceFileScope: WorkspaceFileScope, path: string, signal: AbortSignal): Promise<WorkspaceFileStat>',
@@ -4904,6 +5526,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'request', description: 'Authenticated incoming HTTP request.' }, { name: 'response', description: 'Response owned until the delegated bridge settles.' }, { name: 'next', description: 'Delegate to the next listener or the shared API bridge.' }],
   },
   {
+    name: 'connectors/changed',
+    mode: 'emit',
+    signature: '\'connectors/changed\'(id: ConnectorId): void',
+    summary: 'A committed connection or receipt changed.',
+    description: 'A committed connection or receipt changed.',
+    parameters: [{ name: 'id', description: 'Connection to reload.' }],
+  },
+  {
     name: 'cordis/dynamic-package',
     mode: 'emit',
     signature: '\'cordis/dynamic-package\'(pkg: DynamicCordisPackage): void',
@@ -5120,6 +5750,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'name', description: 'the configured `servers` key or registered name.' }, { name: 'status', description: 'the status now current for that server.' }],
   },
   {
+    name: 'office-skills/changed',
+    mode: 'emit',
+    signature: '\'office-skills/changed\'(change: { readonly id: OfficeSkillId }): void',
+    summary: 'The managed library committed a mutation.',
+    description: 'The managed library committed a mutation.',
+    parameters: [{ name: 'change', description: 'Changed library identity.' }],
+  },
+  {
     name: 'permission-presets/catalog-changed',
     mode: 'emit',
     signature: '\'permission-presets/catalog-changed\'(): void',
@@ -5181,6 +5819,30 @@ export const EVENT_API: readonly EventApiEntry[] = [
     signature: '\'schedule/changed\'(): void',
     summary: 'Durable task set changed; clients refetch global task and Session-active catalogs.',
     description: 'Durable task set changed; clients refetch global task and Session-active catalogs.',
+    parameters: [],
+  },
+  {
+    name: 'schedule/presets',
+    mode: 'waterfall',
+    signature: '\'schedule/presets\'(next: () => Promise<readonly SchedulePresetChoice[]>): Promise<readonly SchedulePresetChoice[]>',
+    summary: 'List immutable expert versions contributed by their owning plugins.',
+    description: 'List immutable expert versions contributed by their owning plugins.',
+    parameters: [],
+  },
+  {
+    name: 'schedule/requirement',
+    mode: 'waterfall',
+    signature: '\'schedule/requirement\'(requirement: ScheduleRequirement, next: () => Promise<string>): Promise<string>',
+    summary: 'Resolve one required resource into non-secret model context, or reject before inbox delivery.',
+    description: 'Resolve one required resource into non-secret model context, or reject before inbox delivery.',
+    parameters: [{ name: 'requirement', description: 'Persisted resource reference owned by one registered plugin.' }],
+  },
+  {
+    name: 'schedule/requirements',
+    mode: 'waterfall',
+    signature: '\'schedule/requirements\'(next: () => Promise<readonly ScheduleRequirementChoice[]>): Promise<readonly ScheduleRequirementChoice[]>',
+    summary: 'List currently selectable non-secret resource references.',
+    description: 'List currently selectable non-secret resource references.',
     parameters: [],
   },
   {
@@ -5561,7 +6223,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'AgentPresetRow',
-    declaration: 'export interface AgentPresetRow {\n    readonly id: string;\n    readonly isDefault: boolean;\n    readonly name?: string;\n    readonly description?: string;\n    readonly broken?: string;\n}',
+    declaration: 'export interface AgentPresetRow {\n    readonly selectable?: boolean;\n    readonly id: string;\n    readonly isDefault: boolean;\n    readonly name?: string;\n    readonly description?: string;\n    readonly broken?: string;\n}',
   },
   {
     name: 'AgentResolver',
@@ -5710,6 +6372,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'AttachmentId',
     declaration: 'export type AttachmentId = Branded<\'AttachmentId\'>;',
+  },
+  {
+    name: 'Authenticator',
+    declaration: 'export interface Authenticator {\n    authenticate(login: string, key: string, override?: string): Promise<string | undefined>;\n    local?: boolean;\n}',
   },
   {
     name: 'AuthorizationEntry',
@@ -5936,6 +6602,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type CompactionTrigger = \'pressure\' | \'context-overflow\';',
   },
   {
+    name: 'CompanyUsage',
+    declaration: 'export interface CompanyUsage {\n    queued: number;\n    running: number;\n    total: number;\n    remaining: number | null;\n    used: number | null;\n}',
+  },
+  {
+    name: 'CompanyUsageStatement',
+    declaration: 'export type CompanyUsageStatement = ReturnType<typeof summarize>;',
+  },
+  {
     name: 'CompositionRowEnablement',
     declaration: 'export type CompositionRowEnablement = boolean | \'conditional\';',
   },
@@ -6014,6 +6688,50 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ConnectionTrustRequest',
     declaration: 'export interface ConnectionTrustRequest {\n    readonly headers: Headers | Readonly<Record<string, string | readonly string[] | undefined>>;\n}',
+  },
+  {
+    name: 'ConnectorAccountId',
+    declaration: 'export type ConnectorAccountId = Branded<\'ConnectorAccountId\'>;',
+  },
+  {
+    name: 'ConnectorAction',
+    declaration: 'export interface ConnectorAction {\n    name: string;\n    description: string;\n    parameters: JsonSchemaNode;\n    scopes: readonly string[];\n    write: boolean;\n    parse(input: unknown): JsonValue;\n}',
+  },
+  {
+    name: 'ConnectorAuthorization',
+    declaration: 'export interface ConnectorAuthorization {\n    phase: \'waiting\' | \'authorized\' | \'cancelled\' | \'failed\';\n    url?: string;\n    failure?: ConnectorFailure;\n}',
+  },
+  {
+    name: 'ConnectorFailure',
+    declaration: 'export type ConnectorFailure = \'disabled\' | \'revoked\' | \'expired\' | \'scope\' | \'network\' | \'rate-limited\' | \'invalid\' | \'cancelled\' | \'unknown\' | \'unavailable\' | \'approval\';',
+  },
+  {
+    name: 'ConnectorId',
+    declaration: 'export type ConnectorId = Branded<\'ConnectorId\'>;',
+  },
+  {
+    name: 'ConnectorIdentity',
+    declaration: 'export interface ConnectorIdentity {\n    accountId: ConnectorAccountId;\n    label: string;\n    scopes: readonly string[];\n    expiresAt?: number;\n}',
+  },
+  {
+    name: 'ConnectorOperation',
+    declaration: 'export interface ConnectorOperation {\n    id: ConnectorOperationId;\n    connector: ConnectorId;\n    operation: string;\n    accountId: ConnectorAccountId;\n    status: \'pending\' | \'succeeded\' | \'unknown\' | \'absent\';\n    target?: Record<string, string> | undefined;\n    startedAt: number;\n}',
+  },
+  {
+    name: 'ConnectorOperationId',
+    declaration: 'export type ConnectorOperationId = Branded<\'ConnectorOperationId\'>;',
+  },
+  {
+    name: 'ConnectorProvider',
+    declaration: 'export interface ConnectorProvider {\n    id: ConnectorId;\n    title: string;\n    credentialKey: CredentialKey;\n    actions: readonly ConnectorAction[];\n    authorize(session: AuthorizationSession): Promise<void>;\n    identity(record: CredentialRecord | undefined): ConnectorIdentity | undefined;\n    secrets(record: CredentialRecord): readonly string[];\n    refresh(record: CredentialRecord, signal: AbortSignal): Promise<CredentialRecord>;\n    revoke(record: CredentialRecord, signal: AbortSignal): Promise<void | {\n        references: string[];\n    }>;\n    execute(action: string, input: JsonValue, record: CredentialRecord, signal: AbortSignal, operationId?: ConnectorOperationId): Promise<JsonValue>;\n    reconciliationTarget?(action: string, input: JsonValue): ConnectorOperation[\'target\'];\n    reconcile(operationId: ConnectorOperationId, record: CredentialRecord, signal: AbortSignal, operation: ConnectorOperation): Promise<\'succeeded\' | \'absent\' | \'unknown\'>;\n}',
+  },
+  {
+    name: 'ConnectorResult',
+    declaration: 'export interface ConnectorResult {\n    value: JsonValue;\n    operationId?: ConnectorOperationId;\n}',
+  },
+  {
+    name: 'ConnectorView',
+    declaration: 'export interface ConnectorView {\n    id: ConnectorId;\n    title: string;\n    enabled: boolean;\n    status: \'ready\' | \'disabled\' | \'revoked\' | \'disconnected\' | \'expired\' | \'unavailable\';\n    identity?: ConnectorIdentity;\n    authorization?: ConnectorAuthorization;\n    revocationPending: boolean;\n    operations: readonly {\n        name: string;\n        write: boolean;\n        scopes: readonly string[];\n    }[];\n    pending: readonly ConnectorOperation[];\n}',
   },
   {
     name: 'ContentBlockMap',
@@ -6248,6 +6966,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface DiffResultView {\n    card: \'diff\';\n    title?: string;\n    diffs: FileDiff[];\n}',
   },
   {
+    name: 'Directory',
+    declaration: 'export class Directory {\n    constructor(private readonly db: Pick<Domain<typeof workplaceDomain>, \'global\'>, private readonly auth: Authenticator, private readonly ttl: number, private readonly limit: number, readonly governed = false, private readonly delegated?: (member: Readonly<Member>, org: string) => boolean, private readonly groupBaseline?: (org: string) => z.infer<typeof policyRules> | undefined, private readonly auditReader?: (actor: Readonly<Member>) => boolean, private readonly admission?: (org: string, user: string) => boolean, private readonly requiresHandover?: (org: string, user: string) => boolean, private readonly invitationPolicy?: (org: string) => boolean, private readonly seatOwner?: () => DirectorySeats | undefined, private readonly visible?: (org: string, viewer: string, target: string) => boolean, private readonly memberWriter?: (token: string, org: string, target: string) => boolean, readonly permissions = new WorkplacePermissions(), private readonly moduleAccess?: (token: string, org: string, permission: string) => boolean);\n    permitsModule(token: string, org: string, permission: string): boolean;\n    rolePermits(token: string, org: string, permission: string): boolean;\n    allowsInvitations(org: string): boolean;\n    async bootstrap(accounts: readonly Account[]): Promise<void>;\n    get localPasswords(): boolean;\n    reviewId(input: string): string;\n    get accessRevision(): number;\n    serialize<T>(write: () => Promise<T>): Promise<T>;\n    enterpr /* …truncated — full shape in source */',
+  },
+  {
     name: 'DirectoryEntry',
     declaration: 'export interface DirectoryEntry {\n    name: string;\n    path: string;\n    hidden: boolean;\n}',
   },
@@ -6274,6 +6996,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'DirectoryRegistrationHandle',
     declaration: 'export interface DirectoryRegistrationHandle {\n    (): void;\n    replace(entries: readonly LlmConfigurableProvider[]): void;\n}',
+  },
+  {
+    name: 'DirectorySeats',
+    declaration: 'export interface DirectorySeats {\n    eligible(user: string): boolean | undefined;\n    prepare(ledger: EnterpriseState, members: Members, login?: string): void;\n}',
+  },
+  {
+    name: 'DocumentEditProvider',
+    declaration: 'export interface DocumentEditProvider {\n    readonly extensions: readonly string[];\n    display(raw: string): string;\n    replace(raw: string, start: number, end: number, replacement: string): TextChange;\n}',
   },
   {
     name: 'Domain',
@@ -6348,6 +7078,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface EditGoalRequest {\n    readonly objective?: string;\n    readonly maxGoalRounds?: number;\n}',
   },
   {
+    name: 'EditProposal',
+    declaration: 'export interface EditProposal {\n    id: ProposalId;\n    version: string;\n    start: number;\n    end: number;\n    before: string;\n    after: string;\n}',
+  },
+  {
+    name: 'EditSnapshot',
+    declaration: 'export interface EditSnapshot {\n    text: string;\n    version: string;\n    proposal: EditProposal | null;\n    canUndo: boolean;\n    canRedo: boolean;\n}',
+  },
+  {
     name: 'EncodedFileAttachment',
     declaration: 'export interface EncodedFileAttachment {\n    data: string;\n    name?: string;\n}',
   },
@@ -6358,6 +7096,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'EncodedImageAttachment',
     declaration: 'export interface EncodedImageAttachment {\n    mediaType: ImageMediaType;\n    data: string;\n    name?: string;\n}',
+  },
+  {
+    name: 'EnterpriseState',
+    declaration: 'export type EnterpriseState = z.infer<typeof enterpriseSchema>;',
   },
   {
     name: 'EpochHeader',
@@ -6374,6 +7116,26 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'EveryScheduleRecord',
     declaration: 'export interface EveryScheduleRecord {\n    readonly id: ScheduleId;\n    readonly kind: \'every\';\n    readonly title: string;\n    readonly prompt: string;\n    readonly everySeconds: number;\n    readonly scheduledAt: string;\n}',
+  },
+  {
+    name: 'ExpertCatalog',
+    declaration: 'export interface ExpertCatalog {\n    readonly skills: readonly string[];\n    readonly complete: boolean;\n    readonly connectors: readonly {\n        readonly name: string;\n        readonly connected: boolean;\n    }[];\n}',
+  },
+  {
+    name: 'ExpertDraft',
+    declaration: 'export interface ExpertDraft {\n    readonly name: string;\n    readonly instructions: string;\n    readonly skills: readonly string[];\n    readonly connectors: readonly string[];\n    readonly files: boolean;\n    readonly shell: boolean;\n}',
+  },
+  {
+    name: 'ExpertId',
+    declaration: 'export type ExpertId = Branded<\'OfficeExpertId\'>;',
+  },
+  {
+    name: 'ExpertSummary',
+    declaration: 'export interface ExpertSummary {\n    readonly id: ExpertId;\n    readonly revision: number;\n    readonly enabled: boolean;\n    readonly current: ExpertVersion;\n}',
+  },
+  {
+    name: 'ExpertVersion',
+    declaration: 'export interface ExpertVersion extends ExpertDraft {\n    readonly version: number;\n}',
   },
   {
     name: 'FeedbackCategory',
@@ -6940,6 +7702,42 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface KvUnitDescriptor {\n    readonly name: string;\n    readonly version: number;\n    readonly tables: readonly string[];\n    readonly hasGlobal: boolean;\n    readonly layout?: \'single\' | \'per-record\';\n    readonly compatibleVersions?: readonly number[];\n}',
   },
   {
+    name: 'LibraryCitation',
+    declaration: 'export interface LibraryCitation {\n    readonly sourceId: LibrarySourceId;\n    readonly version: string;\n    readonly startLine: number;\n    readonly endLine: number;\n}',
+  },
+  {
+    name: 'LibraryEntry',
+    declaration: 'export type LibraryEntry = LibrarySource & ({\n    readonly state: \'indexed\';\n    readonly version: string;\n} | {\n    readonly state: \'incomplete\';\n    readonly issue: LibraryIssue;\n});',
+  },
+  {
+    name: 'LibraryHit',
+    declaration: 'export interface LibraryHit {\n    readonly source: LibrarySource;\n    readonly citation: LibraryCitation;\n    readonly text: string;\n}',
+  },
+  {
+    name: 'LibraryIssue',
+    declaration: 'export type LibraryIssue = \'missing\' | \'forbidden\' | \'unsupported\' | \'invalid\' | \'too-large\' | \'changed\' | \'unavailable\';',
+  },
+  {
+    name: 'LibraryParser',
+    declaration: 'export interface LibraryParser {\n    readonly extension: string;\n    parse(bytes: Uint8Array): string;\n}',
+  },
+  {
+    name: 'LibraryProvider',
+    declaration: 'export interface LibraryProvider {\n    hasSources(workspaceId: WorkspaceId): boolean;\n    list(workspaceId: WorkspaceId, signal: AbortSignal): Promise<readonly LibraryEntry[]>;\n    importFile(workspaceId: WorkspaceId, path: string, category: string, signal: AbortSignal): Promise<LibraryEntry>;\n    remove(workspaceId: WorkspaceId, sourceId: LibrarySourceId, signal: AbortSignal): Promise<void>;\n    search(workspaceId: WorkspaceId, query: string, signal: AbortSignal): Promise<LibrarySearch>;\n    resolve(workspaceId: WorkspaceId, citation: LibraryCitation, signal: AbortSignal): Promise<LibraryHit>;\n}',
+  },
+  {
+    name: 'LibrarySearch',
+    declaration: 'export interface LibrarySearch {\n    readonly hits: readonly LibraryHit[];\n    readonly incomplete: readonly LibraryEntry[];\n    readonly truncated: boolean;\n}',
+  },
+  {
+    name: 'LibrarySource',
+    declaration: 'export interface LibrarySource {\n    readonly id: LibrarySourceId;\n    readonly workspaceId: WorkspaceId;\n    readonly path: string;\n    readonly category: string;\n}',
+  },
+  {
+    name: 'LibrarySourceId',
+    declaration: 'export type LibrarySourceId = Branded<\'LibrarySourceId\'>;',
+  },
+  {
     name: 'ListVersionsOptions',
     declaration: 'export interface ListVersionsOptions {\n    readonly registry?: Registry;\n}',
   },
@@ -7033,7 +7831,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'LlmRuntime',
-    declaration: 'export class LlmRuntime extends TypertRemoteService {\n    constructor(ctx: Context);\n    registerAdapter(providers: string[], adapter: LlmAdapter): AdapterRegistrationHandle;\n    @Remote\n    listProviders(): LlmProviderInfo[];\n    registerConfigurableProviders(entries: readonly LlmConfigurableProvider[]): DirectoryRegistrationHandle;\n    @Remote\n    listConfigurableProviders(): LlmConfigurableProvider[];\n    registerModelDiscovery(settingsNs: string, discover: (request: LlmModelDiscoveryRequest, signal?: AbortSignal) => Promise<readonly LlmDiscoveredModel[]>): () => void;\n    async discoverModels(settingsNs: string, request: LlmModelDiscoveryRequest, signal?: AbortSignal): Promise<LlmDiscoveredModel[]>;\n    @Remote(\'discoverModels\')\n    async remoteDiscoverModels(settingsNs: string, request: LlmModelDiscoveryRequest, signal: AbortSignal): Promise<LlmDiscoveredModel[]>;\n    providerRetryPolicy(provider: string): ResolvedRetryPolicy;\n    imageRequestPricing(provider: string, model: string): LlmImageRequestPricing | undefined;\n    imageRequestTarget(provider: string, model: string, image: ImageAttachmentRef): ImageRequestTarget;\n    fileRequestText(ref: FileAttachmentRef): string;\n    async listModels(provider: string): Promise<LlmModelInfo[]>;\n    async resolveModelInfo(provider: string, model: string, signal?: AbortSignal): Promise<LlmResolvedModelInfo>;\n    async resolveCallConfig(config: LlmCallConfig, signal?: AbortSignal): Promise<LlmCallConfig>;\n    async prepareCall(conf /* …truncated — full shape in source */',
+    declaration: 'export class LlmRuntime extends TypertRemoteService {\n    static Config;\n    constructor(ctx: Context, private readonly config: Config = {});\n    registerAdapter(providers: string[], adapter: LlmAdapter): AdapterRegistrationHandle;\n    @Remote\n    listProviders(): LlmProviderInfo[];\n    registerConfigurableProviders(entries: readonly LlmConfigurableProvider[]): DirectoryRegistrationHandle;\n    @Remote\n    listConfigurableProviders(): LlmConfigurableProvider[];\n    registerModelDiscovery(settingsNs: string, discover: (request: LlmModelDiscoveryRequest, signal?: AbortSignal) => Promise<readonly LlmDiscoveredModel[]>): () => void;\n    async discoverModels(settingsNs: string, request: LlmModelDiscoveryRequest, signal?: AbortSignal): Promise<LlmDiscoveredModel[]>;\n    @Remote(\'discoverModels\')\n    async remoteDiscoverModels(settingsNs: string, request: LlmModelDiscoveryRequest, signal: AbortSignal): Promise<LlmDiscoveredModel[]>;\n    providerRetryPolicy(provider: string): ResolvedRetryPolicy;\n    imageRequestPricing(provider: string, model: string): LlmImageRequestPricing | undefined;\n    imageRequestTarget(provider: string, model: string, image: ImageAttachmentRef): ImageRequestTarget;\n    fileRequestText(ref: FileAttachmentRef): string;\n    async listModels(provider: string): Promise<LlmModelInfo[]>;\n    async resolveModelInfo(provider: string, model: string, signal?: AbortSignal): Promise<LlmResolvedModelInfo>;\n    async resolveCallConfig(config: LlmCallConfig, signal?: AbortSi /* …truncated — full shape in source */',
   },
   {
     name: 'LocalAtInput',
@@ -7224,6 +8022,26 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type McpServerRegistration = Omit<EntryInput, \'enabled\'>;',
   },
   {
+    name: 'MemoryCollection',
+    declaration: 'export interface MemoryCollection {\n    readonly revision: number;\n    readonly enabled: boolean;\n    readonly extractionEnabled?: boolean | undefined;\n    readonly entries: readonly MemoryEntry[];\n}',
+  },
+  {
+    name: 'MemoryDraft',
+    declaration: 'export interface MemoryDraft {\n    readonly topic: string;\n    readonly text: string;\n    readonly enabled: boolean;\n}',
+  },
+  {
+    name: 'MemoryEntry',
+    declaration: 'export interface MemoryEntry extends MemoryDraft {\n    readonly id: MemoryId;\n    readonly revision: number;\n    readonly pending?: boolean | undefined;\n}',
+  },
+  {
+    name: 'MemoryId',
+    declaration: 'export type MemoryId = Branded<\'PersonalMemoryId\'>;',
+  },
+  {
+    name: 'MemoryScope',
+    declaration: 'export type MemoryScope = {\n    readonly kind: \'personal\';\n} | {\n    readonly kind: \'workspace\';\n    readonly workspaceId: WorkspaceId;\n};',
+  },
+  {
     name: 'Mergeability',
     declaration: 'export type Mergeability = \'mergeable\' | \'conflicting\' | \'unknown\';',
   },
@@ -7341,7 +8159,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ModelCatalogModel',
-    declaration: 'export interface ModelCatalogModel {\n    readonly id: string;\n    readonly name: string;\n    readonly description?: string;\n    readonly reasoning?: ModelReasoning;\n    readonly badge?: LlmModelBadge;\n}',
+    declaration: 'export interface ModelCatalogModel {\n    readonly inputModalities?: LlmModelInfo[\'inputModalities\'];\n    readonly contextWindow?: number;\n    readonly id: string;\n    readonly name: string;\n    readonly description?: string;\n    readonly reasoning?: ModelReasoning;\n    readonly badge?: LlmModelBadge;\n}',
   },
   {
     name: 'ModelMessageSource',
@@ -7406,6 +8224,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'OfficeExtension',
     declaration: 'export type OfficeExtension = \'doc\' | \'docx\' | \'xls\' | \'xlsx\' | \'ppt\' | \'pptx\';',
+  },
+  {
+    name: 'OfficeSkillCatalog',
+    declaration: 'export interface OfficeSkillCatalog {\n    readonly rows: readonly OfficeSkillRow[];\n    readonly complete: boolean;\n}',
+  },
+  {
+    name: 'OfficeSkillId',
+    declaration: 'export type OfficeSkillId = Branded<\'OfficeSkillId\'>;',
+  },
+  {
+    name: 'OfficeSkillRow',
+    declaration: 'export interface OfficeSkillRow {\n    readonly name: string;\n    readonly description: string;\n    readonly provider: string;\n    readonly id?: OfficeSkillId;\n    readonly revision?: number;\n    readonly version?: number;\n    readonly enabled: boolean;\n    readonly available: boolean;\n    readonly problems: readonly SkillProblem[];\n}',
+  },
+  {
+    name: 'OfficeSource',
+    declaration: 'export interface OfficeSource {\n    name: string;\n    revision: number;\n    text: string;\n}',
   },
   {
     name: 'OfficeSourceKey',
@@ -7665,7 +8499,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'PresetDefinition',
-    declaration: 'export interface PresetDefinition {\n    readonly id: string;\n    readonly name?: string;\n    readonly description?: string;\n    readonly order?: number;\n    readonly plugins: readonly (Omit<EntryOptions, \'id\' | \'disabled\'> & {\n        id?: string;\n        disabled?: EntryOptions[\'disabled\'] | JsExpr;\n    })[];\n}',
+    declaration: 'export interface PresetDefinition {\n    readonly id: string;\n    readonly name?: string;\n    readonly description?: string;\n    readonly order?: number;\n    readonly selectable?: boolean;\n    readonly plugins: readonly (Omit<EntryOptions, \'id\' | \'disabled\'> & {\n        id?: string;\n        disabled?: EntryOptions[\'disabled\'] | JsExpr;\n    })[];\n}',
   },
   {
     name: 'PresetOption',
@@ -7786,6 +8620,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'PromptSubmitResult',
     declaration: 'export type PromptSubmitResult = {\n    text: string;\n    context?: readonly string[];\n    drop?: undefined;\n} | {\n    drop: string;\n    text?: undefined;\n    context?: undefined;\n};',
+  },
+  {
+    name: 'ProposalId',
+    declaration: 'export type ProposalId = Branded<\'DocumentEditProposalId\'>;',
   },
   {
     name: 'ProviderRequestId',
@@ -8117,7 +8955,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ScheduleCatalogEntry',
-    declaration: 'export type ScheduleCatalogEntry = ScheduleRecord & {\n    readonly target: ScheduleTarget;\n    readonly involvedSessionIds: SessionId[];\n    readonly status: \'active\' | \'paused\' | \'ended\';\n    readonly createdAt?: string;\n    readonly updatedAt?: string;\n    readonly executionActive?: true;\n    readonly deliveryFloorEndsAt?: string;\n    readonly lastDelivery?: ScheduleDeliveryReceipt;\n};',
+    declaration: 'export type ScheduleCatalogEntry = ScheduleRecord & {\n    readonly target: ScheduleTarget;\n    readonly involvedSessionIds: SessionId[];\n    readonly requirements?: readonly ScheduleRequirement[];\n    readonly status: \'active\' | \'paused\' | \'ended\';\n    readonly createdAt?: string;\n    readonly updatedAt?: string;\n    readonly executionActive?: true;\n    readonly deliveryFloorEndsAt?: string;\n    readonly lastDelivery?: ScheduleDeliveryReceipt;\n    readonly deliveryFailure?: {\n        readonly at: string;\n    };\n};',
   },
   {
     name: 'ScheduleConflictResult',
@@ -8125,7 +8963,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ScheduleCreateRequest',
-    declaration: 'export interface ScheduleCreateRequest {\n    readonly title: string;\n    readonly prompt: string;\n    readonly timing: ScheduleTiming;\n    readonly target?: ScheduleTargetRequest;\n}',
+    declaration: 'export interface ScheduleCreateRequest {\n    readonly requirements?: readonly ScheduleRequirement[];\n    readonly title: string;\n    readonly prompt: string;\n    readonly timing: ScheduleTiming;\n    readonly target?: ScheduleTargetRequest;\n}',
   },
   {
     name: 'ScheduleDeleteInactiveResult',
@@ -8189,11 +9027,27 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'SchedulePatch',
-    declaration: 'export interface SchedulePatch {\n    readonly title?: string;\n    readonly prompt?: string;\n    readonly timing?: ScheduleTiming;\n    readonly target?: ScheduleTargetRequest;\n    readonly active?: boolean;\n}',
+    declaration: 'export interface SchedulePatch {\n    readonly requirements?: readonly ScheduleRequirement[];\n    readonly title?: string;\n    readonly prompt?: string;\n    readonly timing?: ScheduleTiming;\n    readonly target?: ScheduleTargetRequest;\n    readonly active?: boolean;\n}',
+  },
+  {
+    name: 'SchedulePresetChoice',
+    declaration: 'export interface SchedulePresetChoice {\n    readonly id: string;\n    readonly name: string;\n}',
   },
   {
     name: 'ScheduleRecord',
     declaration: 'export type ScheduleRecord = OneShotScheduleRecord | RecurringScheduleRecord;',
+  },
+  {
+    name: 'ScheduleRequirement',
+    declaration: 'export interface ScheduleRequirement {\n    readonly provider: ScheduleRequirementProviderId;\n    readonly reference: string;\n}',
+  },
+  {
+    name: 'ScheduleRequirementChoice',
+    declaration: 'export interface ScheduleRequirementChoice extends ScheduleRequirement {\n    readonly label: string;\n}',
+  },
+  {
+    name: 'ScheduleRequirementProviderId',
+    declaration: 'export type ScheduleRequirementProviderId = Branded<\'ScheduleRequirementProviderId\'>;',
   },
   {
     name: 'ScheduleRunRequest',
@@ -9052,6 +9906,18 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface SkillEntry {\n    readonly path?: string;\n    readonly name: string;\n    readonly description: string;\n    readonly whenToUse?: string;\n    readonly modelInvocable: boolean;\n}',
   },
   {
+    name: 'SkillFinding',
+    declaration: 'export interface SkillFinding {\n    readonly kind: \'executable\' | \'policy\' | \'secrets\' | \'network\' | \'destructive\';\n    readonly path: string;\n    readonly line: number;\n}',
+  },
+  {
+    name: 'SkillHistoryEntry',
+    declaration: 'export interface SkillHistoryEntry {\n    readonly version: number;\n    readonly content: string;\n    readonly requirements: SkillRequirements;\n}',
+  },
+  {
+    name: 'SkillInspection',
+    declaration: 'export interface SkillInspection {\n    readonly name: string;\n    readonly description: string;\n    readonly requirements: SkillRequirements;\n    readonly problems: readonly SkillProblem[];\n    readonly findings: readonly SkillFinding[];\n}',
+  },
+  {
     name: 'SkillInvocationPolicy',
     declaration: 'export interface SkillInvocationPolicy {\n    readonly modelInvocable: boolean;\n    readonly userInvocable: boolean;\n}',
   },
@@ -9068,6 +9934,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface SkillLookupOptions {\n    readonly cwd?: string | undefined;\n    readonly signal?: AbortSignal | undefined;\n}',
   },
   {
+    name: 'SkillProblem',
+    declaration: 'export interface SkillProblem {\n    readonly kind: \'command\' | \'bundle\' | \'files\' | \'shadowed\';\n    readonly name: string;\n}',
+  },
+  {
     name: 'SkillProvider',
     declaration: 'export interface SkillProvider {\n    readonly name: string;\n    readonly list: (options: SkillLookupOptions) => Promise<readonly SkillCandidate[] | SkillProviderObservation>;\n    readonly get: (candidate: SkillCandidate, options: SkillLookupOptions) => Promise<SkillDefinition | undefined>;\n}',
   },
@@ -9082,6 +9952,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'SkillRegistration',
     declaration: 'export type SkillRegistration = Omit<SkillDefinition, \'invocation\' | \'provider\'> & {\n    readonly invocation?: SkillInvocationPolicy;\n    readonly provider?: string;\n};',
+  },
+  {
+    name: 'SkillRequirements',
+    declaration: 'export interface SkillRequirements {\n    readonly commands: readonly string[];\n    readonly bundles: readonly string[];\n}',
   },
   {
     name: 'SkillResourceBase',
@@ -9546,6 +10420,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'TestPublishRequest',
     declaration: 'export interface TestPublishRequest {\n    readonly sessionId: string;\n}',
+  },
+  {
+    name: 'TextChange',
+    declaration: 'export interface TextChange {\n    offset: number;\n    before: string;\n    after: string;\n}',
   },
   {
     name: 'TextProps',
@@ -10116,6 +10994,30 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface WeeklyScheduleRecord {\n    readonly id: ScheduleId;\n    readonly kind: \'weekly\';\n    readonly title: string;\n    readonly prompt: string;\n    readonly time: string;\n    readonly timeZone: string;\n    readonly weekdays: number[];\n    readonly scheduledAt: string;\n}',
   },
   {
+    name: 'WordBookmarkId',
+    declaration: 'export type WordBookmarkId = Branded<\'WordBookmarkId\'>;',
+  },
+  {
+    name: 'WordCopyId',
+    declaration: 'export type WordCopyId = Branded<\'WordCopyId\'>;',
+  },
+  {
+    name: 'WordLaunch',
+    declaration: 'export interface WordLaunch {\n    key: WordCopyId;\n    version: string;\n    editorOrigin: string;\n    configJson: string;\n    slideLimits?: {\n        elements: number;\n        bytes: number;\n    };\n    maxRangeCells?: number;\n    requestTimeoutMs: number;\n    expiresAt: number;\n}',
+  },
+  {
+    name: 'WordProvider',
+    declaration: 'export interface WordProvider {\n    readonly maxFileBytes: number;\n    readonly maxSlideElements?: number;\n    latestSlideExport?(key: WordCopyId): string | null;\n    readonly maxRangeCells?: number;\n    latestWorkbookExport?(key: WordCopyId): string | null;\n    open(source: WordSource, signal: AbortSignal): Promise<WordLaunch>;\n    check(owner: SessionId, key: WordCopyId, signal: AbortSignal): Promise<WordSource>;\n    abandon(owner: SessionId, key: WordCopyId): Promise<void>;\n}',
+  },
+  {
+    name: 'WordSource',
+    declaration: 'export interface WordSource {\n    readonly path: string;\n    readonly fileType?: \'docx\' | \'xlsx\' | \'pptx\';\n    readonly previewOnly?: boolean;\n    readonly title: string;\n    readonly version: string;\n    readonly owner: SessionId;\n    read(signal: AbortSignal): Promise<Uint8Array>;\n    check(signal: AbortSignal): Promise<void>;\n    readCopy?(digest: string, signal: AbortSignal): Promise<Uint8Array>;\n    publish(bytes: Uint8Array, suffix: string, signal: AbortSignal): Promise<void>;\n}',
+  },
+  {
+    name: 'WorkerEntry',
+    declaration: 'export interface WorkerEntry {\n    id: string;\n    user: string;\n    department: string | null;\n    state: string;\n    units: number | null;\n    reserved: number | null;\n    rate: string | null;\n    at: string | null;\n}',
+  },
+  {
     name: 'WorkflowAgentEndInfo',
     declaration: 'export interface WorkflowAgentEndInfo extends WorkflowAgentInfo {\n    outcome: WorkflowAgentOutcome;\n}',
   },
@@ -10164,6 +11066,30 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type WorkflowStopReason = \'completed\' | \'cancelled\' | \'error\';',
   },
   {
+    name: 'WorkplaceConsoleMember',
+    declaration: 'export type WorkplaceConsoleMember = ReturnType<Directory[\'self\']>;',
+  },
+  {
+    name: 'WorkplaceDispatch',
+    declaration: 'export interface WorkplaceDispatch {\n    lease: WorkplaceLeaseId;\n    secret: string;\n    text: string;\n    delaySeconds: number;\n}',
+  },
+  {
+    name: 'WorkplaceLeaseId',
+    declaration: 'export type WorkplaceLeaseId = Branded<\'WorkplaceLeaseId\'>;',
+  },
+  {
+    name: 'WorkplacePermission',
+    declaration: 'export interface WorkplacePermission {\n    id: string;\n    title: {\n        en: string;\n        zh: string;\n    };\n    module: {\n        id: string;\n        en: string;\n        zh: string;\n    };\n    category: \'enterprise\' | \'business\' | \'extension\';\n    scope: \'company\' | \'department\';\n    requires?: string;\n}',
+  },
+  {
+    name: 'WorkplacePermissions',
+    declaration: 'export class WorkplacePermissions {\n    constructor();\n    register(permission: WorkplacePermission): () => void;\n    list(): WorkplacePermission[];\n}',
+  },
+  {
+    name: 'WorkplaceWorkerObservation',
+    declaration: 'export type WorkplaceWorkerObservation = {\n    state: \'missing\' | \'created\' | \'lost\';\n} | {\n    state: \'running\';\n    startedAt: string;\n} | {\n    state: \'exited\';\n    startedAt: string;\n    receipt: string;\n};',
+  },
+  {
     name: 'Workspace',
     declaration: 'export interface Workspace {\n    readonly id: WorkspaceId;\n    readonly path: string;\n    readonly title: string;\n    readonly createdAt: string;\n    readonly updatedAt: string;\n    readonly sessionIds: readonly SessionId[];\n    setTitle(title: string): Promise<void>;\n    attachSession(sessionId: SessionId): Promise<void>;\n    insertSessionBefore(sessionId: SessionId, beforeSessionId?: SessionId): Promise<void>;\n    detachSession(sessionId: SessionId): Promise<void>;\n    status(): Promise<\'ok\' | \'missing-dir\'>;\n}',
   },
@@ -10185,7 +11111,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'WorkspaceByteReadOptions',
-    declaration: 'export interface WorkspaceByteReadOptions {\n    readonly range?: WorkspaceByteRange;\n    readonly baseFile?: string;\n}',
+    declaration: 'export interface WorkspaceByteReadOptions {\n    readonly expectedVersion?: string;\n    readonly range?: WorkspaceByteRange;\n    readonly baseFile?: string;\n}',
   },
   {
     name: 'WorkspaceChangedFile',

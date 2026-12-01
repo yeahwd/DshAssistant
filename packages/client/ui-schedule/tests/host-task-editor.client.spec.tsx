@@ -50,7 +50,7 @@ const t = makeTranslate(en)
 function hostActions(overrides: Partial<HostTaskActions> = {}): HostTaskActions {
   return {
     edit: vi.fn<HostTaskActions['edit']>(async () => 'saved'), run: vi.fn<HostTaskActions['run']>(async () => 'queued'),
-    loadNewSessionInterval: vi.fn<HostTaskActions['loadNewSessionInterval']>(async () => 7200), ...overrides,
+    loadRequirements: async () => [], loadPresets: async () => [{ id: 'office', name: 'Office' }], loadNewSessionInterval: vi.fn<HostTaskActions['loadNewSessionInterval']>(async () => 7200), ...overrides,
   }
 }
 
@@ -290,7 +290,7 @@ describe('Host task editor on the existing manager', () => {
       target: { kind: 'session', sessionId: targetSession } }
     const draft = taskDraft(historical)
     expect(taskDraftIssue(draft)).toBeUndefined()
-    expect(draftTarget(draft, historical)).toEqual(historical.target)
+    expect(draftTarget(draft)).toEqual(historical.target)
   })
 
   it.each(['once', 'advanced'] as const)('leaves future-occurrence validation to the Host for %s', (frequency) => {
@@ -1491,7 +1491,7 @@ describe('stored timing preservation', () => {
   it('preserves a task preset when its default project has not changed', () => {
     const original = { ...task, target: { ...task.target, kind: 'new_once' as const, sessionId: targetSession,
       create: { agentPreset: 'default' as NonNullable<Extract<typeof task.target, { kind: 'new_once' }>['create']['agentPreset']> } } }
-    expect(draftTarget(taskDraft(original), original)).toMatchObject({ create: { agentPreset: 'default' } })
+    expect(draftTarget(taskDraft(original))).toMatchObject({ create: { agentPreset: 'default' } })
   })
 
   it('describes RRULE intervals and Cron timing in the authoritative zone', () => {

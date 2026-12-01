@@ -1,0 +1,13 @@
+- main:
+  - heading "Organization account" [level=1]
+  - paragraph: Account · sam Organization · north
+  - button "Sign out"
+  - heading "Members" [level=2]
+  - list:
+    - listitem: rita · Administrator · Active
+    - listitem: sam · Member · Active
+  - button "Download roster"
+  - heading "Close account" [level=2]
+  - text: Type your account name to confirm closure
+  - textbox "Type your account name to confirm closure"
+  - button "Close account"

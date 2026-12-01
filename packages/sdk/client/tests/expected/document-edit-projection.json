@@ -1,0 +1,456 @@
+{
+  "finalResponse": "EDIT_REVIEWED",
+  "auditEvents": [
+    {
+      "type": "document-edit/request",
+      "seq": 3,
+      "time": 0,
+      "data": {
+        "route": {
+          "provider": "minimax-cn",
+          "model": "MiniMax-M3"
+        },
+        "system": "Rewrite the selection.",
+        "messages": [
+          {
+            "id": "message-selected",
+            "role": "user",
+            "source": {
+              "kind": "user"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Selected passage"
+              }
+            ]
+          }
+        ],
+        "maxTokens": 4096,
+        "version": "v1",
+        "start": 1,
+        "end": 5
+      }
+    },
+    {
+      "type": "document-edit/change",
+      "seq": 4,
+      "time": 0,
+      "data": {
+        "kind": "written",
+        "path": "/workspace/notes.md",
+        "base": "v1",
+        "version": "v2",
+        "change": {
+          "offset": 1,
+          "before": "same",
+          "after": "updated"
+        },
+        "action": "accept",
+        "proposalId": "proposal-1"
+      }
+    },
+    {
+      "type": "document-edit/word",
+      "seq": 5,
+      "time": 0,
+      "data": {
+        "path": "/workspace/sample.docx",
+        "version": "v1",
+        "kind": "proposed",
+        "key": "copy",
+        "bookmark": "mark",
+        "before": "sample",
+        "after": "edited"
+      }
+    },
+    {
+      "type": "document-edit/word",
+      "seq": 6,
+      "time": 0,
+      "data": {
+        "path": "/workspace/sample.docx",
+        "version": "v1",
+        "kind": "decision",
+        "key": "copy",
+        "bookmark": "mark",
+        "accept": true
+      }
+    },
+    {
+      "type": "document-edit/word",
+      "seq": 7,
+      "time": 0,
+      "data": {
+        "path": "/workspace/sample.docx",
+        "version": "v1",
+        "kind": "export-intent",
+        "destination": "/workspace/copy.docx",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "type": "document-edit/word",
+      "seq": 8,
+      "time": 0,
+      "data": {
+        "path": "/workspace/sample.docx",
+        "version": "v1",
+        "kind": "exported",
+        "destination": "/workspace/copy.docx",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "type": "document-edit/workbook",
+      "seq": 9,
+      "time": 0,
+      "data": {
+        "path": "/workspace/budget.xlsx",
+        "version": "v1",
+        "kind": "proposed",
+        "key": "copy",
+        "bookmark": "DSHRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "before": "{\"sheet\":\"Budget\",\"address\":\"$B$2\",\"cells\":[[{\"value\":3,\"formula\":null,\"format\":\"0.00\"}]]}",
+        "after": "[[5]]"
+      }
+    },
+    {
+      "type": "document-edit/workbook",
+      "seq": 10,
+      "time": 0,
+      "data": {
+        "path": "/workspace/budget.xlsx",
+        "version": "v1",
+        "kind": "decision",
+        "key": "copy",
+        "bookmark": "DSHRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "accept": true
+      }
+    },
+    {
+      "type": "document-edit/workbook",
+      "seq": 11,
+      "time": 0,
+      "data": {
+        "path": "/workspace/budget.xlsx",
+        "version": "v1",
+        "kind": "export-intent",
+        "destination": "/workspace/copy.xlsx",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "type": "document-edit/workbook",
+      "seq": 12,
+      "time": 0,
+      "data": {
+        "path": "/workspace/budget.xlsx",
+        "version": "v1",
+        "kind": "exported",
+        "destination": "/workspace/copy.xlsx",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "type": "document-edit/presentation",
+      "seq": 13,
+      "time": 0,
+      "data": {
+        "path": "/workspace/plan.pptx",
+        "version": "v1",
+        "kind": "proposed",
+        "key": "copy",
+        "bookmark": "DSHPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "before": "{\"slide\":0,\"width\":100,\"height\":100,\"items\":[{\"id\":\"title\",\"slot\":0,\"kind\":\"shape\",\"x\":0,\"y\":0,\"width\":50,\"height\":10,\"flipH\":false,\"text\":\"Plan\",\"canFill\":true}]}",
+        "after": "[{\"id\":\"title\",\"text\":\"Approved\"}]"
+      }
+    },
+    {
+      "type": "document-edit/presentation",
+      "seq": 14,
+      "time": 0,
+      "data": {
+        "path": "/workspace/plan.pptx",
+        "version": "v1",
+        "kind": "decision",
+        "key": "copy",
+        "bookmark": "DSHPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "accept": true
+      }
+    },
+    {
+      "type": "document-edit/presentation",
+      "seq": 15,
+      "time": 0,
+      "data": {
+        "path": "/workspace/plan.pptx",
+        "version": "v1",
+        "kind": "export-intent",
+        "destination": "/workspace/copy.pptx",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "type": "document-edit/presentation",
+      "seq": 16,
+      "time": 0,
+      "data": {
+        "path": "/workspace/plan.pptx",
+        "version": "v1",
+        "kind": "exported",
+        "destination": "/workspace/copy.pptx",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ],
+  "auditNotifications": [
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/request",
+        "seq": 3,
+        "time": 0,
+        "data": {
+          "route": {
+            "provider": "minimax-cn",
+            "model": "MiniMax-M3"
+          },
+          "system": "Rewrite the selection.",
+          "messages": [
+            {
+              "id": "message-selected",
+              "role": "user",
+              "source": {
+                "kind": "user"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Selected passage"
+                }
+              ]
+            }
+          ],
+          "maxTokens": 4096,
+          "version": "v1",
+          "start": 1,
+          "end": 5
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/change",
+        "seq": 4,
+        "time": 0,
+        "data": {
+          "kind": "written",
+          "path": "/workspace/notes.md",
+          "base": "v1",
+          "version": "v2",
+          "change": {
+            "offset": 1,
+            "before": "same",
+            "after": "updated"
+          },
+          "action": "accept",
+          "proposalId": "proposal-1"
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/word",
+        "seq": 5,
+        "time": 0,
+        "data": {
+          "path": "/workspace/sample.docx",
+          "version": "v1",
+          "kind": "proposed",
+          "key": "copy",
+          "bookmark": "mark",
+          "before": "sample",
+          "after": "edited"
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/word",
+        "seq": 6,
+        "time": 0,
+        "data": {
+          "path": "/workspace/sample.docx",
+          "version": "v1",
+          "kind": "decision",
+          "key": "copy",
+          "bookmark": "mark",
+          "accept": true
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/word",
+        "seq": 7,
+        "time": 0,
+        "data": {
+          "path": "/workspace/sample.docx",
+          "version": "v1",
+          "kind": "export-intent",
+          "destination": "/workspace/copy.docx",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/word",
+        "seq": 8,
+        "time": 0,
+        "data": {
+          "path": "/workspace/sample.docx",
+          "version": "v1",
+          "kind": "exported",
+          "destination": "/workspace/copy.docx",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/workbook",
+        "seq": 9,
+        "time": 0,
+        "data": {
+          "path": "/workspace/budget.xlsx",
+          "version": "v1",
+          "kind": "proposed",
+          "key": "copy",
+          "bookmark": "DSHRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "before": "{\"sheet\":\"Budget\",\"address\":\"$B$2\",\"cells\":[[{\"value\":3,\"formula\":null,\"format\":\"0.00\"}]]}",
+          "after": "[[5]]"
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/workbook",
+        "seq": 10,
+        "time": 0,
+        "data": {
+          "path": "/workspace/budget.xlsx",
+          "version": "v1",
+          "kind": "decision",
+          "key": "copy",
+          "bookmark": "DSHRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "accept": true
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/workbook",
+        "seq": 11,
+        "time": 0,
+        "data": {
+          "path": "/workspace/budget.xlsx",
+          "version": "v1",
+          "kind": "export-intent",
+          "destination": "/workspace/copy.xlsx",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/workbook",
+        "seq": 12,
+        "time": 0,
+        "data": {
+          "path": "/workspace/budget.xlsx",
+          "version": "v1",
+          "kind": "exported",
+          "destination": "/workspace/copy.xlsx",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/presentation",
+        "seq": 13,
+        "time": 0,
+        "data": {
+          "path": "/workspace/plan.pptx",
+          "version": "v1",
+          "kind": "proposed",
+          "key": "copy",
+          "bookmark": "DSHPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "before": "{\"slide\":0,\"width\":100,\"height\":100,\"items\":[{\"id\":\"title\",\"slot\":0,\"kind\":\"shape\",\"x\":0,\"y\":0,\"width\":50,\"height\":10,\"flipH\":false,\"text\":\"Plan\",\"canFill\":true}]}",
+          "after": "[{\"id\":\"title\",\"text\":\"Approved\"}]"
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/presentation",
+        "seq": 14,
+        "time": 0,
+        "data": {
+          "path": "/workspace/plan.pptx",
+          "version": "v1",
+          "kind": "decision",
+          "key": "copy",
+          "bookmark": "DSHPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "accept": true
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/presentation",
+        "seq": 15,
+        "time": 0,
+        "data": {
+          "path": "/workspace/plan.pptx",
+          "version": "v1",
+          "kind": "export-intent",
+          "destination": "/workspace/copy.pptx",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "event": {
+        "type": "document-edit/presentation",
+        "seq": 16,
+        "time": 0,
+        "data": {
+          "path": "/workspace/plan.pptx",
+          "version": "v1",
+          "kind": "exported",
+          "destination": "/workspace/copy.pptx",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    }
+  ],
+  "assistantTexts": [
+    "EDIT_REVIEWED"
+  ]
+}

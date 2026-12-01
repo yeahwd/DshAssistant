@@ -7,6 +7,33 @@ A service can be a core spine service, a swappable capability seam, a bundle/com
 
 ```mermaid
 flowchart LR
+  pkg_document_edit["document-edit"]
+  svc_documentEdit["ctx.documentEdit<br/>Versioned document editing"]
+  pkg_client_ui_document_edit["client-ui-document-edit"]
+  pkg_library_local["library-local"]
+  svc_libraryLocal["ctx.libraryLocal<br/>Local library index"]
+  pkg_library["library"]
+  svc_library["ctx.library<br/>Library retrieval"]
+  pkg_library_tools["library-tools"]
+  pkg_client_ui_library["client-ui-library"]
+  pkg_personal_memory["personal-memory"]
+  svc_personalMemory["ctx.personalMemory<br/>Explicit long-term memory"]
+  pkg_client_ui_memory["client-ui-memory"]
+  pkg_connector["connector"]
+  svc_connectors["ctx.connectors<br/>Account authorization and actions"]
+  pkg_connector_oauth["connector-oauth"]
+  pkg_connector_feishu["connector-feishu"]
+  pkg_client_ui_connectors["client-ui-connectors"]
+  pkg_office_experts["office-experts"]
+  pkg_office_app["office-app"]
+  svc_officeDeviceControl["ctx.officeDeviceControl<br/>Office browser and desktop control"]
+  pkg_experimental_browser_use_playwright_mcp["experimental-browser-use-playwright-mcp"]
+  pkg_experimental_cua_macos["experimental-cua-macos"]
+  pkg_office_skills["office-skills"]
+  svc_officeSkills["ctx.officeSkills<br/>Managed instruction library"]
+  pkg_client_ui_office_skills["client-ui-office-skills"]
+  svc_officeExperts["ctx.officeExperts<br/>Versioned office experts"]
+  pkg_client_ui_office_experts["client-ui-office-experts"]
   pkg_action_cards["action-cards"]
   svc_actionCards["ctx.actionCards<br/>Optional action cards"]
   pkg_creation_recommendations["creation-recommendations"]
@@ -59,7 +86,6 @@ flowchart LR
   pkg_mcp_client["mcp-client"]
   pkg_browser_use["browser-use"]
   svc_browserUse["ctx.browserUse<br/>Browser-use provider registration"]
-  pkg_experimental_browser_use_playwright_mcp["experimental-browser-use-playwright-mcp"]
   pkg_experimental_browser_use_chrome_devtools_mcp["experimental-browser-use-chrome-devtools-mcp"]
   pkg_experimental_browser_use_stagehand_native["experimental-browser-use-stagehand-native"]
   pkg_computer_use["computer-use"]
@@ -301,6 +327,13 @@ flowchart LR
   svc_webApp["ctx.webApp<br/>Served Web GUI"]
   pkg_harness_dev_context["harness-dev-context"]
   svc_clientModules["ctx.clientModules<br/>Client plugin graph host"]
+  pkg_workplace_identity["workplace-identity"]
+  svc_workplaceGroupLibrary["ctx.workplaceGroupLibrary<br/>Approved assistant sources"]
+  pkg_storage_workplace["storage-workplace"]
+  svc_workplaceUsageReports["ctx.workplaceUsageReports<br/>Company usage reconciliation"]
+  svc_workplaceGroupUsage["ctx.workplaceGroupUsage<br/>Company job and usage totals"]
+  pkg_cloud_execution["cloud-execution"]
+  svc_workplaceExecutionProvider["ctx.workplaceExecutionProvider<br/>Isolated workplace document jobs"]
   pkg_workflow["workflow"]
   svc_workflowEngine["ctx.workflowEngine<br/>Workflow script engine"]
   pkg_tool_workflow["tool-workflow"]
@@ -345,6 +378,8 @@ flowchart LR
   pkg_client_modules --> svc_clientModules
   pkg_client_product_analytics --> svc_productAnalytics
   pkg_client_ui_plugin_manager --> svc_pluginRegistryProbe
+  pkg_cloud_execution --> svc_workplaceExecutionProvider
+  pkg_cloud_execution --> svc_workplaceGroupUsage
   pkg_command_feedback --> svc_sessionFeedback
   pkg_commands --> svc_commands
   pkg_compaction --> svc_compaction
@@ -352,6 +387,7 @@ flowchart LR
   pkg_compaction_tool_result_pruner --> svc_toolResultPruner
   pkg_computer_use --> svc_computerUse
   pkg_config_editor --> svc_configEditor
+  pkg_connector --> svc_connectors
   pkg_cordis_host_runner --> svc_cordisInspect
   pkg_cordis_host_runner --> svc_dynamicCordisRunner
   pkg_credentials --> svc_credentials
@@ -360,6 +396,7 @@ flowchart LR
   pkg_deepseek_account --> svc_deepseekAccount
   pkg_deepseek_account_platform --> svc_deepseekAccount
   pkg_deepseek_llm_api_extensions --> svc_deepseekLlmApiExtensions
+  pkg_document_edit --> svc_documentEdit
   pkg_experimental_api_speech_to_text --> svc_speechController
   pkg_experimental_browser_use_chrome_devtools_mcp --> svc_browserUse
   pkg_experimental_browser_use_playwright_mcp --> svc_browserUse
@@ -395,6 +432,9 @@ flowchart LR
   pkg_inspector --> svc_inspector
   pkg_jobs --> svc_jobs
   pkg_jobs_local --> svc_jobs
+  pkg_library --> svc_library
+  pkg_library_local --> svc_library
+  pkg_library_local --> svc_libraryLocal
   pkg_llm --> svc_llm
   pkg_llm_deepseek --> svc_llm
   pkg_llm_pi_ai --> svc_llm
@@ -405,9 +445,13 @@ flowchart LR
   pkg_mcp_manager --> svc_mcpManager
   pkg_mcp_resources --> svc_mcpResources
   pkg_message_feedback --> svc_messageFeedback
+  pkg_office_app --> svc_officeDeviceControl
+  pkg_office_experts --> svc_officeExperts
+  pkg_office_skills --> svc_officeSkills
   pkg_office_to_pdf --> svc_officeToPdf
   pkg_otel --> svc_otel
   pkg_permission_presets --> svc_permissionPresets
+  pkg_personal_memory --> svc_personalMemory
   pkg_plan_mode --> svc_planMode
   pkg_plugin_manager --> svc_pluginManager
   pkg_plugin_market --> svc_pluginMarket
@@ -451,6 +495,7 @@ flowchart LR
   pkg_storage_domain --> svc_storageDomain
   pkg_storage_json --> svc_storage
   pkg_storage_sqlite --> svc_storage
+  pkg_storage_workplace --> svc_workplaceGroupLibrary
   pkg_subagent --> svc_subagents
   pkg_subagent_acp --> svc_subagents
   pkg_subagent_claude_code --> svc_subagents
@@ -479,6 +524,9 @@ flowchart LR
   pkg_workflow --> svc_workflowEngine
   pkg_workflow_ptc --> svc_workflowEngine
   pkg_working_directory --> svc_workingDirectory
+  pkg_workplace_identity --> svc_workplaceGroupLibrary
+  pkg_workplace_identity --> svc_workplaceGroupUsage
+  pkg_workplace_identity --> svc_workplaceUsageReports
   pkg_workspace --> svc_workspaceRegistry
   pkg_workspace_changes --> svc_workspaceChanges
   svc_actionCards --> pkg_client_ui_action_cards
@@ -510,6 +558,10 @@ flowchart LR
   svc_configEditor --> pkg_settings
   svc_connection --> pkg_api_gateway
   svc_connection --> pkg_host_frontend_static
+  svc_connectors --> pkg_client_ui_connectors
+  svc_connectors --> pkg_connector_feishu
+  svc_connectors --> pkg_connector_oauth
+  svc_connectors --> pkg_office_experts
   svc_cordisInspect --> pkg_tool_cordis
   svc_credentials --> pkg_api_settings_controller
   svc_credentials --> pkg_llm_deepseek
@@ -519,6 +571,7 @@ flowchart LR
   svc_deepseekAccount --> pkg_llm_deepseek
   svc_deepseekLlmApiExtensions --> pkg_llm_deepseek
   svc_directoryPicker --> pkg_api_workspace_controller
+  svc_documentEdit --> pkg_client_ui_document_edit
   svc_dynamicCordisRunner --> pkg_tool_cordis
   svc_fileReferences --> pkg_api_session_controller
   svc_fileUploads --> pkg_api_session_controller
@@ -533,13 +586,21 @@ flowchart LR
   svc_jobs --> pkg_tool_jobs
   svc_jobs --> pkg_tool_pwsh
   svc_jobs --> pkg_tool_terminal
+  svc_library --> pkg_client_ui_library
+  svc_library --> pkg_library_tools
+  svc_libraryLocal --> pkg_library
   svc_llm --> pkg_agent_loop
   svc_llm --> pkg_compaction_basic
   svc_lsp --> pkg_tool_lsp
   svc_mcpResources --> pkg_mcp_resources
+  svc_officeDeviceControl --> pkg_experimental_browser_use_playwright_mcp
+  svc_officeDeviceControl --> pkg_experimental_cua_macos
+  svc_officeExperts --> pkg_client_ui_office_experts
+  svc_officeSkills --> pkg_client_ui_office_skills
   svc_officeToPdf --> pkg_client_ui_sidebar_documentpreview
   svc_otel --> pkg_host_product_telemetry_otel
   svc_otel --> pkg_session_telemetry_otel
+  svc_personalMemory --> pkg_client_ui_memory
   svc_pluginManager --> pkg_plugin_manager
   svc_pluginManager --> pkg_ui_settings_plugin_inventory
   svc_pluginMarket --> pkg_client_ui_plugin_market
@@ -641,6 +702,10 @@ flowchart LR
   svc_workingDirectory --> pkg_tool_fs
   svc_workingDirectory --> pkg_tool_pwsh
   svc_workingDirectory --> pkg_tool_working_directory
+  svc_workplaceExecutionProvider --> pkg_cloud_execution
+  svc_workplaceGroupLibrary --> pkg_workplace_identity
+  svc_workplaceGroupUsage --> pkg_workplace_identity
+  svc_workplaceUsageReports --> pkg_workplace_identity
   svc_workspaceRegistry --> pkg_api_session_controller
   svc_workspaceRegistry --> pkg_api_workspace_controller
   svc_worktrees --> pkg_experimental_tool_worktree
@@ -649,6 +714,14 @@ flowchart LR
 
 | ctx key | Role | Owner | Implementations | Direct consumers | Companion plugins | Note |
 | --- | --- | --- | --- | --- | --- | --- |
+| `ctx.documentEdit` | `seam` | [`document-edit`](../packages/document/document-edit) | [`document-edit`](../packages/document/document-edit) | [`client-ui-document-edit`](../packages/client/ui-document-edit) | - | Maps selected Markdown to checked file writes and records review decisions. |
+| `ctx.libraryLocal` | `service` | [`library-local`](../packages/knowledge/library-local) | - | [`library`](../packages/knowledge/library) | - | Owns durable source registrations and a rebuildable local index. |
+| `ctx.library` | `seam` | [`library`](../packages/knowledge/library) | [`library-local`](../packages/knowledge/library-local) | [`library-tools`](../packages/knowledge/library-tools), [`client-ui-library`](../packages/client/ui-library) | - | Retrieves authorized source lines with version-bound citations. |
+| `ctx.personalMemory` | `service` | [`personal-memory`](../packages/context/personal-memory) | - | [`client-ui-memory`](../packages/client/ui-memory) | - | Stores scoped facts and contributes durable request context with explicit correction, deletion and disablement. |
+| `ctx.connectors` | `service` | [`connector`](../packages/connector/connector) | - | [`connector-oauth`](../packages/connector/connector-oauth), [`connector-feishu`](../packages/connector/connector-feishu), [`client-ui-connectors`](../packages/client/ui-connectors), [`office-experts`](../packages/preset/office-experts) | - | Checks current grants and scopes and retains uncertain external-write receipts. |
+| `ctx.officeDeviceControl` | `service` | [`office-app`](../packages/bundle/office-app) | - | [`experimental-browser-use-playwright-mcp`](../packages/experimental/browser-use-playwright-mcp), [`experimental-cua-macos`](../packages/experimental/cua-macos) | - | User commands pause or resume the device tools. A live task holds the desktop until takeover or disposal. |
+| `ctx.officeSkills` | `service` | [`office-skills`](../packages/skill/office-skills) | - | [`client-ui-office-skills`](../packages/client/ui-office-skills) | - | Retains imported instruction versions and checks local prerequisites through the existing skill catalog. |
+| `ctx.officeExperts` | `service` | [`office-experts`](../packages/preset/office-experts) | - | [`client-ui-office-experts`](../packages/client/ui-office-experts) | - | Stores immutable expert revisions, publishes retained preset identities and admits selected skills and connector tools per Agent. |
 | `ctx.actionCards` | `service` | [`action-cards`](../packages/experimental/action-cards) | - | [`creation-recommendations`](../packages/experimental/creation-recommendations), [`client-ui-action-cards`](../packages/experimental/client-ui-action-cards) | - | Owns the card tool, card state, user actions and status notices; card kinds register their actions and handlers. |
 | `ctx.pluginRecommendations` | `service` | [`plugin-recommendations`](../packages/experimental/plugin-recommendations) | - | [`client-ui-plugin-recommendations`](../packages/experimental/client-ui-plugin-recommendations) | - | Reads the current catalog text of an official plugin card and enables the plugin through the profile plugin manager after a click. |
 | `ctx.headlessStartup` | `core` | [`headless`](../packages/bundle/headless) | - | [`headless`](../packages/bundle/headless) | - | Supplies parsed task and run options to the headless runner and its sandbox-policy configuration. |
@@ -752,6 +825,10 @@ flowchart LR
 | `ctx.webServer` | `core` | [`host-webserver`](../packages/host/webserver) | - | [`client-connection`](../packages/client/connection), [`client-modules`](../packages/client/modules), [`client-hmr`](../packages/client/hmr) | - | Plain node:http carrier: named-route registry, index transform taps, and the static dist fallback; web-transport plugins register their own routes. |
 | `ctx.webApp` | `core` | [`web-app`](../packages/bundle/web-app) | - | [`harness-dev-context`](../packages/context/harness-dev-context) | - | The web-runtime row advertises one URL for its Web GUI: the configured publicUrl, otherwise the listener origin; DSH_WEB_URL, the startup URL, and harness-dev-context read the same value. |
 | `ctx.clientModules` | `core` | [`client-modules`](../packages/client/modules) | - | [`client-hmr`](../packages/client/hmr) | - | Composes the __DSH_BOOT__ entry graph from an incremental dsh.client scan, serves plugin bundles, and notifies rebuilt/graph-changed subscribers. |
+| `ctx.workplaceGroupLibrary` | `seam` | [`workplace-identity`](../packages/identity/workplace-identity) | [`storage-workplace`](../packages/storage/storage-workplace) | [`workplace-identity`](../packages/identity/workplace-identity) | - | The team library rechecks document access when the group console or a bound Agent reads an approved revision. |
+| `ctx.workplaceUsageReports` | `core` | [`workplace-identity`](../packages/identity/workplace-identity) | - | [`workplace-identity`](../packages/identity/workplace-identity) | - | The read-only reporting plugin groups authorized worker entries and model attempts by department, resource and assistant. |
+| `ctx.workplaceGroupUsage` | `seam` | [`workplace-identity`](../packages/identity/workplace-identity) | [`cloud-execution`](../packages/workflow/cloud-execution) | [`workplace-identity`](../packages/identity/workplace-identity) | - | The group console reads company-scoped task counts and configured internal units from the worker ledger. |
+| `ctx.workplaceExecutionProvider` | `seam` | [`cloud-execution`](../packages/workflow/cloud-execution) | [`cloud-execution`](../packages/workflow/cloud-execution) | [`cloud-execution`](../packages/workflow/cloud-execution) | - | The workplace worker profile selects the Docker provider or an operator-installed execution adapter. |
 | `ctx.workflowEngine` | `seam` | [`workflow`](../packages/workflow/workflow) | [`workflow-ptc`](../packages/workflow/workflow-ptc) | [`tool-workflow`](../packages/workflow/tool-workflow), [`tool-ralph`](../packages/experimental/tool-ralph) | - | One engine per context, as in bash, with no named-provider registry; the general workflow and fixed Ralph consumers start runs whose agent() calls fan out through ctx.subagents. |
 | `ctx.webhookRuntime` | `core` | [`webhook`](../packages/experimental/webhook) | - | [`webhook-github`](../packages/experimental/webhook-github) | - | Provider adapters dispatch authenticated deliveries; trusted plugins register independent process-local rules, and the runtime turns non-null results into ordinary Workspace-backed Sessions without delivery or completion state. |
 | `ctx.lsp` | `seam` | [`lsp`](../packages/lsp/lsp) | [`lsp-stdio`](../packages/lsp/lsp-stdio) | [`tool-lsp`](../packages/lsp/tool-lsp) | - | Provider registration and selection plus normalized query execution over exactly four operations; the seam offers no protocol escape hatch, so a backend translates into the normalized request and result. |

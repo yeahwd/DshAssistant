@@ -145,7 +145,7 @@ describe('open-in-app browser half', () => {
         'open-in-app.reveal', 'open-in-app.copy', 'open-in-app.sidebar', 'open-in-app.float', 'open-in-app.application',
       ])
       expect(ctx.slots.entries('sidebar.workspaces.session.menu.item')).toHaveLength(0)
-      await vi.waitFor(() => { expect(menu.source.getSnapshot()[0]).toMatchObject({ label: 'Open in', disabled: false }) })
+      await vi.waitFor(() => { expect(menu.source.getSnapshot()[0]).toMatchObject({ label: mobile ? 'Desktop · Open in' : 'Open in', disabled: false }) })
       menu.select(menu.source.getSnapshot()[0]!.children![0]!.id)
       menu.dispose()
       const face: Partial<OpenInAppActionInjected> = ctx.slots.entries('sidebar.right.tab.files.actions')[0]!.inject!()
@@ -250,11 +250,12 @@ describe('open-in-app browser half', () => {
         report, actionUrl: 'api/present.open?sessionId=s&seq=2&index=0',
         available: true, pending: false, onAction, t: makeTranslate(en),
       }))
-      await screen.findByRole('button', { name: 'Open in Editor' })
+      const opener = await screen.findByRole('button', { name: mobile ? 'Desktop · Open in Editor' : 'Open in Editor' })
+      if (mobile) expect(opener.textContent).toBe('Desktop')
       if (action === 'reveal') {
-        fireEvent.click(screen.getByRole('button', { name: en['path.more'] }))
+        fireEvent.click(screen.getByRole('button', { name: mobile ? 'Desktop · More ways to open' : en['path.more'] }))
         fireEvent.click(screen.getByRole('menuitem', { name: en['path.reveal'] }))
-      } else fireEvent.click(screen.getByRole('button', { name: 'Open in Editor' }))
+      } else fireEvent.click(opener)
       expect(onAction).toHaveBeenCalledWith(action, undefined)
       control.unmount()
       expect(screen.queryByRole('button')).toBeNull()

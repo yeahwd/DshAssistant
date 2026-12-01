@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`requires the owner to confirm browser input and pauses before a sensitive submission 1`] = `
+[
+  "allowed-once",
+  "allowed-once",
+  "allowed-once",
+  "rejected",
+]
+`;

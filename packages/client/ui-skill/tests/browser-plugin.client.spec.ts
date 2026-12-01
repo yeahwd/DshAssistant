@@ -404,6 +404,21 @@ describe('catalog cache', () => {
 })
 
 describe('lexicon', () => {
+  it('office-skills/changed clears every cached session', async () => {
+    const { list, payloads } = countingList()
+    const { source, remote } = await bench(list)
+    await source.candidates(proj('s1'), req(''))
+    await source.candidates(proj('s2'), req(''))
+    expect(payloads).toHaveLength(2)
+    // A switched plugin may register into the global layer every session reads.
+    remote.emit('office-skills/changed', [{ id: 'fixture-skill' }])
+    await source.candidates(proj('s1'), req(''))
+    await source.candidates(proj('s2'), req(''))
+    expect(payloads).toHaveLength(4)
+  })
+})
+
+describe('lexicon', () => {
   it('is undefined before the session catalog settles and serves names after', async () => {
     let release: (() => void) | undefined
     const gate = new Promise<void>((resolve) => { release = resolve })

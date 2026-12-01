@@ -1,0 +1,9 @@
+page { background: #fff; color: #182a34; font-family: system-ui, sans-serif; }
+.screen { padding: 32rpx; }
+.title { font-size: 48rpx; font-weight: 700; }
+.heading { margin: 32rpx 0 12rpx; font-weight: 600; }
+.status, label { display: block; margin: 20rpx 0; }
+input { padding: 16rpx; border: 1px solid #81949c; border-radius: 8rpx; }
+button { margin: 12rpx 0; min-height: 88rpx; color: #075961; }
+.row { padding: 16rpx 0; border-bottom: 1px solid #ccd5d7; overflow-wrap: anywhere; }
+.actions { display: flex; gap: 16rpx; flex-wrap: wrap; }

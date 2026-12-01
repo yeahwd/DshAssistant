@@ -22,6 +22,7 @@ This group declares Agent capabilities through ordinary Cordis configuration and
 
 | Package | Role | ctx key |
 |---|---|---|
+| [office-experts](office-experts/README.md) | Versioned office expert definitions and execution admission | `ctx.officeExperts` |
 | [agent-preset-registry](agent-preset-registry/README.md) | Selection, revision retention and profile editing | `ctx.agentPresets` |
 | [agent-preset](agent-preset/README.md) | Declarative child plugins and metadata | — |
 | [persona](persona/README.md) | Composable Agent persona | — |

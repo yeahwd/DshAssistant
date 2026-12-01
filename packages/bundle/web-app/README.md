@@ -29,6 +29,8 @@ Run `dsh --profile web` for browser chat, model and settings management, and ses
 <a id="use-this-package"></a>
 ## Use this package
 
+Set `DSH_WORKSPACE_DOCUMENTS_DIRECTORY` to an absolute directory to place the first default workspace under a product-specific root. Existing registered workspaces keep their paths.
+
 Start the GUI, open your browser, and start talking to the agent. The flags fine-tune the invocation.
 
 [Agent Teams UI](../../client/ui-agent-team/README.md) loads with this bundle. Enable it per Session in the model and reasoning menu; shared tasks open below the member tree from the Subagent control.

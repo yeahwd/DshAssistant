@@ -250,6 +250,43 @@ async closeAll(): Promise<void>
 
 Source: [`packages/storage/storage-domain/src/index.ts`](../../packages/storage/storage-domain/src/index.ts)
 
+<a id="ctxworkplacegrouplibrary--groupdocumentlibrary"></a>
+
+### `ctx.workplaceGroupLibrary` — `GroupDocumentLibrary`
+
+The team library retains document authorization for console and Agent reads.
+
+```ts cordis-catalog
+/** Fingerprint company document revisions and pending or active sharing permissions for a migration.
+ * @param org Authorized company.
+ * @returns Stable SHA-256 of the sharing ledger and reviewed versions.
+ */
+migrationDigest?(org: string): string
+
+/** List exact published skill versions available to the company.
+ * @param org Company.
+ * @returns Published skill references.
+ */
+skills?(org: string): string[]
+
+/** List sources accessible to the active member.
+ * @param actor Active workplace member.
+ * @returns Resource identifiers and visible document names.
+ */
+list(actor: WorkplaceConsoleMember): { id: string; name: string; owner: string; role?: string }[]
+
+/** Read an authorized accepted revision.
+ * @param actor Active workplace member.
+ * @param owner Document owner in the member's company.
+ * @param id Source document identifier.
+ * @param revision Reviewed revision, or the latest accepted revision on submission.
+ * @returns Accepted document name, revision and text.
+ */
+read(actor: WorkplaceConsoleMember, owner: string, id: string, revision?: number): OfficeSource
+```
+
+Source: [`packages/identity/workplace-identity/src/group.ts`](../../packages/identity/workplace-identity/src/group.ts)
+
 <a id="domain-events"></a>
 
 ### `domain/*` events

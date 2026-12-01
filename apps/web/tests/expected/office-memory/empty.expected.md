@@ -1,0 +1,18 @@
+- region "Memory":
+  - heading "Memory" [level=1]
+  - paragraph: Save facts you want future tasks to use.
+  - button "Back to task"
+  - text: Memory scope
+  - combobox "Memory scope":
+    - option "Personal · all workspaces" [selected]
+    - option "workspace"
+  - paragraph: Workspace facts apply only to tasks in that workspace. For the same topic, an enabled workspace fact takes priority over a personal fact.
+  - paragraph: Correction, deletion and disabling affect later recall. Earlier messages and memory snapshots remain in task history and may still appear in continuing tasks. Start a new task to leave that history behind.
+  - paragraph: Save preferences and facts only. Do not enter passwords, keys or tokens. Extraction is off by default. Opting in creates candidates; review and confirm them before use.
+  - button "Add memory"
+  - button "Refresh"
+  - paragraph: Recall enabled for this scope
+  - button "Disable this scope"
+  - checkbox "Allow memory candidates (trial)"
+  - text: Allow memory candidates (trial)
+  - paragraph: No saved memories in this scope.

@@ -393,6 +393,198 @@ type FsErrorCode = typeof FS_ERROR_CODES[number]
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.zh.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
+<a id="ctxdocumentedit--documentedit"></a>
+
+### `ctx.documentEdit` — `DocumentEdit`
+
+Optional Markdown editing service for owner-accessible workspace files.
+
+```ts cordis-catalog
+/**
+ * Register one file format.
+ * @param provider Suffixes and lossless selection mapper.
+ * @returns Lifetime disposer.
+ */
+register(provider: DocumentEditProvider): () => void
+
+/**
+ * Install a private Word editor for the lifetime of its delivery routes.
+ * @param provider Owner of signed editor configurations.
+ * @returns Registration disposer.
+ */
+registerWord(provider: WordProvider): () => void
+
+/**
+ * Open a DOCX working copy in the configured private editor.
+ * @param agent Owner Session.
+ * @param path Workspace file.
+ * @param signal Cancellation.
+ * @returns Signed editor configuration.
+ */
+@Remote async openWord(agent: Agent, path: string, signal: AbortSignal): Promise<WordLaunch>
+
+/**
+ * Open a supported workbook as a private working copy.
+ * @param agent Owner Session.
+ * @param path XLSX file in the workspace.
+ * @param signal Cancellation.
+ * @returns Signed editor configuration.
+ */
+@Remote async openWorkbook(agent: Agent, path: string, signal: AbortSignal): Promise<WordLaunch>
+
+/**
+ * Open an editable presentation or an isolated preview that cannot publish.
+ * @param agent Owner Session.
+ * @param path Workspace presentation.
+ * @param previewOnly Whether saves must be discarded.
+ * @param signal Client cancellation.
+ * @returns Signed editor configuration.
+ */
+@Remote async openPresentation(agent: Agent, path: string, previewOnly: boolean, signal: AbortSignal): Promise<WordLaunch>
+
+/**
+ * Check the opened source before editing or exporting its working copy.
+ * @param agent Owner Session.
+ * @param key Working copy identifier.
+ * @param signal Cancellation.
+ * @returns Current source version.
+ */
+@Remote async checkWord(agent: Agent, key: WordCopyId, signal: AbortSignal): Promise<string>
+
+/**
+ * Release an unused launch grant. An editor that fetched its source can still finish saving.
+ * @param agent Owner Session.
+ * @param key Working copy identifier.
+ */
+@Remote async abandonWord(agent: Agent, key: WordCopyId): Promise<void>
+
+/**
+ * Request a plain-text replacement for a bookmarked passage.
+ * @param agent Owner Session.
+ * @param key Working copy identifier.
+ * @param bookmark Editor bookmark for the selected passage.
+ * @param before Selected text.
+ * @param start First selected position.
+ * @param end Exclusive end.
+ * @param instruction Requested rewrite.
+ * @param signal Cancellation.
+ * @returns Replacement for review.
+ */
+@Remote async suggestWord( agent: Agent, key: WordCopyId, bookmark: WordBookmarkId, before: string, start: number, end: number, instruction: string, signal: AbortSignal, ): Promise<string>
+
+/**
+ * Generate a rectangular replacement for a selected workbook range.
+ * @param agent Owner Session.
+ * @param key Opened workbook.
+ * @param bookmark Hidden defined name tracking the selected cells.
+ * @param before JSON selection with the sheet, address, values, formulas and formats.
+ * @param instruction User instruction.
+ * @param signal Cancellation.
+ * @returns Canonical typed cell matrix for review.
+ */
+@Remote async suggestWorkbook(agent: Agent, key: WordCopyId, bookmark: WordBookmarkId, before: string, instruction: string, signal: AbortSignal): Promise<string>
+
+/**
+ * Locate the latest XLSX copy confirmed by a signed save notification.
+ * @param agent Owner Session.
+ * @param key Workbook grant.
+ * @param signal Cancellation.
+ * @returns Verified download address or null while awaiting a save.
+ */
+@Remote async workbookExport(agent: Agent, key: WordCopyId, signal: AbortSignal): Promise<string | null>
+
+/**
+ * Prepare typed changes for the selected slide drawings.
+ * @param agent Owner Session.
+ * @param key Presentation working copy.
+ * @param bookmark Review identifier.
+ * @param before Selected properties in JSON.
+ * @param instruction Requested changes.
+ * @param signal Cancellation.
+ * @returns Reviewed set of changes in JSON.
+ */
+@Remote async suggestSlide(agent: Agent, key: WordCopyId, bookmark: WordBookmarkId, before: string, instruction: string, signal: AbortSignal): Promise<string>
+
+/**
+ * Locate a confirmed PPTX save for this owner and source revision.
+ * @param agent Owner Session.
+ * @param key Primary editor grant.
+ * @param signal Cancellation.
+ * @returns Verified download address, or null before a successful save.
+ */
+@Remote async slideExport(agent: Agent, key: WordCopyId, signal: AbortSignal): Promise<string | null>
+
+/**
+ * Record the review decision against the current source and matching working copy.
+ * @param agent Owner Session.
+ * @param key Working copy identifier.
+ * @param bookmark Reviewed selection.
+ * @param accept Whether the user authorizes the proposed replacement.
+ * @param signal Cancellation.
+ * @returns The authorized replacement, or null after rejection.
+ */
+@Remote async decideWord(agent: Agent, key: WordCopyId, bookmark: WordBookmarkId, accept: boolean, signal: AbortSignal): Promise<string | null>
+
+/**
+ * Read the current file and recover applicable editing actions.
+ * @param agent Addressed Session.
+ * @param path Markdown file.
+ * @param signal Cancellation.
+ * @returns Current file and applicable actions.
+ */
+@Remote async open(agent: Agent, path: string, signal: AbortSignal): Promise<EditSnapshot>
+
+/**
+ * Generate a replacement for an exact selection.
+ * @param agent Addressed Session.
+ * @param path File.
+ * @param version Displayed revision.
+ * @param start Selection start.
+ * @param end Selection end.
+ * @param instruction Requested rewrite.
+ * @param signal Cancellation.
+ * @returns Reviewable replacement without saving the file.
+ */
+@Remote async suggest( agent: Agent, path: string, version: string, start: number, end: number, instruction: string, signal: AbortSignal, ): Promise<EditSnapshot>
+
+/**
+ * Commit a manual draft against the displayed revision.
+ * @param agent Editing Session.
+ * @param path Markdown file.
+ * @param version Base version.
+ * @param draft Complete edited text.
+ * @param signal Cancellation.
+ * @returns Saved revision.
+ */
+@Remote async save(agent: Agent, path: string, version: string, draft: string, signal: AbortSignal): Promise<EditSnapshot>
+
+/**
+ * Accept or reject the displayed proposal.
+ * @param agent Reviewing Session.
+ * @param path File.
+ * @param id Displayed proposal.
+ * @param accept Apply or discard it.
+ * @param signal Cancellation.
+ * @returns Latest file and history.
+ */
+@Remote async decide(agent: Agent, path: string, id: ProposalId, accept: boolean, signal: AbortSignal): Promise<EditSnapshot>
+
+/**
+ * Undo or redo the last saved change.
+ * @param agent Editing Session.
+ * @param path File.
+ * @param version Displayed revision.
+ * @param redo Reapply the last undone change.
+ * @param signal Cancellation.
+ * @returns Saved revision.
+ */
+@Remote async restore(agent: Agent, path: string, version: string, redo: boolean, signal: AbortSignal): Promise<EditSnapshot>
+```
+
+Types: [Agent](core.zh.md)
+
+Source: [`packages/document/document-edit/src/index.ts`](../../packages/document/document-edit/src/index.ts)
+
 <a id="ctxfs--filesystem-abstract-seam"></a>
 
 ### `ctx.fs` — `FileSystem` (abstract seam)
@@ -400,6 +592,16 @@ Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnp
 Abstract filesystem provider. Targets must preserve identity across aliases; reads expose regular UTF-8 text or typed errors, listings are stable and content-free, and single-file publication is atomic. Moves can retain their source after publishing the destination. Optional guards add stale protection without changing the unguarded provider contract.
 
 ```ts cordis-catalog
+/**
+ * Publish binary data as a new file. Existing destinations are never replaced.
+ * @param target Resolved destination.
+ * @param bytes Complete file.
+ * @param signal Cancellation before publication.
+ * @param sandboxPolicy Current Session policy.
+ * @returns Resolves after publication. Unsupported providers reject.
+ */
+createBytes( target: FsTarget, bytes: Uint8Array, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy, ): Promise<void>
+
 /**
  * Observe one file or a directory's direct entries in this provider's execution world.
  * @param target - resolved file or directory, including an absent path to observe for creation.

@@ -393,6 +393,14 @@ export type ScheduleTargetRequest =
     readonly create?: ScheduleSessionCreateSpec
   }
 
+/** A registered expert version offered for future scheduled Sessions. */
+export interface SchedulePresetChoice {
+  /** Immutable registered preset identity. */
+  readonly id: string
+  /** Provider-owned display name, including the saved version when applicable. */
+  readonly name: string
+}
+
 /** Durable Session inbox delivery acknowledgment, not model execution completion. */
 export interface ScheduleDeliveryReceipt {
   /** Canonical UTC target of the delivered occurrence. */
@@ -457,6 +465,8 @@ export type ScheduleCatalogEntry = ScheduleRecord & {
    * existing or reserved target Session. Sessions created by a `new` target are excluded.
    */
   readonly involvedSessionIds: SessionId[]
+  /** Non-secret resource references checked by their registered owners before delivery. */
+  readonly requirements?: readonly ScheduleRequirement[]
   /** Only `active` tasks have a timer obligation; `paused` and `ended` tasks stay visible. */
   readonly status: 'active' | 'paused' | 'ended'
   /** Canonical UTC creation time. */
@@ -464,18 +474,35 @@ export type ScheduleCatalogEntry = ScheduleRecord & {
   /** Canonical UTC time of the latest stored change; editors send it back as `expectedUpdatedAt`. */
   readonly updatedAt?: string
   /**
-   * The latest delivery is queued or running in its reused target Session; a `new` target, whose deliveries run beside one
-   * another, never sets it.
+   * The latest delivery holds an execution slot. Fresh-session targets hold a slot only under the forbid-overlap policy.
    */
   readonly executionActive?: true
   /** End of the minimum delivery interval, present while it remains in the future. */
   readonly deliveryFloorEndsAt?: string
   /** Most recent durably acknowledged inbox delivery, when available. */
   readonly lastDelivery?: ScheduleDeliveryReceipt
+  /** Latest unconfirmed delivery; automatic delivery is paused. Inspect the target before manually resuming or running. */
+  readonly deliveryFailure?: { readonly at: string }
+}
+
+/** Registered resource family required before a scheduled instruction may be delivered. */
+export type ScheduleRequirementProviderId = Branded<'ScheduleRequirementProviderId'>
+
+/** Non-secret resource reference interpreted and checked by its owning plugin at each delivery. */
+export interface ScheduleRequirement {
+  readonly provider: ScheduleRequirementProviderId
+  readonly reference: string
+}
+
+/** Resource choice published by its owning plugin; unavailable references remain visible in saved tasks. */
+export interface ScheduleRequirementChoice extends ScheduleRequirement {
+  readonly label: string
 }
 
 /** Host task creation request. */
 export interface ScheduleCreateRequest {
+  /** Resources checked before enqueue; omission requires none. */
+  readonly requirements?: readonly ScheduleRequirement[]
   /** Task name of at most 120 characters, non-empty after trimming. */
   readonly title: string
   /** Instruction sent at each occurrence; non-empty after trimming. */
@@ -529,6 +556,8 @@ export type ScheduleViewResult = ScheduleCatalogEntry | ScheduleNotFoundResult
 
 /** Fields changed together by one atomic update; an omitted field keeps its stored value. */
 export interface SchedulePatch {
+  /** Replacement required resources; an empty list explicitly removes the bindings. */
+  readonly requirements?: readonly ScheduleRequirement[]
   /** Replacement task name. */
   readonly title?: string
   /** Replacement instruction. */

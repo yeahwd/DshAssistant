@@ -1,3 +1,4 @@
+import { desktopProduct } from './desktop-product.mjs'
 import { readInstallerLocales, renderInstallerStrings } from './installer-locales.mjs'
 import { officePackageDirectories } from '../../../scripts/libreoffice-packages.mjs'
 import { X509Certificate } from 'node:crypto'
@@ -51,6 +52,7 @@ export function createElectronBuilderConfig(
   preparedRuntime = undefined,
   preparedRuntimeVersion = undefined,
 ) {
+  const product = desktopProduct(env)
   const appId = resolveDesktopAppId(env)
   const targetPlatform = env.DSH_DESKTOP_TARGET_PLATFORM
   const resolvedPlatform = targetPlatform ?? hostPlatform
@@ -108,15 +110,16 @@ export function createElectronBuilderConfig(
   const packaged = resolveDesktopBuildCommit(env)
   return {
     appId,
-    protocols: [{ name: 'DeepSeek Harness', schemes: ['dsh'] }],
+    protocols: [{ name: product.name, schemes: [product.scheme] }],
     extraMetadata: {
+      ...(product.office ? { name: 'dsh-office-desktop', productName: product.name, main: 'lib/office-main.js' } : {}),
       dshDesktopAppId: appId,
       dshDesktopUpdateChannel: update?.channel ?? 'nightly',
       ...(policy === undefined ? {} : { dshMandatoryUpdatePolicy: policy }),
       ...buildVersion === productVersion ? {} : { version: buildVersion },
       ...packaged === undefined ? {} : { dshBuildCommit: packaged.commit, dshBuildDirty: packaged.dirty },
     },
-    productName: 'DeepSeek Harness',
+    productName: product.name,
     // The default copyright uses author.name; this line names the product instead.
     copyright: `Copyright © ${new Date().getFullYear()} \${productName}`,
     // Unsigned builds carry their own suffix so a shared file can never pass for a release artifact.
@@ -132,7 +135,11 @@ export function createElectronBuilderConfig(
         '-OutputDirectory', join(buildPaths.root, 'installer-ui')], {
         env: scrubWindowsSigningEnvironment(env), windowsHide: true,
       })
-      await writeFile(join(buildPaths.root, 'installer-ui', 'strings.nsh'), renderInstallerStrings(readInstallerLocales()), 'utf8')
+      await writeFile(join(buildPaths.root, 'installer-ui', 'strings.nsh'), renderInstallerStrings(readInstallerLocales()).replaceAll('DeepSeek Harness', product.name), 'utf8')
+      if (product.office) {
+        await writeFile(join(buildPaths.root, 'installer-ui', 'office.nsh'),
+          `!define INSTALLER_BUILD_DIR "${join(buildPaths.root, 'installer-ui')}"\n!include "${fileURLToPath(new URL('./installer.nsh', import.meta.url))}"\n`, 'utf8')
+      }
       if (windowsSigner !== undefined) {
         await windowsSigner({ path: join(buildPaths.root, 'installer-ui', 'window-frame.dll'), hash: 'sha256', isNest: false })
       }
@@ -140,14 +147,15 @@ export function createElectronBuilderConfig(
       return true
     },
     files: [
-      'lib/main.js',
+      product.office ? 'lib/office-main.js' : 'lib/main.js',
       'lib/operation-report-worker.js',
-      'lib/welcome/**/*',
-      'lib/preload-app.cjs',
+      ...(product.office ? [
+        { from: 'lib/office-welcome', to: 'lib/welcome', filter: ['**/*'] },
+        'lib/preload-office-app.cjs',
+        'lib/preload-office-login.cjs',
+      ] : ['lib/welcome/**/*', 'lib/preload-app.cjs', 'lib/preload-welcome.cjs', 'lib/preload-platform-account.cjs']),
       'lib/preload-mandatory.cjs',
-      'lib/preload-platform-account.cjs',
       'lib/preload-update-dialog.cjs',
-      'lib/preload-welcome.cjs',
       'renderer/**/*',
       'package.json',
       '!node_modules/**/*.{js,cjs,mjs,ts,cts,mts,css}.map',
@@ -165,11 +173,11 @@ export function createElectronBuilderConfig(
     ],
     mac: {
       icon: fileURLToPath(new URL('../resources/icon-macos.png', import.meta.url)),
-      category: 'public.app-category.developer-tools',
+      category: product.office ? 'public.app-category.productivity' : 'public.app-category.developer-tools',
       // macOS matches the application locale against this bundle, not Electron Framework resources.
       extendInfo: {
         CFBundleLocalizations: ['en', 'zh_CN', 'ja', 'es', 'fr', 'de', 'ru', 'pt'],
-        NSMicrophoneUsageDescription: 'DeepSeek Harness uses your microphone to transcribe speech into message drafts.',
+        NSMicrophoneUsageDescription: `${product.name} uses your microphone to transcribe speech into message drafts.`,
       },
       // Ad-hoc signing keeps the modified Electron executable runnable without a Developer ID.
       identity: unsigned ? '-' : macOSSigning?.signingIdentity,
@@ -262,7 +270,7 @@ export function createElectronBuilderConfig(
       uninstallDisplayName: '${productName}',
       installerSidebar: join(buildPaths.root, 'installer-ui', 'uninstaller-sidebar.bmp'),
       uninstallerSidebar: join(buildPaths.root, 'installer-ui', 'uninstaller-sidebar.bmp'),
-      include: fileURLToPath(new URL('./installer.nsh', import.meta.url)),
+      include: product.office ? join(buildPaths.root, 'installer-ui', 'office.nsh') : fileURLToPath(new URL('./installer.nsh', import.meta.url)),
       oneClick: false,
       perMachine: false,
       allowElevation: false,

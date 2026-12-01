@@ -3,7 +3,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import type { ScheduleCatalogEntry, ScheduleCreateRequest, ScheduleEditRequest, ScheduleId } from '@deepseek-ai/dsh-schedule/client'
+import type { ScheduleCatalogEntry, ScheduleCreateRequest, ScheduleEditRequest, ScheduleId, ScheduleRequirementChoice } from '@deepseek-ai/dsh-schedule/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
 import {
@@ -48,6 +48,10 @@ export interface HostTaskActions {
    * @returns `queued`, or the localized reason the run did not start.
    */
   readonly run: (id: ScheduleId) => Promise<'queued' | { readonly failed: HostRunFailure }>
+  /** List resource references validated by their owners before delivery. */
+  readonly loadRequirements: () => Promise<readonly ScheduleRequirementChoice[] | undefined>
+  /** List selectable experts; undefined means the read failed. */
+  readonly loadPresets: () => Promise<readonly { id: string; name?: string }[] | undefined>
   /** Read the configured minimum new-conversation interval; undefined means the read failed. */
   readonly loadNewSessionInterval: () => Promise<number | undefined>
 }
@@ -271,7 +275,8 @@ function TaskDetailView(props: TaskDetailProps): ReactNode {
     const existingBase = base as ScheduleCatalogEntry
     const outcome = task === undefined
       ? await props.onCreateTask({ title: draft.title.trim(), prompt: draft.prompt.trim(),
-        timing: timingFromDraft(draft, true), target: draftTarget(draft) })
+        timing: timingFromDraft(draft, true), target: draftTarget(draft),
+        ...(draft.requirements.length === 0 ? {} : { requirements: draft.requirements }) })
       : await hostActions.edit({ id: task.id, action: 'update', patch: taskDraftPatch(draft, existingBase, true),
         expectedUpdatedAt: existingBase.updatedAt ?? null })
     if (outcome === 'saved' || 'created' in outcome) {
@@ -379,9 +384,12 @@ function TaskDetailView(props: TaskDetailProps): ReactNode {
               }}>{t('host.reapply')}</Button>}
           </div> : failure === 'host.executionPending' ? <p className={css.detailNotice} role="status">{t(failure)}</p>
             : failure !== null && <p className={css.saveFailure} role="alert">{t(failure)}</p>}
+          <p className={css.detailNotice}>{t('automation.online')}</p>
+          {task?.deliveryFailure !== undefined && <p className={css.saveFailure} role="alert">{t('automation.deliveryFailed')}</p>}
           <TaskEditorFields draft={draft} onChange={setDraft}
             disabled={pending || executionActive || deletingTask}
-            projects={projects} original={base} t={t} />
+            projects={projects} original={base} loadPresets={hostActions.loadPresets}
+            loadRequirements={hostActions.loadRequirements} t={t} />
           {draft.target === 'new'
             && <NewSessionLimit load={hostActions.loadNewSessionInterval} t={t} />}
           {failure === null && issue !== undefined && issue !== 'incomplete'

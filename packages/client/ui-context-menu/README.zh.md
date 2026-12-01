@@ -53,6 +53,8 @@ Web 应用 bundle 挂载此客户端插件。外部客户端插件在 `dsh.clien
 
 -----
 
+`file` 目标可包含 `version`，表示已显示源文件的版本标记。文件操作据此拒绝过期选择；省略时使用打开菜单时的当前文件版本。
+
 <a id="understand-the-implementation"></a>
 ## 理解实现
 

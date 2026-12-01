@@ -14,6 +14,17 @@ afterEach(async () => { for (const ctx of contexts.splice(0)) await ctx.fiber.di
 async function setup() { const ctx = await harness(); contexts.push(ctx); return ctx }
 
 describe('declarative preset revisions', () => {
+  it('retains reserved preset labels but rejects generic switches into and out of their Sessions', async () => {
+    const ctx = await setup()
+    await declare(ctx, contribution('standard'))
+    await declare(ctx, { ...contribution('reserved'), selectable: false })
+    expect((await ctx.agentPresets.remoteExportList()).presets.find(row => row.id === 'reserved')).toMatchObject({ selectable: false })
+    const regular = await agentOn(ctx, 'regular')
+    const reserved = await agentOn(ctx, 'reserved-task', 'reserved')
+    await expect(ctx.agentPresets.select(regular, 'reserved')).rejects.toMatchObject({ code: 'agent-preset/invalid' })
+    await expect(ctx.agentPresets.select(reserved, 'standard')).rejects.toMatchObject({ code: 'agent-preset/invalid' })
+    expect(ctx.agentPresets.composedPreset(reserved.ctx)).toBe('reserved')
+  })
   it('eagerly scopes tool and prompt registrations and shares one revision across Agents', async () => {
     const ctx = await setup()
     await declare(ctx, contribution('standard'))

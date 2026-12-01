@@ -34,6 +34,12 @@ export const MIN_DELIVERY_INTERVAL_MS = MIN_EVERY_INTERVAL_SECONDS * 1_000
 export interface ScheduleRuntimeLimits {
   /** Retention window and record cap applied on each delivery commit. */
   readonly retention: DeliveryRetentionBounds
+  /** Whether per-delivery Sessions also hold one execution slot per task. */
+  readonly overlapPolicy: 'target' | 'forbid'
+  /** Handling of occurrences already due when this runtime starts. */
+  readonly missedExecutionPolicy: 'latest' | 'skip'
+  /** Whether an unconfirmed delivery durably pauses its task. */
+  readonly deliveryFailurePolicy: 'retain' | 'pause'
   /** Delivery floor interval of one task whose every delivery creates a Session. */
   readonly newSessionIntervalMs: number
 }
@@ -68,6 +74,7 @@ export class ScheduleRuntime {
   private timer: ReturnType<typeof setTimeout> | undefined
   private running: Promise<void> | undefined
   private readonly executing = new Set<ScheduleId>()
+  private readonly overdueAtStartup: Map<ScheduleId, ScheduleTask>
   private stopping = false
   private requested = false
 
@@ -78,6 +85,7 @@ export class ScheduleRuntime {
    * @param commit - Persist one task value and publish its change; delivery commits status, target, and receipt together.
    * @param changed - Publish a change that has no task write, such as an execution reaching whole-agent idle.
    * @param limits - Resolved retention and new-Session admission limits.
+   * @param otherDeadline - Optional delivery sources sharing this host clock.
    * @param resolveAgent - Host fallback after embedding activation handlers delegate.
    */
   constructor(
@@ -88,7 +96,11 @@ export class ScheduleRuntime {
     private readonly changed: () => void,
     private readonly limits: ScheduleRuntimeLimits,
     private readonly resolveAgent: (sessionId: SessionIdType) => Promise<Agent>,
-  ) {}
+    private readonly otherDeadline?: (now: number) => Promise<number | undefined>,
+  ) {
+    const now = Date.now()
+    this.overdueAtStartup = new Map(tasks().filter(task => task.status === 'active' && Date.parse(task.record.scheduledAt) < now).map(task => [task.record.id, task]))
+  }
 
   /**
    * Recompute the nearest obligation after startup or a durable change.
@@ -142,29 +154,35 @@ export class ScheduleRuntime {
   > {
     return this.ctx.agents.withoutInitiator(() => this.transact(async () => {
       signal?.throwIfAborted()
+      if (this.stopping) throw new Error('Schedule runtime is stopping')
       const task = this.tasks().find(candidate => candidate.record.id === id)
       if (task === undefined) return
-      if (this.executing.has(id)
-        || this.nextAdmissionAt(task) > Date.now()
-        || await this.recoverOutstandingExecution(task)) {
-        return { task, admitted: false }
-      }
-      const target = await this.resolveTarget(task)
-      if (this.stopping) throw new Error('Schedule runtime is stopping')
-      // Sample the occurrence after Session restoration, which can take longer than one recurrence interval.
-      const occurrenceAt = new Date(Date.now()).toISOString()
-      const held = task.target.kind !== 'new' ? [id] : []
-      const sent = await this.send(target.agent, renderReminderFraming({ ...task.record, scheduledAt: occurrenceAt }), held)
-      const committed = new Set<ScheduleId>()
       try {
-        const delivered = this.delivered(task, {
-          scheduledAt: occurrenceAt, deliveredAt: sent.deliveredAt, messageId: sent.messageId, targetSessionId: target.sessionId,
-        })
-        await this.commit(delivered)
-        committed.add(id)
-        return { task: delivered, admitted: true }
-      } finally {
-        this.settle(held, committed, sent.execution)
+        if (this.executing.has(id) || this.nextAdmissionAt(task) > Date.now()) return { task, admitted: false }
+        const requiredContext = await this.requirementsContext(task)
+        if (await this.recoverOutstandingExecution(task)) return { task, admitted: false }
+        const target = await this.resolveTarget(task)
+        // oxlint-disable-next-line typescript/no-unnecessary-condition -- target activation can overlap disposal.
+        if (this.stopping) throw new Error('Schedule runtime is stopping')
+        // Sample the occurrence after Session restoration, which can take longer than one recurrence interval.
+        const occurrenceAt = new Date(Date.now()).toISOString()
+        const held = this.holdsExecution(task) ? [id] : []
+        const message = renderReminderFraming({ ...task.record, scheduledAt: occurrenceAt }) + requiredContext
+        const sent = await this.send(target.agent, message, held)
+        const committed = new Set<ScheduleId>()
+        try {
+          const delivered = this.delivered(task, {
+            scheduledAt: occurrenceAt, deliveredAt: sent.deliveredAt, messageId: sent.messageId, targetSessionId: target.sessionId,
+          })
+          await this.commit(delivered)
+          committed.add(id)
+          return { task: delivered, admitted: true }
+        } finally {
+          this.settle(held, committed, sent.execution)
+        }
+      } catch (error: unknown) {
+        await this.pauseFailed([task])
+        throw error
       }
     }))
   }
@@ -172,7 +190,7 @@ export class ScheduleRuntime {
   /**
    * Whether a queued or running execution holds this task's slot.
    * @param id - Task identity.
-   * @returns Whether a delivery to the task's reused target Session has not yet reached whole-agent idle; a `new` target holds no slot.
+   * @returns Whether a delivery holds the configured execution slot until whole-agent idle.
    */
   isExecutionActive(id: ScheduleId): boolean {
     return this.executing.has(id)
@@ -198,6 +216,20 @@ export class ScheduleRuntime {
     const failed = new Set<ScheduleId>()
     const handled = new Set<ScheduleId>()
     const scanNow = Date.now()
+    if (this.limits.missedExecutionPolicy === 'skip') {
+      for (const task of this.tasks()) {
+        const initial = this.overdueAtStartup.get(task.record.id)
+        this.overdueAtStartup.delete(task.record.id)
+        if (initial !== task || task.status !== 'active' || Date.parse(task.record.scheduledAt) >= scanNow) continue
+        const occurrence = isRecurringScheduleRecord(task.record) ? resolveRecurringOccurrence(task.record, scanNow) : undefined
+        await this.commit({ ...task,
+          record: { ...task.record, scheduledAt: occurrence?.nextScheduledAt ?? task.record.scheduledAt },
+          status: occurrence?.nextScheduledAt === undefined ? 'ended' : 'active',
+          updatedAt: new Date(Math.max(scanNow, Date.parse(task.updatedAt ?? task.record.scheduledAt) + 1)).toISOString(),
+        })
+        this.overdueAtStartup.delete(task.record.id)
+      }
+    }
     const due = this.tasks().filter(task => task.status === 'active'
       && !this.executing.has(task.record.id)
       && Date.parse(task.record.scheduledAt) <= scanNow)
@@ -209,6 +241,7 @@ export class ScheduleRuntime {
       for (const member of group) handled.add(member.record.id)
       for (const id of await this.deliverDue(group, session !== undefined)) failed.add(id)
     }
+    const external = this.stopping ? undefined : await this.otherDeadline?.(Date.now())
     if (this.stopping) return
     const next = this.tasks().filter(task => task.status === 'active'
       && !failed.has(task.record.id)
@@ -216,7 +249,7 @@ export class ScheduleRuntime {
       .reduce<number | undefined>((at, task) => {
         const target = Math.max(Date.parse(task.record.scheduledAt), this.nextAdmissionAt(task))
         return at === undefined ? target : Math.min(at, target)
-      }, undefined)
+      }, external)
     if (next !== undefined) {
       this.timer = setTimeout(() => { this.timer = undefined; this.requestDrive() },
         Math.max(0, Math.min(next - Date.now(), MAX_TIMER_DELAY_MS)))
@@ -235,7 +268,9 @@ export class ScheduleRuntime {
     const committed = new Set<ScheduleId>()
     try {
       const candidates: ScheduleTask[] = []
+      const contexts = new Map<ScheduleId, string>()
       for (const member of group) {
+        contexts.set(member.record.id, await this.requirementsContext(member))
         if (this.nextAdmissionAt(member) > Date.now() || await this.recoverOutstandingExecution(member)) continue
         candidates.push(member)
       }
@@ -260,8 +295,8 @@ export class ScheduleRuntime {
           record: task.record, occurrenceAt: occurrence.occurrenceAt,
         })))
         : renderReminderFraming({ ...single.task.record, scheduledAt: single.occurrence.occurrenceAt })
-      const held = deliveries.filter(({ task }) => task.target.kind !== 'new').map(({ task }) => task.record.id)
-      const sent = await this.send(target.agent, text, held)
+      const held = deliveries.filter(({ task }) => this.holdsExecution(task)).map(({ task }) => task.record.id)
+      const sent = await this.send(target.agent, text + deliveries.map(({ task }) => contexts.get(task.record.id) ?? '').join(''), held)
       try {
         for (const { task, occurrence } of deliveries) {
           await this.commit(this.advanced(task, occurrence, {
@@ -277,10 +312,46 @@ export class ScheduleRuntime {
     } catch (error: unknown) {
       // Successful commits and targets made future by clock rollback keep their timer obligation.
       const pending = admitted.filter(member => !committed.has(member.record.id))
+      await this.pauseFailed(pending)
       const failedAt = Date.now()
       const ids = pending.map(member => member.record.id)
       this.ctx.logger.warn(`schedule: reminders ${JSON.stringify(ids)} were not acknowledged: ${String(error)}`)
       return pending.filter(member => Date.parse(member.record.scheduledAt) <= failedAt).map(member => member.record.id)
+    }
+  }
+
+  /** Validate references on every admission; resolved instructions enter the durable schedule message. */
+  private async requirementsContext(task: ScheduleTask): Promise<string> {
+    const context: string[] = []
+    for (const requirement of task.requirements ?? []) {
+      context.push(await this.ctx.waterfall('schedule/requirement', requirement, () => {
+        throw new Error('A required schedule resource provider is unavailable')
+      }))
+    }
+    return context.length === 0 ? '' : `\n\nRequired resources:\n${context.join('\n')}`
+  }
+
+  /** Whether this target's queued/running delivery must finish before the next admission. */
+  private holdsExecution(task: ScheduleTask): boolean {
+    return this.limits.overlapPolicy === 'forbid' || task.target.kind !== 'new'
+  }
+
+  /** Persist a failure before any later drive can reconsider an unconfirmed occurrence. */
+  private async pauseFailed(tasks: readonly ScheduleTask[]): Promise<void> {
+    if (this.limits.deliveryFailurePolicy !== 'pause') return
+    for (const task of tasks) {
+      const current = this.tasks().find(candidate => candidate.record.id === task.record.id)
+      if (current === undefined) continue
+      const at = new Date().toISOString()
+      try {
+        await this.commit({ ...current, status: 'paused', deliveryFailure: { at },
+          updatedAt: new Date(Math.max(Date.parse(at), Date.parse(current.updatedAt ?? at) + 1)).toISOString() })
+      } catch (error: unknown) {
+        this.stopping = true
+        this.clearTimer()
+        this.ctx.logger.error(`schedule: could not pause an unconfirmed delivery; dispatch stopped. Inspect stored tasks before restarting: ${String(error)}`)
+        throw error
+      }
     }
   }
 
@@ -315,12 +386,13 @@ export class ScheduleRuntime {
     try {
       agent = await this.activate(receipt.targetSessionId)
     } catch (error: unknown) {
+      if (this.limits.deliveryFailurePolicy === 'pause') throw error
       this.ctx.logger.warn(`schedule: could not restore the last delivery's Session for task "${task.record.id}": ${String(error)}`)
       return false
     }
     const message = [...agent.inbox.nextTurn, ...agent.inbox.nextStep].find(candidate => candidate.id === receipt.messageId)
     if (message === undefined) return false
-    const held = this.tasks().filter(candidate => candidate.target.kind !== 'new'
+    const held = this.tasks().filter(candidate => this.holdsExecution(candidate)
       && candidate.lastDelivery?.messageId === receipt.messageId
       && candidate.lastDelivery.targetSessionId === receipt.targetSessionId).map(candidate => candidate.record.id)
     for (const id of held) this.executing.add(id)
@@ -400,6 +472,7 @@ export class ScheduleRuntime {
         task.updatedAt === undefined ? Date.parse(receipt.deliveredAt) : Date.parse(task.updatedAt) + 1,
       )).toISOString(),
       pendingDelivery: undefined,
+      deliveryFailure: undefined,
       ...appendDelivery(task, receipt, this.limits.retention),
     }
   }

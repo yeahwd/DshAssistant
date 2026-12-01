@@ -1,0 +1,3 @@
+- tree "Sessions":
+  - treeitem "workspace" [expanded]
+  - treeitem "Failed Ask a research subagent to now"

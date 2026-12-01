@@ -46,10 +46,16 @@ async function resizeFloat(page: Page, panel: Locator, width: number, height: nu
 async function openWorkspace(
   shot: string,
   openInAppEnvironment?: LaunchEnvironmentSnapshot,
+  office = false,
 ): Promise<{ page: Page; input: Locator; errors: ReturnType<typeof watchConsole> }> {
+  const officeRoot = fileURLToPath(new URL('../../../packages/bundle/office-app', import.meta.url))
   const scaffold = await launchWebScaffold({
     replayFixture: fileURLToPath(new URL('../../../snapshots/web/lifecycle-chrome/session.v3.jsonl', import.meta.url)),
     paceMs: 5, compareReplaySession: false, ...openInAppEnvironment === undefined ? {} : { openInAppEnvironment },
+    ...office ? {
+      extraOverlayPath: [join(officeRoot, 'cordis.patch.yml'), fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url))],
+      extraInstallAnchors: [join(officeRoot, 'package.json')],
+    } : {},
   })
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
@@ -468,10 +474,10 @@ it('browses workspace files in tabs that share one pane tree', async () => {
   expect(errors).toEqual({ warnings: [], pageErrors: [] })
 })
 
-it('moves a file between the docked column and a floating panel from the file menu, keeping its reading position', async () => {
+it.each([false, true])('moves a file between sidebar and floating panel, preserving reading position (office=%s)', async (office) => {
   // The file menu's open actions belong to Open In, which ordinary scenarios leave out; remote launch facts suppress native probes.
   const { page, errors } = await openWorkspace('web-e2e-file-browser-destination',
-    createLaunchEnvironmentSnapshot([{ source: 'process', values: { SSH_CONNECTION: '10.0.0.2 55000 10.0.0.9 22' } }]))
+    createLaunchEnvironmentSnapshot([{ source: 'process', values: { SSH_CONNECTION: '10.0.0.2 55000 10.0.0.9 22' } }]), office)
   const column = page.locator('[data-rightbar-col]')
   const expand = page.locator('[data-sidebar-right-expand]')
   const float = page.locator('[data-sidebar-right-session]:not([hidden]) [data-dockkit-float]')
@@ -535,5 +541,19 @@ it('moves a file between the docked column and a floating panel from the file me
   await expect.poll(() => docked('a.txt').count()).toBe(0)
   expect(await expand.count()).toBe(0)
   await expect.poll(() => floatBody.evaluate(node => node.scrollTop)).toBe(600)
+  if (office) {
+    const position = await fileFloat.boundingBox()
+    await page.reload()
+    await expect.poll(() => float.count()).toBe(2)
+    await expect.poll(() => fileFloat.boundingBox()).toEqual(position)
+    await expect.poll(() => floatBody.textContent()).toContain('a line 299')
+    await fileFloat.locator('[data-dockkit-float-close]').click()
+    await expect.poll(() => float.count()).toBe(1)
+    const directory = pageFloat.getByRole('button', { name: 'src', exact: true })
+    if (await directory.getAttribute('aria-expanded') !== 'true') await directory.click()
+    await choose('Open in sidebar')
+    await expect.poll(() => docked('a.txt').count()).toBe(1)
+    await expect.poll(() => dockBody.textContent()).toContain('a line 299')
+  }
   expect(errors).toEqual({ warnings: [], pageErrors: [] })
 })

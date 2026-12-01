@@ -1,5 +1,5 @@
 /** A cold-seeded user message that carries a credential draws it masked behind its reveal control. */
-import { readFile } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
@@ -49,24 +49,49 @@ describe('web e2e: credential mask in user text', () => {
     const text = page.locator('[class*="bubble"]', { has: page.locator('[data-secret]') })
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'bubble.expected.md'), await text.ariaSnapshot(), MODE)
     expect(await text.textContent()).not.toContain(KEY)
-    const run = page.locator('[data-secret]')
-    // The mask marks and the control share one vertical center.
-    const centers = await run.evaluate((box) => {
-      const middle = (element: Element): number => {
-        const rect = element.getBoundingClientRect()
-        return rect.top + rect.height / 2
+    for (const colorScheme of ['light', 'dark'] as const) {
+      for (const width of [1680, 390]) {
+        await page.setViewportSize({ width, height: 900 })
+        await page.waitForFunction(expected => Boolean(document.querySelector('[data-sidebar-drawer]')) === expected, width < 768)
+        if (width < 768 && await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).isVisible()) {
+          await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click()
+        }
+        await page.emulateMedia({ colorScheme })
+        await expect.poll(() => page.locator('body').evaluate(element => element.hasAttribute('data-ds-dark-theme')))
+          .toBe(colorScheme === 'dark')
+        await expect.poll(() => page.evaluate(() => document.getAnimations().every(animation =>
+          animation.playState !== 'running' || animation.effect?.getComputedTiming().iterations === Infinity,
+        ))).toBe(true)
+        const capture = async (state: string): Promise<void> => {
+          if (process.env.DSH_SECRET_MASK_CAPTURE !== '1') return
+          const directory = fileURLToPath(new URL('../../../.artifacts/screenshots/user-text-secret-mask/', import.meta.url))
+          await mkdir(directory, { recursive: true })
+          await page.screenshot({ path: join(directory, `${colorScheme}-${String(width)}-${state}.png`) })
+        }
+        const run = page.locator('[data-secret]')
+        // The mask marks and the control share one vertical center.
+        const centers = await run.evaluate((box) => {
+          const middle = (element: Element): number => {
+            const rect = element.getBoundingClientRect()
+            return rect.top + rect.height / 2
+          }
+          const [value, control] = [...box.children]
+          return { mask: middle(value!.lastElementChild!), control: middle(control!) }
+        })
+        // A wrapped prefix can occupy a different line from the mask marks.
+        if (width === 1680) expect(Math.abs(centers.control - centers.mask)).toBeLessThanOrEqual(1)
+        expect(await run.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+        const masked = { run: await run.boundingBox(), bubble: await text.boundingBox() }
+        await capture('masked')
+        await page.getByRole('button', { name: 'Show secret', exact: true }).click()
+        await expect.poll(() => text.textContent()).toBe(PROMPT)
+        // Revealing preserves the same text segments and their rounded layout width.
+        expect({ run: await run.boundingBox(), bubble: await text.boundingBox() }).toEqual(masked)
+        await capture('revealed')
+        await page.getByRole('button', { name: 'Hide secret', exact: true }).click()
+        await expect.poll(() => text.textContent()).not.toContain(KEY)
       }
-      const [value, control] = [...box.children]
-      return { mask: middle(value!.lastElementChild!), control: middle(control!) }
-    })
-    expect(Math.abs(centers.control - centers.mask)).toBeLessThanOrEqual(1)
-    const masked = { run: await run.boundingBox(), bubble: await text.boundingBox() }
-    await page.getByRole('button', { name: 'Show secret', exact: true }).click()
-    await expect.poll(() => text.textContent()).toBe(PROMPT)
-    // The monospace run keeps one mask character per original character, so revealing does not move the line.
-    expect({ run: await run.boundingBox(), bubble: await text.boundingBox() }).toEqual(masked)
-    await page.getByRole('button', { name: 'Hide secret', exact: true }).click()
-    await expect.poll(() => text.textContent()).not.toContain(KEY)
+    }
     expect(tripwire.pageErrors).toEqual([])
     expect(tripwire.warnings).toEqual([])
     await assertFixtureInventory(SNAPSHOT_DIR, ['bubble.expected.md'])

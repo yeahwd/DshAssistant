@@ -88,6 +88,19 @@ export class SandboxedFileSystem extends LocalFileSystem {
   }
 
   /**
+   * Publish a new binary file after the Session write-policy check.
+   * @param target Resolved destination.
+   * @param bytes Complete file.
+   * @param signal Cancellation.
+   * @param sandboxPolicy Workspace and write mode for this Session.
+   */
+  override async createBytes(
+    target: FsTarget, bytes: Uint8Array, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy,
+  ): Promise<void> {
+    await super.createBytes(await this.checkedTarget(target, sandboxPolicy), bytes, signal)
+  }
+
+  /**
    * Fence the edit by the per-call policy, then delegate to the inherited
    * atomic edit. See {@link checkedTarget}.
    * @param target - the resolved target to edit.

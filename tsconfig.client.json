@@ -56,6 +56,12 @@
     "packages/client/*/tests/**/*.host.ts"
   ],
   "references": [
+    { "path": "./packages/client/ui-document-edit" },
+    { "path": "./packages/client/ui-library" },
+    { "path": "./packages/client/ui-memory" },
+    { "path": "packages/client/ui-connectors" },
+    { "path": "./packages/client/ui-office-skills" },
+    { "path": "./packages/client/ui-office-experts" },
     { "path": "./packages/experimental/client-ui-action-cards" },
     { "path": "./packages/experimental/client-ui-creation-recommendations" },
     { "path": "./packages/experimental/client-ui-plugin-recommendations" },
@@ -114,6 +120,7 @@
     { "path": "./packages/client/ui-layout" },
     { "path": "./packages/client/ui-sidebar" },
     { "path": "./packages/client/ui-brand-official" },
+    { "path": "./packages/client/ui-office-home" },
     { "path": "./packages/client/ui-approval" },
     { "path": "./packages/client/ui-chat/tsconfig.client.json" },
     { "path": "./packages/client/ui-conversation/tsconfig.client.json" },

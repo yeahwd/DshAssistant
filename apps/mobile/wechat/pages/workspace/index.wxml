@@ -1,0 +1,27 @@
+<view class="screen">
+  <view class="title">{{t.title}}</view>
+  <view class="status">{{status}}</view>
+  <form wx:if="{{!signedIn}}" bindsubmit="login">
+    <label>{{t.user}}<input name="user" /></label>
+    <label>{{t.key}}<input name="key" password value="{{password}}" /></label>
+    <button form-type="submit" disabled="{{busy}}">{{t.signIn}}</button>
+  </form>
+  <block wx:else>
+    <view>{{account}}</view>
+    <view class="actions"><button bindtap="refresh" disabled="{{busy}}">{{t.refresh}}</button><button bindtap="logout">{{t.signOut}}</button></view>
+    <view class="heading">{{t.tasks}}</view>
+    <view wx:if="{{!jobs.length}}">{{t.noTasks}}</view>
+    <view class="row" wx:for="{{jobs}}" wx:key="id">
+      <view>{{item.title}} · {{item.label}}</view><view>{{item.filename}}</view>
+      <button wx:if="{{item.state === 'succeeded'}}" data-kind="job" data-index="{{index}}" bindtap="open" disabled="{{busy}}">{{t.open}}</button>
+      <button wx:if="{{item.stoppable}}" data-index="{{index}}" bindtap="cancel" disabled="{{busy}}">{{t.cancel}}</button>
+    </view>
+    <view class="heading">{{t.files}}</view>
+    <view wx:if="{{!files.length}}">{{t.noFiles}}</view>
+    <view class="row" wx:for="{{files}}" wx:key="id">
+      <view>{{item.name}}</view><button data-kind="file" data-index="{{index}}" bindtap="open" disabled="{{busy}}">{{t.read}}</button>
+    </view>
+    <view wx:if="{{selected}}" class="row"><view class="heading">{{selected.name}}</view><text selectable>{{selected.text}}</text><button bindtap="closeDetail">{{t.close}}</button></view>
+    <view class="status">{{t.desktop}}</view>
+  </block>
+</view>

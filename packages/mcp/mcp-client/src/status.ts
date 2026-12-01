@@ -16,6 +16,10 @@ export interface McpConnectionStatusHandle {
    * @returns the latest status the supervisor published.
    */
   current(): McpConnectionStatus
+  /** Read current tool identities without deriving ownership from public names.
+   * @returns The registered public tool names, empty while disconnected.
+   */
+  tools(): readonly string[]
   /**
    * The latest generation's cleanup result, independent of connection status.
    * @returns unconfirmed while a generation is open, or its recorded cleanup result.
@@ -35,6 +39,14 @@ export interface McpConnectionStatusHandle {
 export class McpStatusCell implements McpConnectionStatusHandle {
   private value: McpConnectionStatus = { state: 'connecting', attempt: 0 }
   private closeResult: McpCloseResult = { closeConfirmed: true }
+  private toolNames: readonly string[] = []
+
+  tools(): readonly string[] { return this.value.state === 'connected' ? this.toolNames : [] }
+
+  /** Publish the tools committed by the current connection.
+   * @param names Public names registered by this connection.
+   */
+  setTools(names: readonly string[]): void { this.toolNames = Object.freeze([...names]) }
 
   closure(): McpCloseResult { return this.closeResult }
 

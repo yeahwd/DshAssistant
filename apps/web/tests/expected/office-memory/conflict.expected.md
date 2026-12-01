@@ -1,0 +1,27 @@
+- region "Memory":
+  - heading "Memory" [level=1]
+  - paragraph: Save facts you want future tasks to use.
+  - button "Back to task"
+  - text: Memory scope
+  - combobox "Memory scope" [disabled]:
+    - option "Personal · all workspaces"
+    - option "{{workspace}}" [selected]
+    - option "workspace"
+  - paragraph: Workspace facts apply only to tasks in that workspace. For the same topic, an enabled workspace fact takes priority over a personal fact.
+  - paragraph: Correction, deletion and disabling affect later recall. Earlier messages and memory snapshots remain in task history and may still appear in continuing tasks. Start a new task to leave that history behind.
+  - paragraph: Save preferences and facts only. Do not enter passwords, keys or tokens. Extraction is off by default. Opting in creates candidates; review and confirm them before use.
+  - alert: Memory changed elsewhere. Your draft is retained. Keep a copy, cancel editing and refresh before saving again.
+  - button "Add memory" [disabled]
+  - button "Refresh" [disabled]
+  - paragraph: Recall enabled for this scope
+  - button "Disable this scope" [disabled]
+  - checkbox "Allow memory candidates (trial)" [disabled]
+  - text: Allow memory candidates (trial) Topic
+  - textbox "Topic": project fact
+  - paragraph: Use one topic for each fact. Correct the existing entry to replace it.
+  - text: Fact
+  - textbox "Fact": Retained conflicting draft.
+  - checkbox "Use this memory" [checked]
+  - text: Use this memory
+  - button "Save memory" [disabled]
+  - button "Cancel"

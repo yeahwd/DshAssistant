@@ -27,7 +27,14 @@ export type UseContextMenu = () => ContextMenuBindings
 /** External plugins extend this map with their own target families. */
 export interface ContextMenuTargetMap {
   session: { readonly sessionId: SessionId; readonly displayTitle: string }
-  file: { readonly sessionId: SessionId; readonly path: string; readonly line?: number; readonly paneId?: PaneId }
+  file: {
+    readonly sessionId: SessionId
+    readonly path: string
+    /** Displayed source version; omitted targets select the current file when the menu opens. */
+    readonly version?: string
+    readonly line?: number
+    readonly paneId?: PaneId
+  }
   directory: { readonly sessionId: SessionId; readonly path: string }
   url: { readonly sessionId: SessionId; readonly url: string }
   image: {

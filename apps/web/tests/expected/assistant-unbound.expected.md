@@ -1,0 +1,18 @@
+- main:
+  - heading "远程助理" [level=1]
+  - status
+  - button "刷新"
+  - button "退出"
+  - heading "飞书私聊" [level=2]
+  - paragraph: oc_private
+  - paragraph: 等待绑定
+  - text: 文档处理专家
+  - combobox "文档处理专家":
+    - option "文档统计" [selected]
+    - option "未勾选任务行统计"
+  - paragraph: 可发送 UTF-8 文本附件
+  - paragraph: 聊天授权仅用于所选专家和原会话回复。设备操作和群发均已关闭。
+  - button "绑定私聊"
+  - heading "消息任务" [level=2]
+  - list:
+    - listitem: 尚无消息任务

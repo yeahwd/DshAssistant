@@ -102,6 +102,8 @@ Owner Gateway 按调用指明的 Session 与工作区判定每次调用，并拒
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
+`personalMemory` 管理和 Schedule 预设、依赖查询仅限所有者。共享 Session 可能暴露已记录在该 Session 历史中的记忆快照。
+
 <details>
 <summary>实现内部机制 — 点击展开</summary>
 

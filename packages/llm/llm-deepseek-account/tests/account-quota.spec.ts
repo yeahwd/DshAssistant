@@ -76,9 +76,9 @@ it('still expires the stored credential on an account-route 401', async () => {
     rejectToken: (token: string): Promise<void> => rejectToken(token),
   } as DeepSeekAccount)
   await ctx.plugin(Account)
-  vi.spyOn(globalThis, 'fetch').mockImplementation(messagesOnly(() => new Response('Unauthorized', { status: 401 })))
+  vi.spyOn(globalThis, 'fetch').mockImplementation(messagesOnly(() => new Response(JSON.stringify({ error: { message: 'Expired account-token' } }), { status: 401 })))
   await expect(finishOf(ctx, 'deepseek-account')).resolves.toMatchObject({
-    kind: 'error', failure: { code: 'ACCOUNT_TOKEN_INVALID' },
+    kind: 'error', failure: { code: 'ACCOUNT_TOKEN_INVALID', message: 'Account authorization expired or was revoked. Sign in again.' },
   })
   expect(rejectToken.mock.calls).toEqual([['account-token']])
 })

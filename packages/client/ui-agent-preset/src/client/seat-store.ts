@@ -110,7 +110,7 @@ export class AgentPresetSeatController {
       if (typeof error !== 'object' || error === null) this.set({ error: roster.error })
       return
     }
-    const { presets } = roster.value
+    const presets = roster.value.presets.filter(preset => preset.selectable !== false)
     this.fallback = presets.find(preset => preset.isDefault)?.id ?? presets[0]?.id ?? ''
     const session = this.currentSession()
     this.set({

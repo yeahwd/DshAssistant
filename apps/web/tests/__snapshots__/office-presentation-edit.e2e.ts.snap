@@ -1,0 +1,67 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`reviews selected slide objects and isolates the review grant with private editor configured=false 1`] = `
+"- region "Presentation editor":
+  - status: The private presentation editor is unavailable.
+  - button "Retry connection""
+`;
+
+exports[`reviews selected slide objects and isolates the review grant with private editor configured=true 1`] = `
+"- region "Presentation editor":
+  - status: The presentation editor could not confirm the operation.
+  - button "Retry connection""
+`;
+
+exports[`reviews selected slide objects and isolates the review grant with private editor configured=true 2`] = `
+"- list:
+  - listitem: Object title-1 · Text Launch approved · Theme accent accent3
+  - listitem: Object image-1 · Left (EMU) 4100000 · Horizontal flip true"
+`;
+
+exports[`reviews selected slide objects and isolates the review grant with private editor configured=true 3`] = `
+[
+  {
+    "after": "[{"id":"title-1","text":"Launch approved","accent":"accent3"},{"id":"image-1","x":4100000,"flipH":true}]",
+    "before": "{"slide":0,"width":9144000,"height":5143500,"items":[{"id":"title-1","slot":0,"kind":"shape","x":548640,"y":457200,"width":4754880,"height":731520,"flipH":false,"text":"Quarterly plan","canFill":true},{"id":"image-1","slot":2,"kind":"image","x":5943600,"y":1645920,"width":2468880,"height":1371600,"flipH":false,"text":null,"canFill":false}]}",
+    "kind": "proposed",
+  },
+  {
+    "accept": true,
+    "kind": "decision",
+  },
+  {
+    "after": "[{"id":"title-1","text":"Launch approved","accent":"accent3"},{"id":"image-1","x":4100000,"flipH":true}]",
+    "before": "{"slide":0,"width":9144000,"height":5143500,"items":[{"id":"title-1","slot":0,"kind":"shape","x":548640,"y":457200,"width":4754880,"height":731520,"flipH":false,"text":"Quarterly plan","canFill":true},{"id":"image-1","slot":2,"kind":"image","x":5943600,"y":1645920,"width":2468880,"height":1371600,"flipH":false,"text":null,"canFill":false}]}",
+    "kind": "proposed",
+  },
+  {
+    "accept": true,
+    "kind": "decision",
+  },
+  {
+    "after": "[{"id":"title-1","text":"Launch approved","accent":"accent3"},{"id":"image-1","x":4100000,"flipH":true}]",
+    "before": "{"slide":0,"width":9144000,"height":5143500,"items":[{"id":"title-1","slot":0,"kind":"shape","x":548640,"y":457200,"width":4754880,"height":731520,"flipH":false,"text":"Quarterly plan","canFill":true},{"id":"image-1","slot":2,"kind":"image","x":5943600,"y":1645920,"width":2468880,"height":1371600,"flipH":false,"text":null,"canFill":false}]}",
+    "kind": "proposed",
+  },
+  {
+    "accept": false,
+    "kind": "decision",
+  },
+  {
+    "digestMatchesName": true,
+    "kind": "export-intent",
+  },
+  {
+    "digestMatchesName": true,
+    "kind": "exported",
+  },
+  {
+    "digestMatchesName": true,
+    "kind": "export-intent",
+  },
+  {
+    "digestMatchesName": true,
+    "kind": "exported",
+  },
+]
+`;

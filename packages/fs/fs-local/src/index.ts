@@ -213,6 +213,14 @@ export class LocalFileSystem extends FileSystem {
     }))
   }
 
+  override async createBytes(target: FsTarget, bytes: Uint8Array, signal?: AbortSignal): Promise<void> {
+    await this.withLock(target.targetKey, async () => {
+      await this.writeTarget(target, { kind: 'createIfAbsent' })
+      await writeFileAtomic(target.targetKey, bytes, undefined, signal, this.internals,
+        { displayPath: target.displayPath, createIfAbsent: true })
+    })
+  }
+
   override async writeText(
     target: FsTarget,
     content: string,

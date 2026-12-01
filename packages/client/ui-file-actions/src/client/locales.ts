@@ -2,6 +2,7 @@
 
 /** zh file-action labels. */
 export const zh = {
+  'menu.fileChanged': '文件已变化，请刷新预览后重试',
   'menu.finder': '在 Finder 显示',
   'menu.reveal': '在文件夹显示',
   'menu.saveAs': '另存为…',
@@ -21,6 +22,7 @@ export type FileActionKey = keyof typeof zh
 
 /** en file-action labels. */
 export const en = {
+  'menu.fileChanged': 'The file changed. Refresh the preview and try again.',
   'menu.finder': 'Show in Finder',
   'menu.reveal': 'Show in folder',
   'menu.saveAs': 'Save as…',
@@ -37,6 +39,7 @@ export const en = {
 
 /** ja file-action labels. */
 export const ja = {
+  'menu.fileChanged': 'ファイルが変更されました。プレビューを更新して再試行してください。',
   'menu.finder': 'Finder に表示',
   'menu.reveal': 'フォルダーに表示',
   'menu.saveAs': '名前を付けて保存…',
@@ -53,6 +56,7 @@ export const ja = {
 
 /** es file-action labels. */
 export const es = {
+  'menu.fileChanged': 'El archivo ha cambiado. Actualice la vista previa e inténtelo de nuevo.',
   'menu.finder': 'Mostrar en Finder',
   'menu.reveal': 'Mostrar en la carpeta',
   'menu.saveAs': 'Guardar como…',
@@ -69,6 +73,7 @@ export const es = {
 
 /** fr file-action labels. */
 export const fr = {
+  'menu.fileChanged': 'Le fichier a changé. Actualisez l’aperçu et réessayez.',
   'menu.finder': 'Afficher dans le Finder',
   'menu.reveal': 'Afficher dans le dossier',
   'menu.saveAs': 'Enregistrer sous…',
@@ -85,6 +90,7 @@ export const fr = {
 
 /** de file-action labels. */
 export const de = {
+  'menu.fileChanged': 'Die Datei wurde geändert. Aktualisieren Sie die Vorschau und versuchen Sie es erneut.',
   'menu.finder': 'Im Finder anzeigen',
   'menu.reveal': 'Im Ordner anzeigen',
   'menu.saveAs': 'Speichern unter…',
@@ -101,6 +107,7 @@ export const de = {
 
 /** ru file-action labels. */
 export const ru = {
+  'menu.fileChanged': 'Файл изменился. Обновите предпросмотр и повторите попытку.',
   'menu.finder': 'Показать в Finder',
   'menu.reveal': 'Показать в папке',
   'menu.saveAs': 'Сохранить как…',
@@ -117,6 +124,7 @@ export const ru = {
 
 /** pt file-action labels. */
 export const pt = {
+  'menu.fileChanged': 'O arquivo mudou. Atualize a prévia e tente novamente.',
   'menu.finder': 'Mostrar no Finder',
   'menu.reveal': 'Mostrar na pasta',
   'menu.saveAs': 'Salvar como…',

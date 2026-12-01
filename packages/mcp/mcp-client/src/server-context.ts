@@ -7,6 +7,21 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { McpResourceProvider } from '@deepseek-ai/dsh-mcp-resources'
 import type {} from '@deepseek-ai/dsh-system-prompt'
+import { scopeOf } from '@deepseek-ai/dsh-scope'
+
+/** Hide instructions from servers outside a scope's permitted set.
+ * @param ctx Scoped policy owner.
+ * @param servers Server identities whose instructions may reach this scope.
+ * @returns Lifecycle-owned disposer restoring inherited presentation.
+ */
+export function restrictServerInstructions(ctx: Context, servers: readonly string[]): () => void {
+  if (scopeOf(ctx) === undefined) throw new Error('MCP instruction restrictions require a scoped context')
+  const allowed = new Set(servers.map(server => `mcp:${server}`))
+  return ctx.on('system-prompt/assemble', async (_assembly, _context, next) => {
+    const result = await next()
+    return { ...result, sections: result.sections.filter(section => !section.name.startsWith('mcp:') || allowed.has(section.name)) }
+  })
+}
 
 /** Connection-owned values used by the resource and prompt consumers. */
 export interface ServerContext {

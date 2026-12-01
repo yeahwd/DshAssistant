@@ -6,6 +6,8 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
  * One declared preset as a client reads it.
  */
 export interface AgentPresetRow {
+  /** False excludes this preset from general-purpose selection. */
+  readonly selectable?: boolean
   /** Stable identifier; also the label's fallback. */
   readonly id: string
   /** Whether a session naming no preset composes this one. */

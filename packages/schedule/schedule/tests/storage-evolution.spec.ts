@@ -52,7 +52,7 @@ it.each([
   const edited = await first.service.edit({ id, action: 'update', patch: { title: record.title }, expectedUpdatedAt: null })
   expect(edited).toMatchObject(record)
   const document = storedUnit(await readFile(saved.file, 'utf8'))
-  expect(document.unit).toEqual({ name: 'schedule', version: 2 })
+  expect(document.unit).toEqual({ name: 'schedule', version: 3 })
   expect(document.global).toBeNull()
   const row = document.tables.tasks[id]!
   expect(row.record).toEqual(record)
@@ -124,7 +124,7 @@ it('delivers an existing Cron rule normally with Vixie day-of-month/day-of-week 
     expect(await test.service.view({ id })).toMatchObject({ kind: 'cron', expression: cron.expression, timeZone: 'UTC', scheduledAt: '2026-10-05T09:00:00.000Z' })
   })
   const document = storedUnit(await readFile(saved.file, 'utf8'))
-  expect(document.unit).toEqual({ name: 'schedule', version: 2 })
+  expect(document.unit).toEqual({ name: 'schedule', version: 3 })
   expect(document.tables.tasks[id]).not.toHaveProperty('sessionId')
   expect(document.tables.tasks[id]?.record.kind).toBe('cron')
 })
@@ -142,7 +142,7 @@ it('keeps v1 bytes after an invalid timing replacement and upgrades on a valid S
   }
   await test.service.edit({ id, action: 'update', patch: { title: cron.title }, expectedUpdatedAt: null })
   const document = storedUnit(await readFile(saved.file, 'utf8'))
-  expect(document.unit).toEqual({ name: 'schedule', version: 2 })
+  expect(document.unit).toEqual({ name: 'schedule', version: 3 })
   expect(document.tables.tasks[id]?.record).toEqual(cron)
 })
 
@@ -155,7 +155,7 @@ it('recognizes inactive rows as ended and resumes Cron through its normal evalua
     .toMatchObject({ kind: 'cron', status: 'active', expression: cron.expression, scheduledAt: '2026-10-05T09:00:00.000Z' })
 })
 
-it.each([0, 3])('rejects an unsupported envelope version %s without modifying the old store', async (version) => {
+it.each([0, 4])('rejects an unsupported envelope version %s without modifying the old store', async (version) => {
   const saved = await store({ record: cron, sessionId: 'original' }, version)
   await expect(saved.open()).rejects.toThrow()
   expect(await readFile(saved.file, 'utf8')).toBe(saved.bytes)
@@ -193,7 +193,7 @@ it('normalizes the edited row while leaving another old row untouched in the sam
   })
   await reopened.service.edit({ id: ScheduleId('untouched'), action: 'update', patch: { title: 'Now edited' } })
   const current = storedUnit(await readFile(saved.file, 'utf8'))
-  expect(current.unit).toEqual({ name: 'schedule', version: 2 })
+  expect(current.unit).toEqual({ name: 'schedule', version: 3 })
   expect(current.tables.tasks.untouched).not.toHaveProperty('sessionId')
   expect(current.tables.tasks.untouched?.target).toEqual({ kind: 'session', sessionId: 'other' })
 })
@@ -210,3 +210,17 @@ it.each([cron, createRRuleScheduleRecord(id, 'Audit', 'Audit', 'DTSTART:20260916
     expect(storedUnit(await readFile(saved.file, 'utf8')).tables.tasks[id]?.record).toEqual({ ...record, title: 'Current' })
   },
 )
+
+it('restores a stopped-host backup after a version-three metadata write', async () => {
+  const saved = await store({ record: cron, status: 'paused', target: { kind: 'session', sessionId: 'original' } }, 2)
+  const first = await saved.open()
+  expect(await readFile(saved.file, 'utf8')).toBe(saved.bytes)
+  await first.service.edit({ id, action: 'update', patch: { title: 'Reviewed' } })
+  expect(storedUnit(await readFile(saved.file, 'utf8')).unit).toEqual({ name: 'schedule', version: 3 })
+  await first.ctx.fiber.dispose()
+  await writeFile(saved.file, saved.bytes)
+  const restored = await saved.open()
+  expect(await restored.service.view({ id })).toMatchObject({ title: 'Audit', status: 'paused', scheduledAt: cron.scheduledAt })
+  expect(await readFile(saved.file, 'utf8')).toBe(saved.bytes)
+  expect(restored.resolve).not.toHaveBeenCalled()
+})

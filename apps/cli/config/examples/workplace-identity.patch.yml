@@ -1,0 +1,11 @@
+- insert:
+    - id: workplace-identity
+      name: '@deepseek-ai/dsh-workplace-identity'
+      required: true
+      config:
+        accountsFile: !!js process.env.DSH_WORKPLACE_ACCOUNTS_FILE
+        identityMode: local
+        port: !!js Number(process.env.DSH_WORKPLACE_PORT ?? 17824)
+        sessionTtlMs: 1800000
+        maxSessions: 100
+        maxBodyBytes: 8192

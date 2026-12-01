@@ -498,6 +498,10 @@ interface TurnBoundaryProjection {
 }
 ```
 
+## Personal memory
+
+`MemoryScope` selects this Harness home or one `WorkspaceId`. `MemoryId` identifies a fact across corrections. `MemoryDraft` contains a normalized topic, literal fact text and enabled state; `MemoryEntry` adds the identity and revision. `MemoryCollection` holds one scope revision, its recall switch and its current entries. The [owning package](../../packages/context/personal-memory/README.md) defines precedence, persistence and historical retention.
+
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
 <a id="cordis-surface"></a>
@@ -841,6 +845,256 @@ list(): Agent[]
 Types: [Session](session.md)
 
 Source: [`packages/core/agent/src/index.ts`](../../packages/core/agent/src/index.ts)
+
+<a id="ctxlibrary--library"></a>
+
+### `ctx.library` — `Library`
+
+Library management and retrieval; Remote callers must own the host.
+
+```ts cordis-catalog
+/** Get the configured team library sign-in address for the local host owner.
+ * @returns Address or null when the team library is not configured.
+ */
+@Remote collaborationAddress(): Promise<string | null>
+
+/** Whether retrieval has registered sources.
+ * @param workspaceId Workspace identity.
+ * @returns Whether retrieval has registered sources and an active provider. */
+hasSources(workspaceId: WorkspaceId): boolean
+
+/** Register the sole active storage provider.
+ * @param provider Storage and access implementation.
+ * @returns Lifetime disposer. */
+register(provider: LibraryProvider): () => void
+
+/** Add a read-only collection whose provider checks the active workspace grant on each request.
+ * @param name Stable installation-owned provider name.
+ * @param provider Workspace-scoped retrieval and version-aware citation reader.
+ * @returns Removal of this registration and access to its outstanding citations.
+ */
+registerCollection(name: string, provider: Pick<LibraryProvider, 'hasSources' | 'search' | 'resolve'>): () => void
+
+/** Register a lossless source parser.
+ * @param parser Extension-specific parser.
+ * @returns Lifetime disposer. */
+registerParser(parser: LibraryParser): () => void
+
+/** Parse complete bounded source bytes.
+ * @param extension Lowercase suffix.
+ * @param bytes Bounded input.
+ * @returns Parsed original text. */
+parse(extension: string, bytes: Uint8Array): string
+
+/** Operate on current owner-accessible workspace sources.
+ * @param workspaceId Selected workspace.
+ * @param signal Cancellation.
+ * @returns Revalidated index states. */
+@Remote list(workspaceId: WorkspaceId, signal: AbortSignal): Promise<readonly LibraryEntry[]>
+
+/** Import or reclassify a path without copying or modifying the original file.
+ *
+ * @param workspaceId Selected workspace.
+ * @param path Relative path.
+ * @param category User label.
+ * @param signal Cancellation.
+ *
+ * @returns Durable registration and explicit indexing outcome.
+ */
+@Remote importFile(workspaceId: WorkspaceId, path: string, category: string, signal: AbortSignal): Promise<LibraryEntry>
+
+/** Operate on current owner-accessible workspace sources.
+ * @param workspaceId Selected workspace.
+ * @param sourceId Registered identity.
+ * @param signal Cancellation.
+ * @returns Resolution after durable removal; original files and Session history remain. */
+@Remote delete(workspaceId: WorkspaceId, sourceId: LibrarySourceId, signal: AbortSignal): Promise<void>
+
+/** Operate on current owner-accessible workspace sources.
+ * @param workspaceId Selected workspace.
+ * @param query Literal terms.
+ * @param signal Cancellation.
+ * @returns Current authorized excerpts and incomplete-source notices. */
+@Remote search(workspaceId: WorkspaceId, query: string, signal: AbortSignal): Promise<LibrarySearch>
+
+/** Operate on current owner-accessible workspace sources.
+ * @param workspaceId Selected workspace.
+ * @param citation Version-bound locator.
+ * @param signal Cancellation.
+ * @returns Revalidated excerpt; stale citations reject. */
+@Remote resolve(workspaceId: WorkspaceId, citation: LibraryCitation, signal: AbortSignal): Promise<LibraryHit>
+```
+
+Types: [WorkspaceId](workspace.md)
+
+Source: [`packages/knowledge/library/src/index.ts`](../../packages/knowledge/library/src/index.ts)
+
+<a id="ctxlibrarylocal--locallibrary"></a>
+
+### `ctx.libraryLocal` — `LocalLibrary`
+
+Local provider owns the durable registration queue and ephemeral text index.
+
+```ts cordis-catalog
+/** Report registered sources without reading file content.
+ * @param workspaceId Workspace identity.
+ * @returns Whether any registrations belong to this workspace.
+ */
+hasSources(workspaceId: WorkspaceId): boolean
+
+/** Revalidate the current registrations.
+ * @param workspaceId Selected workspace.
+ * @param signal Caller cancellation.
+ * @returns Current indexed or incomplete states.
+ */
+list(workspaceId: WorkspaceId, signal: AbortSignal): Promise<readonly LibraryEntry[]>
+
+/** Register a path or update its category without changing the original file.
+ * @param workspaceId Selected workspace.
+ * @param path Relative file path.
+ * @param category User label.
+ * @param signal Caller cancellation.
+ * @returns Durable registration and indexing outcome.
+ */
+importFile(workspaceId: WorkspaceId, path: string, category: string, signal: AbortSignal): Promise<LibraryEntry>
+
+/** Remove only the selected registration.
+ * @param workspaceId Selected workspace.
+ * @param sourceId Registration identity.
+ * @param signal Caller cancellation.
+ * @returns Resolution after the registration is durably removed.
+ */
+remove(workspaceId: WorkspaceId, sourceId: LibrarySourceId, signal: AbortSignal): Promise<void>
+
+/** Reauthorize and reread each source before searching its current index.
+ * @param workspaceId Selected workspace.
+ * @param query Literal keywords.
+ * @param signal Caller cancellation.
+ * @returns Bounded current hits with explicit incomplete sources.
+ */
+search(workspaceId: WorkspaceId, query: string, signal: AbortSignal): Promise<LibrarySearch>
+
+/** Revalidate a citation against current bytes and access.
+ * @param workspaceId Selected workspace.
+ * @param citation Previously returned version and line.
+ * @param signal Caller cancellation.
+ * @returns Current exact excerpt; stale or inaccessible citations reject.
+ */
+resolve(workspaceId: WorkspaceId, citation: LibraryCitation, signal: AbortSignal): Promise<LibraryHit>
+```
+
+Types: [WorkspaceId](workspace.md)
+
+Source: [`packages/knowledge/library-local/src/index.ts`](../../packages/knowledge/library-local/src/index.ts)
+
+<a id="ctxofficeexperts--officeexperts"></a>
+
+### `ctx.officeExperts` — `OfficeExperts`
+
+Versioned expert definitions; persisted revisions remain available after disablement or deletion.
+
+```ts cordis-catalog
+/** Read visible experts; deletion tombstones remain private.
+ * @returns Current saved versions and conflict tokens.
+ */
+@Remote list(): ExpertSummary[]
+
+/** Discover installed capabilities in an existing workspace.
+ * @param workspaceId Existing workspace identity; omission discovers user-level skills.
+ * @returns Skill names, completeness and configured connector readiness.
+ */
+@Remote async catalog(workspaceId?: WorkspaceId): Promise<ExpertCatalog>
+
+/** Save a new expert with its first immutable version.
+ * @param draft User-authored configuration.
+ * @returns The durably saved expert; a broken composition is reported at preparation.
+ */
+@Remote async create(draft: ExpertDraft): Promise<ExpertSummary>
+
+/** Append a version without altering configurations already bound to Sessions.
+ * @param id Expert identity.
+ * @param revision Conflict token read by the editor.
+ * @param draft Replacement configuration.
+ * @returns New version and updated conflict token.
+ */
+@Remote async save(id: ExpertId, revision: number, draft: ExpertDraft): Promise<ExpertSummary>
+
+/** Enable or disable future launches; existing Sessions retain their configuration.
+ * @param id Expert identity.
+ * @param revision Conflict token.
+ * @param enabled Whether new tasks may start.
+ * @returns Updated editor row.
+ */
+@Remote async setEnabled(id: ExpertId, revision: number, enabled: boolean): Promise<ExpertSummary>
+
+/** Hide an expert while retaining all revisions needed by historical Sessions.
+ * @param id Expert identity.
+ * @param revision Conflict token.
+ * @returns Once the deletion tombstone is durable.
+ */
+@Remote('delete') async remove(id: ExpertId, revision: number): Promise<void>
+
+/** Check dependencies before the normal Session controller creates an expert task.
+ * @param id Expert identity.
+ * @param revision Conflict token of the selected editor row.
+ * @param workspaceId Existing workspace in which the task will run.
+ * @returns The immutable preset identity for Session creation.
+ */
+@Remote async prepare(id: ExpertId, revision: number, workspaceId?: WorkspaceId): Promise<string>
+```
+
+Types: [WorkspaceId](workspace.md)
+
+Source: [`packages/preset/office-experts/src/index.ts`](../../packages/preset/office-experts/src/index.ts)
+
+<a id="ctxpersonalmemory--personalmemory"></a>
+
+### `ctx.personalMemory` — `PersonalMemory`
+
+Local owner-managed facts; each queued mutation commits one complete scope document.
+
+```ts cordis-catalog
+/** Read one scope; an unsaved scope is enabled and empty. Non-owner Remote callers are rejected.
+ * @param scope Personal home or existing workspace.
+ * @returns Current facts and scope revision; no historical versions.
+ */
+@Remote({ resources: { workspace: scope => scope.kind === 'workspace' ? scope.workspaceId : undefined } }) read(scope: MemoryScope): MemoryCollection
+
+/** Explicitly save or correct one fact; topic collisions and stale edits reject before writing.
+ * @param scope Destination; an existing fact cannot move to another scope.
+ * @param revision Scope revision returned by read.
+ * @param draft User-authored topic, text and enabled state.
+ * @param id Existing fact for correction; omit to create a new identity.
+ * @returns Committed collection. Transport/storage errors require reloading before retry.
+ */
+@Remote({ resources: { workspace: scope => scope.kind === 'workspace' ? scope.workspaceId : undefined } }) save(scope: MemoryScope, revision: number, draft: MemoryDraft, id?: MemoryId): Promise<MemoryCollection>
+
+/** Remove a fact from later recall and current storage; historical Sessions remain unchanged.
+ * @param scope Fact's original scope.
+ * @param revision Current scope revision.
+ * @param id Fact to delete; a missing identity rejects.
+ * @returns Committed collection without the fact.
+ */
+@Remote({ resources: { workspace: scope => scope.kind === 'workspace' ? scope.workspaceId : undefined } }) delete(scope: MemoryScope, revision: number, id: MemoryId): Promise<MemoryCollection>
+
+/** Enable or disable all recall from a scope while retaining its saved facts.
+ * @param scope Scope to change.
+ * @param revision Current scope revision.
+ * @param enabled Whether later requests recall this scope.
+ * @returns Committed collection.
+ */
+@Remote({ resources: { workspace: scope => scope.kind === 'workspace' ? scope.workspaceId : undefined } }) setEnabled(scope: MemoryScope, revision: number, enabled: boolean): Promise<MemoryCollection>
+
+/** Opt into extraction candidates for this scope; existing facts and pending candidates remain.
+ * @param scope Personal home or existing workspace.
+ * @param revision Current scope revision.
+ * @param enabled Whether models may propose new disabled candidates.
+ * @returns Committed collection; absent legacy settings remain disabled.
+ */
+@Remote({ resources: { workspace: scope => scope.kind === 'workspace' ? scope.workspaceId : undefined } }) setExtraction(scope: MemoryScope, revision: number, enabled: boolean): Promise<MemoryCollection>
+```
+
+Source: [`packages/context/personal-memory/src/index.ts`](../../packages/context/personal-memory/src/index.ts)
 
 <a id="agent-events"></a>
 

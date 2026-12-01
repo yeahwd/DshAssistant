@@ -26,6 +26,11 @@ The kernel packages boot and serve the page; the UI feature packages present it.
 
 | Package | Role | ctx key |
 |---|---|---|
+| [ui-office-experts](ui-office-experts/README.md) | Office expert library and editor | — |
+| [ui-document-edit](ui-document-edit/README.md) | Markdown selection editor in the file panel | — |
+| [`ui-memory/`](ui-memory/README.md) | Personal and workspace memory management | — |
+| [ui-connectors](ui-connectors/README.md) | Account authorization and external-write recovery | — |
+| [ui-office-skills](ui-office-skills/README.md) | Office skill catalog and import management | — |
 | [`web/`](web/README.md) | Boots the browser shell | — |
 | [`modules/`](modules/README.md) | Loads browser-side client modules | `ctx.clientModules` / `ctx.modules` |
 | [`connection/`](connection/README.md) | Maintains browser-host RPC communication and event delivery | `ctx.connection` |

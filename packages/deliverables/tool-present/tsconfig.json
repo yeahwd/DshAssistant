@@ -31,6 +31,18 @@
     },
     {
       "path": "../../session/working-directory"
+    },
+    {
+      "path": "../../credentials/credentials"
+    },
+    {
+      "path": "../../sandbox/sandbox-policy"
+    },
+    {
+      "path": "../../interaction/user-approval"
+    },
+    {
+      "path": "../../session/session-projection"
     }
   ]
 }

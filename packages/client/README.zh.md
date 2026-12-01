@@ -26,6 +26,11 @@ kind: "package-group"
 
 | 包 | 职责 | ctx 键 |
 |---|---|---|
+| [ui-office-experts](ui-office-experts/README.zh.md) | 办公专家库与编辑器 | — |
+| [ui-document-edit](ui-document-edit/README.zh.md) | 文件面板的 Markdown 选区编辑器 | — |
+| [`ui-memory/`](ui-memory/README.zh.md) | 个人与项目记忆管理 | — |
+| [ui-connectors](ui-connectors/README.zh.md) | 账号授权和外部写入核查 | — |
+| [ui-office-skills](ui-office-skills/README.zh.md) | 办公技能目录与导入管理 | — |
 | [`web/`](web/README.zh.md) | 启动浏览器外壳 | — |
 | [`modules/`](modules/README.zh.md) | 加载浏览器侧客户端模块 | `ctx.clientModules` / `ctx.modules` |
 | [`connection/`](connection/README.zh.md) | 维护浏览器与宿主之间的 RPC 通信与事件投递 | `ctx.connection` |

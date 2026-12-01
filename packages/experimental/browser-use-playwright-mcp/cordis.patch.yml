@@ -1,0 +1,10 @@
+- insert:
+    - id: browser-use-registry
+      name: '@deepseek-ai/dsh-browser-use'
+      disabled: !!js process.env.DSH_OFFICE_BROWSER === '1'
+    - id: browser-use-playwright
+      name: '@deepseek-ai/dsh-experimental-browser-use-playwright-mcp'
+      disabled: !!js process.env.DSH_OFFICE_BROWSER === '1'
+      config:
+        mode: launch
+        headless: true

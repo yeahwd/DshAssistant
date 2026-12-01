@@ -106,6 +106,24 @@ export abstract class FileSystem extends Service {
   }
 
   /**
+   * Publish binary data as a new file. Existing destinations are never replaced.
+   * @param target Resolved destination.
+   * @param bytes Complete file.
+   * @param signal Cancellation before publication.
+   * @param sandboxPolicy Current Session policy.
+   * @returns Resolves after publication. Unsupported providers reject.
+   */
+  createBytes(
+    target: FsTarget, bytes: Uint8Array, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy,
+  ): Promise<void> {
+    void target
+    void bytes
+    void sandboxPolicy
+    signal?.throwIfAborted()
+    return Promise.reject(new FsError('Binary file creation is unavailable.', 'FS_IO_ERROR'))
+  }
+
+  /**
    * Observe one file or a directory's direct entries in this provider's execution world.
    * @param target - resolved file or directory, including an absent path to observe for creation.
    * @param changed - invalidation callback; errors can be reported during or after initialization.

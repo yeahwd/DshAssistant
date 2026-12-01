@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Isolated jobs",
+    "description": "Run private document jobs on an isolated worker."
+  }
+}

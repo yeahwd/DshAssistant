@@ -1,0 +1,79 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`reviews workbook cells and preserves the XLSX source with private editor configured=false 1`] = `
+"- region "Spreadsheet editor":
+  - status: The private spreadsheet editor is unavailable. Your original workbook is unchanged.
+  - button "Retry connection""
+`;
+
+exports[`reviews workbook cells and preserves the XLSX source with private editor configured=true 1`] = `
+"- region "Spreadsheet editor":
+  - status: The spreadsheet editor could not confirm the operation.
+  - button "Retry connection""
+`;
+
+exports[`reviews workbook cells and preserves the XLSX source with private editor configured=true 2`] = `
+"- table:
+  - rowgroup:
+    - row "Cell Current input Proposed input":
+      - columnheader "Cell"
+      - columnheader "Current input"
+      - columnheader "Proposed input"
+  - rowgroup:
+    - row "B2 3 5":
+      - rowheader "B2"
+      - cell "3"
+      - cell "5"
+    - row "C2 =B2*$B$4 =B2*$B$4+2":
+      - rowheader "C2"
+      - cell "=B2*$B$4"
+      - cell "=B2*$B$4+2""
+`;
+
+exports[`reviews workbook cells and preserves the XLSX source with private editor configured=true 3`] = `
+[
+  {
+    "after": "[[5,{"formula":"=B2*$B$4+2"}]]",
+    "before": "{"sheet":"Budget","address":"$B$2:$C$2","cells":[[{"value":3,"formula":null,"format":"0.00"},{"value":12,"formula":"=B2*$B$4","format":"0.00"}]]}",
+    "kind": "proposed",
+  },
+  {
+    "accept": true,
+    "kind": "decision",
+  },
+  {
+    "after": "[[5,{"formula":"=B2*$B$4+2"}]]",
+    "before": "{"sheet":"Forecast","address":"$B$2:$C$2","cells":[[{"value":3,"formula":null,"format":"0.00"},{"value":12,"formula":"=B2*$B$4","format":"0.00"}]]}",
+    "kind": "proposed",
+  },
+  {
+    "accept": true,
+    "kind": "decision",
+  },
+  {
+    "after": "[[5,{"formula":"=B2*$B$4+2"}]]",
+    "before": "{"sheet":"Forecast","address":"$B$2:$C$2","cells":[[{"value":7,"formula":null,"format":"0.00"},{"value":28,"formula":"=B2*$B$4","format":"0.00"}]]}",
+    "kind": "proposed",
+  },
+  {
+    "accept": false,
+    "kind": "decision",
+  },
+  {
+    "digestMatchesName": true,
+    "kind": "export-intent",
+  },
+  {
+    "digestMatchesName": true,
+    "kind": "exported",
+  },
+  {
+    "digestMatchesName": true,
+    "kind": "export-intent",
+  },
+  {
+    "digestMatchesName": true,
+    "kind": "exported",
+  },
+]
+`;

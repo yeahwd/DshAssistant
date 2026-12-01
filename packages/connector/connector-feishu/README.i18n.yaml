@@ -1,0 +1,34 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/connector/connector-feishu/README.md
+/:
+  en: 1eab582ae5b7019b
+  zh: 295d300e7a3f05f1
+/deepseek-ai-dsh-connector-feishu:
+  en: d8601bfa10e759d7
+  zh: 25d7a607aaca15ce
+/deepseek-ai-dsh-connector-feishu/summary:
+  en: 729918f8051b4537
+  zh: c42cd0c7bb7c5dcf
+/deepseek-ai-dsh-connector-feishu/table-of-contents:
+  en: 122f0d41696980b1
+  zh: 5423073f383f055d
+/deepseek-ai-dsh-connector-feishu/use-this-package:
+  en: 5b68b5eaf206c741
+  zh: d202f2542e26636c
+/deepseek-ai-dsh-connector-feishu/understand-the-implementation:
+  en: b7382f528ca3aebc
+  zh: 7202c778a23f615a
+/deepseek-ai-dsh-connector-feishu/model-experience:
+  en: 8bd814e9aff2637b
+  zh: 4a2a28606daac7f6
+/deepseek-ai-dsh-connector-feishu/model-experience/kv-cache-effect:
+  en: f3529c38629144aa
+  zh: 1708b4a0f4f430cc
+/deepseek-ai-dsh-connector-feishu/known-limitations-and-deferred-work:
+  en: a415ea91bc302d3c
+  zh: 4903e19bc073b3bd
+/deepseek-ai-dsh-connector-feishu/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

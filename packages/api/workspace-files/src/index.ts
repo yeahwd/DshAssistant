@@ -243,6 +243,7 @@ export class WorkspaceFiles extends TypertRemoteService {
     if (page.text.includes(NUL)) {
       throw new RemoteError('workspace-file/not-text', `"${path}" contains NUL bytes`, { path })
     }
+    await this.checkVersion(workspaceFileScope, path, target, info, signal)
     return { ...this.statOf(target, info), offset, text: page.text, lines: page.lines, eof: page.eof }
   }
 
@@ -250,9 +251,10 @@ export class WorkspaceFiles extends TypertRemoteService {
    * Read a complete regular file or one byte range without text decoding.
    * @param workspaceFileScope - header-derived workspace root for the Session identity on the wire.
    * @param path - target path, absolute or workspace-relative; relative to the base file's directory when provided.
-   * @param options - optional base file and range; without a range the complete-file cap applies.
+   * @param options - optional base file, range, and selected version; without a range the complete-file cap applies.
    * @param signal - caller cancellation.
-   * @returns native bytes with the file's version and size at the preceding stat, byte offset, and EOF marker.
+   * @returns native bytes with metadata checked before and after reading; a stale selected
+   * version or a concurrent change fails with `workspace-file/changed`.
    */
   @Remote
   async readBytes(
@@ -264,9 +266,13 @@ export class WorkspaceFiles extends TypertRemoteService {
     const window = options.range === undefined ? undefined : this.resolveWindow(options.range, path)
     const resolved = options.baseFile === undefined ? path : await this.relativePath(workspaceFileScope, options.baseFile, path, signal)
     const { target, info } = await this.locateFile(workspaceFileScope, resolved, signal)
+    if (options.expectedVersion !== undefined && options.expectedVersion !== info.version) {
+      throw new RemoteError('workspace-file/changed', `"${path}" has changed; refresh the preview`, { path })
+    }
     if (window !== undefined) {
       const { offset, length } = window
       const data = await this.ctx.fs.readByteRange(target, window, signal)
+      await this.checkVersion(workspaceFileScope, resolved, target, info, signal)
       const eof = info.size === undefined ? data.length < length : offset + data.length >= info.size
       return { ...this.statOf(target, info), offset, data, eof }
     }
@@ -277,6 +283,7 @@ export class WorkspaceFiles extends TypertRemoteService {
       }
       throw cause
     })
+    await this.checkVersion(workspaceFileScope, resolved, target, info, signal)
     return { ...this.statOf(target, info), offset: 0, data, eof: true }
   }
 
@@ -431,6 +438,14 @@ export class WorkspaceFiles extends TypertRemoteService {
       throw new RemoteError('workspace-file/not-regular-file', `"${path}" is a ${info.type}`, { path, kind: info.type })
     }
     return { target, info }
+  }
+
+  /** Reject changed metadata and path replacement before returning content; providers own freshness-token strength. */
+  private async checkVersion(scope: WorkspaceFileScope, path: string, target: FsTarget, info: FsInfo, signal: AbortSignal): Promise<void> {
+    const after = await this.locateFile(scope, path, signal)
+    if (after.info.version !== info.version || this.ctx.fs.processPath(after.target) !== this.ctx.fs.processPath(target)) {
+      throw new RemoteError('workspace-file/changed', `"${path}" changed during the read; retry`, { path })
+    }
   }
 
   private statOf(target: FsTarget, info: FsInfo): WorkspaceFileStat {

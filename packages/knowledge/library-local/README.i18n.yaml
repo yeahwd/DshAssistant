@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/knowledge/library-local/README.md
+/:
+  en: 8e9d24c5033868e7
+  zh: cfef1e93b7abc6a6
+/deepseek-ai-dsh-library-local:
+  en: c0a848a34ea5694e
+  zh: 94517534aeea33a3
+/deepseek-ai-dsh-library-local/summary:
+  en: e4fc80c705aa0c17
+  zh: 9dff5f350849563e
+/deepseek-ai-dsh-library-local/table-of-contents:
+  en: 122f0d41696980b1
+  zh: f3d226c50f80fae7
+/deepseek-ai-dsh-library-local/use-this-package:
+  en: c0381378a94507c4
+  zh: ddcb61bf313bc89b
+/deepseek-ai-dsh-library-local/understand-the-implementation:
+  en: a76199c745a4ddac
+  zh: 4a3dd93807c1f18a
+/deepseek-ai-dsh-library-local/model-experience:
+  en: 215e7ba838619b7b
+  zh: 215e7ba838619b7b
+/deepseek-ai-dsh-library-local/model-experience/retrieval-content:
+  en: 65437593923e07f3
+  zh: 45da87a788935636
+/deepseek-ai-dsh-library-local/model-experience/retrieval-content/what-the-model-sees:
+  en: f4b05c84489ab737
+  zh: 8990e8d03c3a7790
+/deepseek-ai-dsh-library-local/model-experience/retrieval-content/token-effect:
+  en: b34402711b71c3ba
+  zh: f8ae3beb70aa656f
+/deepseek-ai-dsh-library-local/model-experience/retrieval-content/kv-cache-effect:
+  en: f54f4c839669489d
+  zh: 488d0332309c85e7
+/deepseek-ai-dsh-library-local/known-limitations-and-deferred-work:
+  en: 2e64c6dbc8d89c1b
+  zh: 357fce20e6a965df
+/deepseek-ai-dsh-library-local/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

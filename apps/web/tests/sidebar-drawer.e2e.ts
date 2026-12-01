@@ -216,6 +216,8 @@ async function assertFoldResize(toggle: Locator, from: number, to: number): Prom
   expect(sample.middle.width).toBeGreaterThan(Math.min(from, to))
   expect(sample.middle.width).toBeLessThan(Math.max(from, to))
   expect(sample.middle.gap).toBeCloseTo(sample.start.gap, 1)
+  // A following posture change must not share the preceding transition's completion event.
+  await expect.poll(() => toggle.evaluate(button => button.closest('[data-animating]') === null)).toBe(true)
 }
 
 it('overlays the conversation and closes after navigation without losing its sidebar content', async () => {

@@ -15,6 +15,7 @@ EXPECTED_ROOT = Path(__file__).parent / "expected"
 
 @pytest.mark.parametrize("fixture, event_types", [
     ("cot-translation-projection.json", ("plugin:translator/request", "plugin:translator/result")),
+    ("document-edit-projection.json", ("document-edit/request", "document-edit/change", "document-edit/word", "document-edit/workbook", "document-edit/presentation")),
     ("team-mode-projection.json", ("team/mode",)),
 ])
 def test_session_records_retain_raw_events_and_original_main_response(
@@ -77,7 +78,7 @@ for line in sys.stdin:
                            for block in event["data"]["message"]["content"] if block["type"] == "text"],
     }
     assert projection == expected
-    assert len(projection["auditEvents"]) == 2
+    assert {event["type"] for event in projection["auditEvents"]} == set(event_types)
     for event in projection["auditEvents"]:
         assert "surfaceOp" not in event
         assert "sourceEventSeqs" not in event

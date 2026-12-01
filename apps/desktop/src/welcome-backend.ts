@@ -1,7 +1,7 @@
 import type { ProductEvent } from '@deepseek-ai/dsh-client-product-analytics/types'
 /** Native welcome operations using the shared Web authentication and RPC APIs. */
 
-import { randomUUID } from 'node:crypto'
+import { desktopRpc, localePreference, readDesktopLanguage } from './desktop-host-settings.ts'
 import { desktopAccountBackend, type DesktopAccountBackend } from './account-backend.ts'
 
 /** Metadata needed before the native entry or workspace becomes visible. */
@@ -47,25 +47,7 @@ export function connectDesktopWelcome(
   send: (input: string, init?: RequestInit) => Promise<Response> = fetch,
 ): DesktopWelcomeBackend {
   const origin = new URL(hostUrl).origin
-  const invoke = async (
-    request: { namespace: string; method: string; args: Record<string, unknown> },
-    signal?: AbortSignal,
-  ): Promise<unknown> => {
-    const rpcId = randomUUID()
-    const method = `${request.namespace}/${request.method}`
-    const response = await send(new URL(`/api/${method}`, origin).href, {
-      method: 'POST', redirect: 'error', ...(signal === undefined ? {} : { signal }),
-      headers: { 'content-type': 'application/json', cookie },
-      body: JSON.stringify({ type: 'client-request', rpcId, method, payload: { args: request.args } }),
-    })
-    if (!response.ok) throw new Error('desktop welcome: Web request failed')
-    const envelope: unknown = await response.json()
-    if (!record(envelope) || envelope.type !== 'server-response' || envelope.rpcId !== rpcId
-      || !record(envelope.result) || envelope.result.ok !== true) {
-      throw new Error('desktop welcome: Web RPC failed')
-    }
-    return envelope.result.value
-  }
+  const invoke = desktopRpc(hostUrl, cookie, send)
   const account = desktopAccountBackend(origin, invoke, cookie)
   const settingsAndReference = async () => {
     const settings = await invoke({ namespace: 'settings', method: 'describe', args: {} })
@@ -76,14 +58,6 @@ export function connectDesktopWelcome(
       throw new Error('desktop welcome: missing official DeepSeek credential reference')
     }
     return { settings: { namespaces: settings.namespaces }, ref: official.value.apiKeyEnv }
-  }
-  const localePreference = (namespaces: unknown[]): string | null => {
-    const locale: unknown = namespaces.find((item: unknown) => record(item) && item.ns === 'locale')
-    if (!record(locale) || !record(locale.value)
-      || (locale.value.preference !== undefined && typeof locale.value.preference !== 'string')) {
-      throw new Error('desktop welcome: invalid locale preference')
-    }
-    return locale.value.preference ?? null
   }
   const read = async (): Promise<WelcomeState> => {
     const { settings, ref } = await settingsAndReference()
@@ -127,11 +101,7 @@ export function connectDesktopWelcome(
       return enabled
     },
     async report(event) { await invoke({ namespace: 'productAnalytics', method: 'report', args: { event } }, AbortSignal.timeout(1000)) },
-    async readLocalePreference() {
-      const settings = await invoke({ namespace: 'settings', method: 'describe', args: {} })
-      if (!record(settings) || !Array.isArray(settings.namespaces)) throw new Error('desktop welcome: missing settings namespaces')
-      return localePreference(settings.namespaces)
-    },
+    readLocalePreference: () => readDesktopLanguage(invoke),
     async save(apiKey) {
       if (!/^[\x21-\x7e]+$/.test(apiKey)) return { ok: false }
       try {

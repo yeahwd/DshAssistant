@@ -158,7 +158,7 @@ export type Config = PresetDefinition
 
 - `inject`: `loader` · `sessionProjections` · `agents`
 - `refs`: `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/preset/agent-preset-registry/src/preset.ts:13`](../packages/preset/agent-preset-registry/src/preset.ts)
+- `source`: [`packages/preset/agent-preset-registry/src/preset.ts:15`](../packages/preset/agent-preset-registry/src/preset.ts)
 
 ```ts config-catalog
 /** Registry selection policy. */
@@ -742,6 +742,27 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-client-ui-trajectory -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-cloud-execution -->
+<a id="deepseek-aidsh-cloud-execution"></a>
+
+## `@deepseek-ai/dsh-cloud-execution`
+
+- `inject`: `workplace` · `storageDomain` · `workplaceObjectOrigin`
+- `source`: [`packages/workflow/cloud-execution/src/index.ts:30`](../packages/workflow/cloud-execution/src/index.ts)
+
+```ts config-catalog
+/** Operator-owned configuration file reference. */
+export interface Config {
+  /** Enable the sync client on this loopback port, or use zero for an assigned port. */
+  syncPort?: number
+  /** Optional private bot configuration enabling the Feishu assistant. */
+  channelFile?: string
+  /** Absolute path to operator-owned JSON settings. */
+  settingsFile: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-cloud-execution -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-compaction-basic -->
 <a id="deepseek-aidsh-compaction-basic"></a>
 
@@ -811,6 +832,160 @@ export interface ToolResultPruneConfig {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-compaction-tool-result-pruner -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-connector -->
+<a id="deepseek-aidsh-connector"></a>
+
+## `@deepseek-ai/dsh-connector`
+
+- `inject`: `storageDomain` · `credentials` · `authorization` · `tools` · `approval`
+- `source`: [`packages/connector/connector/src/index.ts:33`](../packages/connector/connector/src/index.ts)
+
+```ts config-catalog
+/** Bounds shared by provider calls and retained public results. */
+export interface Config {
+  /** Require a live authorization provider for every external connector action. */
+  requireAdmission?: boolean
+  /** Positive per-request time budget in milliseconds. */
+  requestTimeoutMs: number
+  /** Maximum sanitized tool result size in bytes. */
+  maxResultBytes: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-connector -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-connector-feishu -->
+<a id="deepseek-aidsh-connector-feishu"></a>
+
+## `@deepseek-ai/dsh-connector-feishu`
+
+- `inject`: `connectors` · `credentials` · `authorization` · `webServer`
+- `source`: [`packages/connector/connector-feishu/src/index.ts:26`](../packages/connector/connector-feishu/src/index.ts)
+
+```ts config-catalog
+/** Explicit Feishu endpoints, account registrations and network bounds. */
+export interface Config {
+  /** Empty lists register no accounts. */
+  connections: ConnectionConfig[]
+  /** Expected authorization server issuer. */
+  issuer: string
+  /** Browser consent endpoint. */
+  authorizationEndpoint: string
+  /** OAuth v3 code exchange and refresh endpoint. */
+  tokenEndpoint: string
+  /** OAuth revocation endpoint. */
+  revocationEndpoint: string
+  /** Endpoint verifying the current user's open_id and tenant_key. */
+  userInfoEndpoint: string
+  /** Origin for the fixed resource API paths. */
+  apiOrigin: string
+  /** Permit HTTP only on explicit loopback test endpoints. */
+  allowLoopbackHttp: boolean
+  /** Positive per-request deadline in milliseconds. */
+  requestTimeoutMs: number
+  /** Positive total authorization deadline in milliseconds. */
+  attemptTimeoutMs: number
+  /** Maximum complete HTTP response size in bytes. */
+  maxResponseBytes: number
+}
+
+/** One separately managed Feishu resource family. */
+export interface ConnectionConfig {
+  /** Stable connection id, a lowercase letter followed by lowercase letters, digits or hyphens; at most 24 characters. */
+  id: string
+  /** Owner-visible connection title. */
+  title: string
+  /** Resource family exposed by this connection. */
+  family: Family
+  /** App ID for the dedicated Feishu application. */
+  clientId: string
+  /** Private credential reference containing the App Secret. */
+  clientSecretRef: string
+  /** Exact calendar, document or group ids admitted on every request. */
+  resourceIds: string[]
+  /** Expose supported mutations; each execution still requires task approval. */
+  allowWrites: boolean
+}
+
+/** A connection grants only one resource family. */
+export type Family = 'calendar' | 'documents' | 'messaging'
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-connector-feishu -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-connector-oauth -->
+<a id="deepseek-aidsh-connector-oauth"></a>
+
+## `@deepseek-ai/dsh-connector-oauth`
+
+- `inject`: `connectors` · `credentials` · `authorization` · `webServer`
+- `source`: [`packages/connector/connector-oauth/src/index.ts:60`](../packages/connector/connector-oauth/src/index.ts)
+
+```ts config-catalog
+/** Deployment-owned destinations, HTTP test opt-in and request limits. */
+export interface Config {
+  /** Administratively configured providers; an empty list registers none. */
+  connections: ConnectionConfig[]
+  /** Permit unencrypted loopback endpoints for controlled tests. */
+  allowLoopbackHttp: boolean
+  /** Positive per-request time budget in milliseconds. */
+  requestTimeoutMs: number
+  /** Positive end-to-end authorization budget in milliseconds. */
+  attemptTimeoutMs: number
+  /** Maximum buffered HTTP response size in bytes. */
+  maxResponseBytes: number
+}
+
+/** One administratively configured OAuth application and API origin. */
+export interface ConnectionConfig {
+  /** Lowercase credential identifier, at most 24 characters. */
+  id: string
+  /** Account management label. */
+  title: string
+  /** Expected authorization server issuer. */
+  issuer: string
+  /** Browser consent endpoint. */
+  authorizationEndpoint: string
+  /** Code exchange and refresh endpoint. */
+  tokenEndpoint: string
+  /** Endpoint accepting RFC 7009 token revocation requests. */
+  revocationEndpoint: string
+  /** Bearer-authenticated endpoint used to verify account identity. */
+  userInfoEndpoint: string
+  /** Fixed origin for every configured action. */
+  apiOrigin: string
+  /** Registered OAuth application identifier. */
+  clientId: string
+  /** Optional credential reference; omission uses a public client. */
+  clientSecretRef?: string
+  /** OAuth scope names requested or required by an action. */
+  scopes: string[]
+  /** User-info field containing a stable account id. */
+  accountIdField: string
+  /** User-info field containing a display label. */
+  accountLabelField: string
+  /** Explicitly admitted HTTP actions. */
+  actions: ActionConfig[]
+  /** Optional receipt lookup path; omission leaves unknown writes blocked. */
+  reconcilePath?: string
+}
+
+/** Fixed provider action; model arguments cannot select a destination or request header. */
+export interface ActionConfig {
+  /** Tool action name, unique within this provider. */
+  name: string
+  /** Model-visible description of this action. */
+  description: string
+  /** Fixed absolute API path without a query or fragment. */
+  path: string
+  /** GET reads; POST writes require approval and a durable receipt. */
+  method: 'GET' | 'POST'
+  /** Allowed optional string arguments; all other input fields are rejected. */
+  fields: string[]
+  /** OAuth scope names requested or required by an action. */
+  scopes: string[]
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-connector-oauth -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-cordis-host-runner -->
 <a id="deepseek-aidsh-cordis-host-runner"></a>
@@ -893,6 +1068,62 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-deepseek-account-platform -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-document-edit -->
+<a id="deepseek-aidsh-document-edit"></a>
+
+## `@deepseek-ai/dsh-document-edit`
+
+- `inject`: `fs` · `sandboxPolicy` · `sessions` · `sessionProjections` · `llm` · `agentDefaultModel`
+- `source`: [`packages/document/document-edit/src/index.ts:26`](../packages/document/document-edit/src/index.ts)
+
+```ts config-catalog
+/** Bounds on complete editable files and auxiliary model requests. */
+export interface Config {
+  /** Maximum bytes in one complete source or edited file. */
+  maxFileBytes: number
+  /** Maximum UTF-8 bytes in the rewrite instruction. */
+  maxInstructionBytes: number
+  /** Maximum model output tokens per suggestion. */
+  maxOutputTokens: number
+  /** Deadline in milliseconds for a rewrite request. */
+  timeoutMs: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-document-edit -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-document-editor-office -->
+<a id="deepseek-aidsh-document-editor-office"></a>
+
+## `@deepseek-ai/dsh-document-editor-office`
+
+- `inject`: `documentEdit` · `webServer`
+- `source`: [`packages/document/document-editor-office/src/index.ts:14`](../packages/document/document-editor-office/src/index.ts)
+
+```ts config-catalog
+/** Private editor deployment and working-copy limits. */
+export interface Config {
+  /** Trusted HTTPS origin serving the ONLYOFFICE SDK and exports. */
+  editorOrigin: string
+  /** HTTPS origin at which the editor can reach the file and callback routes. */
+  deliveryOrigin: string
+  /** Environment variable holding the shared HS256 signing secret. */
+  secretEnv: string
+  /** Maximum lifetime in milliseconds of a working-copy grant. */
+  leaseMs: number
+  /** Maximum number of concurrent file grants. */
+  maxOpenFiles: number
+  /** Maximum bytes in one source or exported package. */
+  maxFileBytes: number
+  /** Largest rectangular selection available to the model. */
+  maxRangeCells: number
+  /** Maximum drawings per presentation review. */
+  maxSlideElements: number
+  /** Deadline in milliseconds for file delivery and save requests. */
+  requestTimeoutMs: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-document-editor-office -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-api-speech-to-text -->
 <a id="deepseek-aidsh-experimental-api-speech-to-text"></a>
@@ -1909,21 +2140,79 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-jobs-local -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-library -->
+<a id="deepseek-aidsh-library"></a>
+
+## `@deepseek-ai/dsh-library`
+
+- `source`: [`packages/knowledge/library/src/index.ts:15`](../packages/knowledge/library/src/index.ts)
+
+```ts config-catalog
+/** Optional address of the separately authenticated team library. */
+export interface Config {
+  /** HTTPS library address or an IPv4 loopback HTTP address. */
+  teamLibraryUrl?: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-library -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-library-local -->
+<a id="deepseek-aidsh-library-local"></a>
+
+## `@deepseek-ai/dsh-library-local`
+
+- `inject`: `library` · `fs` · `workspaceRegistry` · `storageDomain`
+- `source`: [`packages/knowledge/library-local/src/index.ts:21`](../packages/knowledge/library-local/src/index.ts)
+
+```ts config-catalog
+/** Bounds apply to complete files and serialized search responses. */
+export interface Config {
+  /** Maximum registrations across all workspaces. */
+  maxSources: number
+  /** Maximum bytes read from one file. */
+  maxFileBytes: number
+  /** Maximum UTF-8 bytes in a single source line. */
+  maxLineBytes: number
+  /** Maximum search hits. */
+  maxResults: number
+  /** Maximum serialized search or citation response bytes, including metadata. */
+  maxResultBytes: number
+  /** Maximum query bytes. */
+  maxQueryBytes: number
+  /** Maximum category bytes. */
+  maxCategoryBytes: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-library-local -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm -->
+<a id="deepseek-aidsh-llm"></a>
+
+## `@deepseek-ai/dsh-llm`
+
+- `source`: [`packages/llm/llm/src/index.ts:354`](../packages/llm/llm/src/index.ts)
+
+```ts config-catalog
+/** Optional provider-dispatch authorization. */
+export interface Config {
+  /** Reject dispatch when a trusted host policy is missing or denies the route. */
+  requireAdmission?: boolean
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-deepseek-account -->
 <a id="deepseek-aidsh-llm-deepseek-account"></a>
 
 ## `@deepseek-ai/dsh-llm-deepseek-account`
 
 - `inject`: `llm`
-- `refs`: [`ModelListingConfig`](../packages/llm/llm-deepseek/src/index.ts) · [`ModelOverride`](../packages/llm/llm-deepseek/src/index.ts) · [`ProtocolConfig`](../packages/llm/llm-deepseek/src/index.ts) · `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/llm/llm-deepseek-account/src/config.ts:15`](../packages/llm/llm-deepseek-account/src/config.ts)
+- `refs`: [`AccountRouteConfig`](../packages/llm/llm-deepseek/src/index.ts)
+- `source`: [`packages/llm/llm-deepseek-account/src/config.ts:5`](../packages/llm/llm-deepseek-account/src/config.ts)
 
 ```ts config-catalog
-/** Account route configuration; authentication comes exclusively from the account service. */
-export interface Config extends Omit<ProtocolConfig, 'models'>, ModelListingConfig {
-  /** Field overrides by model id, layered over the account listing and the built-in catalog. */
-  modelOverrides: Volatile<Record<string, ModelOverride>>
-}
+/** Settings accepted by the public account model provider. */
+export type Config = AccountRouteConfig
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-deepseek-account -->
 
@@ -2530,6 +2819,67 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-message-feedback -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-office-app -->
+<a id="deepseek-aidsh-office-app"></a>
+
+## `@deepseek-ai/dsh-office-app`
+
+- `inject`: `commands` · `tools` · `approval` · `agents`
+- `source`: [`packages/bundle/office-app/src/index.ts:24`](../packages/bundle/office-app/src/index.ts)
+
+```ts config-catalog
+/** Company model catalog refresh timing for signed-in Office Desktop. */
+export interface Config {
+  /** Milliseconds between company model directory refreshes. */
+  modelRefreshMs: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-office-app -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-office-experts -->
+<a id="deepseek-aidsh-office-experts"></a>
+
+## `@deepseek-ai/dsh-office-experts`
+
+- `inject`: `storageDomain` · `agentPresets` · `agents` · `skills` · `tools` · `workspaceRegistry` · `mcpManager` · `connectors` · `systemPrompt` · `workingDirectory`
+- `source`: [`packages/preset/office-experts/src/index.ts:33`](../packages/preset/office-experts/src/index.ts)
+
+```ts config-catalog
+/** Deployment settings for expert workspace instructions. */
+export interface Config {
+  /** Maximum UTF-8 bytes per workspace instruction chain. */
+  instructionMaxBytes: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-office-experts -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-office-skills -->
+<a id="deepseek-aidsh-office-skills"></a>
+
+## `@deepseek-ai/dsh-office-skills`
+
+- `inject`: `storageDomain` · `skills` · `subprocess` · `pluginManager` · `workspaceRegistry` · `agents`
+- `source`: [`packages/skill/office-skills/src/index.ts:27`](../packages/skill/office-skills/src/index.ts)
+
+```ts config-catalog
+/** Managed storage location and import limits. */
+export interface Config extends ImportLimits {
+  /** Private resource directory; defaults to the managed library below DSH home. */
+  directory?: string
+}
+
+/** Deployment bounds applied to the complete imported directory. */
+export interface ImportLimits {
+  /** Maximum combined number of files and directories in one import. */
+  maxFiles: number
+  /** Maximum total file bytes in one import. */
+  maxBytes: number
+  /** Maximum UTF-8 bytes in the root SKILL.md file. */
+  maxInstructionBytes: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-office-skills -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-office-to-pdf -->
 <a id="deepseek-aidsh-office-to-pdf"></a>
 
@@ -2648,9 +2998,36 @@ export interface Config {
   complete?: boolean
   /** Suppress dynamic runtime-context snapshots for this persona's agent scope. */
   includeRuntimeContext?: boolean
+  /** Interpret prompt variables in prefix and suffix; false preserves literal user prose. */
+  interpolate?: boolean
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-persona -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-personal-memory -->
+<a id="deepseek-aidsh-personal-memory"></a>
+
+## `@deepseek-ai/dsh-personal-memory`
+
+- `inject`: `storageDomain` · `workspaceRegistry` · `systemPrompt` · `credentials` · `tools`
+- `source`: [`packages/context/personal-memory/src/index.ts:24`](../packages/context/personal-memory/src/index.ts)
+
+```ts config-catalog
+/** Deployment limits for explicit saves and opt-in extraction candidates. */
+export interface Config {
+  /** Maximum facts in each scope. */
+  maxEntries: number
+  /** Maximum UTF-8 bytes of each fact. */
+  maxTextBytes: number
+  /** Maximum UTF-8 bytes of a normalized topic. */
+  maxTopicBytes: number
+  /** Ascending context contribution order. */
+  contextOrder: number
+  /** Credential references whose resolved values must never be stored. */
+  protectedCredentialRefs: string[]
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-personal-memory -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-plan-mode -->
 <a id="deepseek-aidsh-plan-mode"></a>
@@ -2999,11 +3376,17 @@ export interface Config {
 ## `@deepseek-ai/dsh-schedule`
 
 - `inject`: `agents` · `sessions` · `storageDomain` · `sessionPersistence`
-- `source`: [`packages/schedule/schedule/src/index.ts:80`](../packages/schedule/schedule/src/index.ts)
+- `source`: [`packages/schedule/schedule/src/index.ts:95`](../packages/schedule/schedule/src/index.ts)
 
 ```ts config-catalog
 /** Configuration for the Host Schedule domain. */
 export interface Config {
+  /** Overlap admission: `target` serializes reused Sessions; `forbid` serializes every task, including new-Session targets. */
+  overlapPolicy?: 'target' | 'forbid'
+  /** Restart handling: `latest` delivers one overdue occurrence; `skip` advances overdue tasks without delivery. */
+  missedExecutionPolicy?: 'latest' | 'skip'
+  /** `pause` persists a visible failure and stops future delivery until human recovery; `retain` keeps existing admission behavior. */
+  deliveryFailurePolicy?: 'retain' | 'pause'
   /**
    * Delivery-history window retained per task, in days; omission defaults to 30.
    * Pruning happens when an acknowledgment is appended, and `lastDelivery` is always retained.
@@ -3618,6 +4001,23 @@ export interface Config {
 export type JournalMode = 'wal' | 'delete' | 'truncate' | 'persist'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-storage-sqlite -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-storage-workplace -->
+<a id="deepseek-aidsh-storage-workplace"></a>
+
+## `@deepseek-ai/dsh-storage-workplace`
+
+- `inject`: `workplace` · `storageDomain`
+- `source`: [`packages/storage/storage-workplace/src/index.ts:28`](../packages/storage/storage-workplace/src/index.ts)
+
+```ts config-catalog
+/** The private settings file owns connection credentials and operational limits. */
+export interface Config {
+  /** Absolute path to operator-owned JSON settings. */
+  settingsFile: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-storage-workplace -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-subagent -->
 <a id="deepseek-aidsh-subagent"></a>
@@ -4699,7 +5099,7 @@ export interface Config {
 
 - `inject`: `web`
 - `refs`: `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/web/web-deepseek-api/src/index.ts:58`](../packages/web/web-deepseek-api/src/index.ts)
+- `source`: [`packages/web/web-deepseek-api/src/index.ts:56`](../packages/web/web-deepseek-api/src/index.ts)
 
 ```ts config-catalog
 /**
@@ -4857,6 +5257,59 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-working-directory -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-workplace-identity -->
+<a id="deepseek-aidsh-workplace-identity"></a>
+
+## `@deepseek-ai/dsh-workplace-identity`
+
+- `inject`: `storageDomain` · `tools`
+- `source`: [`packages/identity/workplace-identity/src/index.ts:58`](../packages/identity/workplace-identity/src/index.ts)
+
+```ts config-catalog
+/** Settings for this installation's single workplace writer. */
+export interface Config {
+  /** Absolute path to the local provisioning file. */
+  accountsFile: string
+  /** Optional absolute path to the group headquarters and company mapping. */
+  groupFile?: string
+  /** Enable administrator policies for this installation. */
+  governed?: boolean
+  /** Private OpenID Connect configuration for browser sign-in. */
+  oidcFile?: string
+  /** Select local access keys or a host-installed identity adapter. */
+  identityMode: 'local' | 'adapter' | 'oidc'
+  /** Dedicated IPv4 loopback port; zero requests a dynamic port. */
+  port: number
+  /** Maximum login lifetime in milliseconds. */
+  sessionTtlMs: number
+  /** Maximum live logins in this process. */
+  maxSessions: number
+  /** Maximum bytes per inference request. */
+  modelBodyBytes?: number
+  /** Maximum lifetime of one model call. */
+  modelTimeoutMs?: number
+  /** Maximum request form size in bytes. */
+  maxBodyBytes: number
+  /** Explicit upstream origins for identity providers and directory readers. */
+  integrationAllowedOrigins?: string[]
+  /** HTTPS origin supplied by the deployment's trusted reverse proxy. */
+  integrationPublicOrigin?: string
+  /** Timeout of one identity upstream request. */
+  integrationTimeoutMs?: number
+  /** Maximum upstream response size. */
+  integrationResponseBytes?: number
+  /** Maximum members plus departments in one source read. */
+  integrationMaxRows?: number
+  /** Interval between checks of persisted synchronization schedules. */
+  integrationScheduleTickMs?: number
+  /** Maximum pending identity challenge lifetime. */
+  integrationAuthTtlMs?: number
+  /** Compressed package and expanded resource content limit. */
+  resourceMaxBytes?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-workplace-identity -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-workspace-changes -->
 <a id="deepseek-aidsh-workspace-changes"></a>
 
@@ -4911,6 +5364,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-brand-official` | — | [`packages/client/ui-brand-official/src/index.ts`](../packages/client/ui-brand-official/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-chat` | — | [`packages/client/ui-chat/src/index.ts`](../packages/client/ui-chat/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-commands` | — | [`packages/client/ui-commands/src/index.ts`](../packages/client/ui-commands/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-connectors` | — | [`packages/client/ui-connectors/src/index.ts`](../packages/client/ui-connectors/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-context-menu` | — | [`packages/client/ui-context-menu/src/index.ts`](../packages/client/ui-context-menu/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-conversation` | — | [`packages/client/ui-conversation/src/index.ts`](../packages/client/ui-conversation/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-cordis` | — | [`packages/extensions/ui-cordis/src/index.ts`](../packages/extensions/ui-cordis/src/index.ts) |
@@ -4918,6 +5372,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-deliverables` | `connection` · `sessionQuery` · `sessionController` · `workspaceFiles` · `fs` · `sandboxPolicy` · `workspaceChanges` | [`packages/client/ui-deliverables/src/index.ts`](../packages/client/ui-deliverables/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-directory-picker-browse` | — | [`packages/client/ui-directory-picker-browse/src/index.ts`](../packages/client/ui-directory-picker-browse/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-directory-picker-native` | — | [`packages/client/ui-directory-picker-native/src/index.ts`](../packages/client/ui-directory-picker-native/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-document-edit` | — | [`packages/client/ui-document-edit/src/index.ts`](../packages/client/ui-document-edit/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-entry-customization` | — | [`packages/client/ui-entry-customization/src/index.ts`](../packages/client/ui-entry-customization/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-file-actions` | — | [`packages/client/ui-file-actions/src/index.ts`](../packages/client/ui-file-actions/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-file-drag` | — | [`packages/client/ui-file-drag/src/index.ts`](../packages/client/ui-file-drag/src/index.ts) |
@@ -4925,8 +5380,13 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-input-trigger` | — | [`packages/client/ui-input-trigger/src/index.ts`](../packages/client/ui-input-trigger/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-jobs` | — | [`packages/client/ui-jobs/src/index.ts`](../packages/client/ui-jobs/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-layout` | — | [`packages/client/ui-layout/src/index.ts`](../packages/client/ui-layout/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-library` | — | [`packages/client/ui-library/src/index.ts`](../packages/client/ui-library/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-memory` | — | [`packages/client/ui-memory/src/index.ts`](../packages/client/ui-memory/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-message-feedback` | — | [`packages/client/ui-message-feedback/src/index.ts`](../packages/client/ui-message-feedback/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-model-selection` | — | [`packages/client/ui-model-selection/src/index.ts`](../packages/client/ui-model-selection/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-office-experts` | — | [`packages/client/ui-office-experts/src/index.ts`](../packages/client/ui-office-experts/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-office-home` | — | [`packages/client/ui-office-home/src/index.ts`](../packages/client/ui-office-home/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-office-skills` | — | [`packages/client/ui-office-skills/src/index.ts`](../packages/client/ui-office-skills/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-open-in-app` | — | [`packages/client/ui-open-in-app/src/index.ts`](../packages/client/ui-open-in-app/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-permission-presets` | — | [`packages/client/ui-permission-presets/src/index.ts`](../packages/client/ui-permission-presets/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-plan` | — | [`packages/client/ui-plan/src/index.ts`](../packages/client/ui-plan/src/index.ts) |
@@ -4984,7 +5444,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-host-directory-picker-auto` | `webServer` · `connection` · `loader` | [`packages/host/directory-picker-auto/src/index.ts`](../packages/host/directory-picker-auto/src/index.ts) |
 | `@deepseek-ai/dsh-host-directory-picker-native` | — | [`packages/host/directory-picker-native/src/index.ts`](../packages/host/directory-picker-native/src/index.ts) |
 | `@deepseek-ai/dsh-host-plugin-inventory` | `loader` | [`packages/host/plugin-inventory/src/index.ts`](../packages/host/plugin-inventory/src/index.ts) |
-| `@deepseek-ai/dsh-llm` | — | [`packages/llm/llm/src/index.ts`](../packages/llm/llm/src/index.ts) |
+| `@deepseek-ai/dsh-library-tools` | `library` · `workspaceRegistry` · `tools` | [`packages/knowledge/library-tools/src/index.ts`](../packages/knowledge/library-tools/src/index.ts) |
 | `@deepseek-ai/dsh-lsp` | — | [`packages/lsp/lsp/src/index.ts`](../packages/lsp/lsp/src/index.ts) |
 | `@deepseek-ai/dsh-mcp-resources` | `tools` | [`packages/mcp/mcp-resources/src/index.ts`](../packages/mcp/mcp-resources/src/index.ts) |
 | `@deepseek-ai/dsh-message-quotes` | — | [`packages/session/message-quotes/src/index.ts`](../packages/session/message-quotes/src/index.ts) |
@@ -5120,4 +5580,6 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 | `@deepseek-ai/dsh-util-values` | — | [`packages/util/values/src/index.ts`](../packages/util/values/src/index.ts) |
 | `@deepseek-ai/dsh-util-workspace-path` | — | [`packages/util/workspace-path/src/index.ts`](../packages/util/workspace-path/src/index.ts) |
 | `@deepseek-ai/dsh-win32-process` | — | [`packages/subprocess/win32-process/src/index.ts`](../packages/subprocess/win32-process/src/index.ts) |
+| `@deepseek-ai/dsh-workplace-server` | — | [`packages/bundle/workplace-server/src/index.ts`](../packages/bundle/workplace-server/src/index.ts) |
+| `@deepseek-ai/dsh-workplace-worker` | — | [`packages/bundle/workplace-worker/src/index.ts`](../packages/bundle/workplace-worker/src/index.ts) |
 <!-- END GENERATED config-catalog:library -->

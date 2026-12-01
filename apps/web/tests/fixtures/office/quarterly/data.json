@@ -1,0 +1,11 @@
+{
+  "title": "季度经营报告",
+  "project": "星河项目",
+  "font": "PingFang SC",
+  "note": "请保留：负责人林宁；统计口径为含税收入。",
+  "quarters": [
+    {"quarter": "第一季度", "revenue": 120, "cost": 80},
+    {"quarter": "第二季度", "revenue": 150, "cost": 90},
+    {"quarter": "第三季度", "revenue": 180, "cost": 110}
+  ]
+}

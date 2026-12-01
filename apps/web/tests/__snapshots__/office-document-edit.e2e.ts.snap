@@ -1,0 +1,100 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`restores Markdown reviews and checked writes across a browser reload > file intents and completed writes 1`] = `
+[
+  [
+    "intent",
+    "manual",
+  ],
+  [
+    "written",
+    "manual",
+  ],
+  [
+    "propose",
+  ],
+  [
+    "intent",
+    "accept",
+  ],
+  [
+    "written",
+    "accept",
+  ],
+  [
+    "intent",
+    "undo",
+  ],
+  [
+    "written",
+    "undo",
+  ],
+  [
+    "intent",
+    "redo",
+  ],
+  [
+    "written",
+    "redo",
+  ],
+  [
+    "propose",
+  ],
+  [
+    "intent",
+    "manual",
+  ],
+  [
+    "written",
+    "manual",
+  ],
+]
+`;
+
+exports[`restores Markdown reviews and checked writes across a browser reload > selected Markdown review 1`] = `
+"- region "Markdown editor":
+  - button "Save changes" [disabled]
+  - button "Read from disk"
+  - button "Undo saved change"
+  - button "Redo saved change" [disabled]
+  - status: File saved · proposal awaiting review
+  - textbox "Markdown text": 📝 same same
+  - heading "Selected text" [level=3]
+  - deletion: same
+  - heading "Proposed text" [level=3]
+  - insertion: updated passage
+  - button "Accept change"
+  - button "Reject change"
+  - text: Rewrite instruction
+  - textbox "Rewrite instruction": Update the passage
+  - button "Rewrite selection" [disabled]"
+`;
+
+exports[`restores Markdown reviews and checked writes across a browser reload > tool-free model requests 1`] = `
+[
+  {
+    "selection": [
+      {
+        "text": "{"instruction":"Update the passage","selected":"same"}",
+        "type": "text",
+      },
+    ],
+    "span": [
+      8,
+      12,
+    ],
+  },
+  {
+    "selection": [
+      {
+        "text": "{"instruction":"Change this passage","selected":"same"}",
+        "type": "text",
+      },
+    ],
+    "span": [
+      3,
+      7,
+    ],
+  },
+]
+`;

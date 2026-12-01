@@ -1,0 +1,11 @@
+version: 1
+scenario: office-feishu
+profile: web
+composition: web-office
+recording: authored
+platform: posix
+header:
+  class: office-feishu
+  pin: true
+workspace:
+  final: true

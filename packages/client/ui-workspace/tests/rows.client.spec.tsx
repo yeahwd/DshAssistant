@@ -576,7 +576,7 @@ describe('workspace browser rows', () => {
     expect(stateDot(plain)).toBeNull()
     plain.unmount()
     // Completed while unviewed: the green done dot.
-    const done = renderRow({ completed: true })
+    const done = renderRow({ completed: true, outcome: 'completed' })
     expect(done.container.querySelector('[data-state="done"]')).not.toBeNull()
     done.unmount()
     // Running wins the slot: the animated ongoing dot, no done dot.
@@ -588,6 +588,31 @@ describe('workspace browser rows', () => {
     const delegated = renderRow({ completed: true, runningSubagentCount: 1 })
     expect(delegated.container.querySelector('[data-state="ongoing"]')).not.toBeNull()
     expect(delegated.container.querySelector('[data-state="done"]')).toBeNull()
+  })
+
+  it.each([
+    { outcome: 'failed', label: '失败', state: 'error' },
+    { outcome: 'stopped', label: '已停止', state: 'idle' },
+    { outcome: 'blocked', label: '已阻止', state: 'warning' },
+    { outcome: 'limited', label: '达到输出上限', state: 'warning' },
+    { outcome: 'incomplete', label: '未完成', state: 'warning' },
+    { outcome: null, label: '有新动态', state: 'idle' },
+    { outcome: undefined, label: '有新动态', state: 'idle' },
+  ] as const)('keeps $outcome distinct from successful completion in task and search rows', ({ outcome, label, state }) => {
+    const node: SessionNode = {
+      id: sid('outcome'), title: 'Task', blank: false, running: false,
+      runningSubagentCount: 0, completed: true, pinned: false, archived: false, updatedAt: 0,
+      ...(outcome === undefined ? {} : { outcome }),
+    }
+    const view = render(<SessionNodeItem node={node} currentId={undefined} now={0} onOpen={vi.fn()} t={t} />)
+    expect(screen.getByText(label)).toBeTruthy()
+    expect(view.container.querySelector(`[data-state="${state}"]`)).not.toBeNull()
+    expect(view.container.querySelector('[data-state="done"]')).toBeNull()
+    view.unmount()
+    render(<SearchResultItem result={{ ...node, workspace: 'Project' }} currentId={undefined}
+      onOpen={vi.fn()} onUnarchive={vi.fn()} useSessionAccess={allowAllAccess.useSessionAccess} t={t} />)
+    expect(screen.getByText(label)).toBeTruthy()
+    expect(screen.getByRole('treeitem').querySelector('[data-state="done"]')).toBeNull()
   })
 
   it('shows descendant activity without describing an idle parent as running', () => {
@@ -650,7 +675,7 @@ describe('workspace browser rows', () => {
     render(<SearchResultItem
       result={{
         id: sid('result'), title: 'Done', workspace: 'Workspace', running: false,
-        runningSubagentCount: 0, completed: true, archived: false,
+        runningSubagentCount: 0, completed: true, outcome: 'completed', archived: false,
       }}
       currentId={undefined} onOpen={vi.fn()} onUnarchive={vi.fn()}
       useSessionAccess={allowAllAccess.useSessionAccess} t={t}
@@ -1191,7 +1216,7 @@ describe('workspace browser rows', () => {
     try {
       const node: SessionNode = {
         id: sid('s1'), title: 'Done', blank: false, running: false,
-        runningSubagentCount: 0, completed: true, updatedAt: 0, pinned: false, archived: false,
+        runningSubagentCount: 0, completed: true, outcome: 'completed', updatedAt: 0, pinned: false, archived: false,
       }
       render(<SessionNodeItem node={node} currentId={undefined} now={0} onOpen={vi.fn()} t={t} />)
       fireEvent.pointerEnter(screen.getByRole('treeitem').parentElement as HTMLElement)
@@ -1471,7 +1496,7 @@ describe('session row decoration seats', () => {
   })
 
   it.each<[string, SessionNode, string]>([
-    ['an unviewed completion (new message)', { ...idle, completed: true }, 'done'],
+    ['an unviewed completion (new message)', { ...idle, completed: true, outcome: 'completed' }, 'done'],
     ['live activity', { ...idle, running: true }, 'ongoing'],
     ['a pending approval', { ...idle, pendingInteraction: 'approval' as const }, 'warning'],
     ['a running subagent', { ...idle, runningSubagentCount: 2 }, 'ongoing'],

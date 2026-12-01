@@ -43,6 +43,8 @@ export interface Config {
   complete?: boolean
   /** Suppress dynamic runtime-context snapshots for this persona's agent scope. */
   includeRuntimeContext?: boolean
+  /** Interpret prompt variables in prefix and suffix; false preserves literal user prose. */
+  interpolate?: boolean
 }
 
 /** Runtime schema for the persona row. */
@@ -51,6 +53,7 @@ export const Config: z<Config> = z.object({
   suffix: z.string().default(''),
   complete: z.boolean().default(false),
   includeRuntimeContext: z.boolean().default(true),
+  interpolate: z.boolean().default(true),
 })
 
 /**
@@ -64,12 +67,14 @@ export function apply(ctx: Context, config: Config): void {
     name: PERSONA_PREFIX_SECTION,
     order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_PREFIX'),
     text: config.prefix,
+    ...(config.interpolate === false ? { interpolate: false } : {}),
     ...(config.complete ? { complete: true } : {}),
   }), 'persona.section()')
   ctx.effect(() => ctx.systemPrompt.section({
     name: PERSONA_SUFFIX_SECTION,
     order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX'),
     text: config.suffix ?? '',
+    ...(config.interpolate === false ? { interpolate: false } : {}),
   }), 'persona.suffix()')
   if (!(config.includeRuntimeContext ?? true)) ctx.systemPrompt.suppressRuntimeContext()
 }

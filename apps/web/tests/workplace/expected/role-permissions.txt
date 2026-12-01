@@ -1,0 +1,20 @@
+- heading "平台管理权限" [level=3]
+- heading "企业管理" [level=4]
+- heading "组织与成员 受部门管理范围限制" [level=5]
+- checkbox "查看成员资料" [checked] [disabled]
+- text: 查看成员资料
+- checkbox "添加成员和编辑资料" [checked]
+- text: 添加成员和编辑资料
+- heading "部门管理 仅支持全企业管理范围" [level=5]
+- checkbox "查看部门" [checked]
+- text: 查看部门
+- checkbox "管理部门和成员归属"
+- text: 管理部门和成员归属
+- heading "业务与资源" [level=4]
+- heading "席位管理 受部门管理范围限制" [level=5]
+- checkbox "查看成员席位" [checked] [disabled]
+- text: 查看成员席位
+- checkbox "分配或收回成员席位" [checked]
+- text: 分配或收回成员席位
+- paragraph: 管理权限已包含对应的查看权限
+- group: 扩展功能权限

@@ -49,6 +49,10 @@ const NO_MODEL_EXPERIENCE_SECTION: Readonly<Record<string, string>> = {
  * blocks. A package moves on or off this list with its context behavior.
  */
 const SENTENCE_MODEL_EXPERIENCE: Readonly<Record<string, SentenceContract>> = {
+  'packages/client/ui-memory': { kind: 'indirect', reason: 'Explicit saves affect future context owned by personal-memory; drafts add no model input.' },
+  'packages/client/ui-connectors': { kind: 'none', reason: 'Owner account management contributes no model input.' },
+  'packages/connector/connector-feishu': { kind: 'indirect', reason: 'The connection owner publishes fixed Feishu schemas and sanitized results.' },
+  'packages/connector/connector-oauth': { kind: 'indirect', reason: 'The connection owner publishes declared tool schemas and sanitized results.' },
   'packages/client/ui-context-menu': { kind: 'none', reason: 'Client menu presentation and contributed callbacks add no model input.' },
   'packages/client/ui-file-actions': { kind: 'none', reason: 'Explicit user file saves and clipboard operations add no model input.' },
   'packages/client/ui-entry-customization': { kind: 'none', reason: 'Controls browser launchers and prepares a reviewable Creator draft without submitting model input.' },
@@ -147,6 +151,11 @@ const SENTENCE_MODEL_EXPERIENCE: Readonly<Record<string, SentenceContract>> = {
   'packages/client/ui-dockkit': { kind: 'none', reason: 'Browser-side docking layout engine and components; registers nothing model-facing.' },
   'packages/client/ui-sidebar-right': { kind: 'none', reason: 'Browser-side UI plugin layer; registers nothing model-facing.' },
   'packages/client/ui-sidebar': { kind: 'none', reason: 'Browser-side UI plugin layer; registers nothing model-facing.' },
+  'packages/skill/office-skills': { kind: 'indirect', reason: 'Supplies instructions to the existing logged skill catalog and loader.' },
+  'packages/client/ui-office-skills': { kind: 'indirect', reason: 'Management changes future skill discovery and loading through the host library.' },
+  'packages/preset/office-experts': { kind: 'indirect', reason: 'Compiles versioned definitions into existing persona, skill and tool contributors.' },
+  'packages/client/ui-office-experts': { kind: 'none', reason: 'Edits definitions and starts blank Sessions without submitting model input.' },
+  'packages/client/ui-office-home': { kind: 'indirect', reason: 'Templates stage editable user drafts; existing conversation submission owns model input.' },
   'packages/client/ui-brand-official': { kind: 'none', reason: 'Browser-side presentation occupants; registers nothing model-facing.' },
   'packages/client/ui-approval': { kind: 'none', reason: 'Browser-side approval presentation; registers nothing model-facing.' },
   'packages/client/ui-chat': { kind: 'none', reason: 'Browser-side Chat presentation; registers nothing model-facing.' },
@@ -207,6 +216,7 @@ const SENTENCE_MODEL_EXPERIENCE: Readonly<Record<string, SentenceContract>> = {
   'packages/experimental/badge-skill-bundle': { kind: 'indirect', reason: 'The profile layer delegates model-visible behavior to its selected capability.' },
   'packages/experimental/session-titles-bundle': { kind: 'indirect', reason: 'The profile layer delegates model-visible behavior to its selected capability.' },
   'packages/bundle/base': { kind: 'indirect', reason: 'The bundle is a patch-list carrier; each inserted row\'s package owns its model-facing behavior.' },
+  'packages/bundle/office-app': { kind: 'indirect', reason: 'The bundle configures a preset; its selected plugins own model-facing behavior.' },
   'packages/bundle/headless': { kind: 'none', reason: 'The one-shot runner submits the task as an ordinary user message; prompts and tools belong to the composed base and headless bundles.' },
   'packages/llm/llm': { kind: 'none', reason: 'The adapter registry forwards already-assembled requests unchanged.' },
   'packages/llm/token-meter': { kind: 'indirect', reason: 'The measurement service leaves model-visible changes to its consumers.' },

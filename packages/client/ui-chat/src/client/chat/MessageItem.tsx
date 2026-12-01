@@ -53,6 +53,9 @@ function failureMessage(
   code: unknown,
   t: ChatViewSlotProps['t'],
 ): string {
+  if (code === 'MISSING_CREDENTIAL') return t('message.failure.credentialMissing')
+  if (code === 'INVALID_CREDENTIAL') return t('message.failure.credentialInvalid')
+  if (code === 'ACCOUNT_TOKEN_INVALID') return t('message.failure.credentialExpired')
   if (code === 'ACCOUNT_SIGNED_OUT') return t('message.failure.accountSignedOut')
   if (code === 'INTERRUPTED') return t('message.failure.interrupted')
   if (code === 'ACCOUNT_SIGN_IN_REQUIRED') return t('message.failure.accountSignInRequired')

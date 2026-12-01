@@ -1,0 +1,32 @@
+- dialog "添加成员":
+  - heading "添加成员" [level=2]
+  - button "关闭添加成员": ×
+  - group "基本信息":
+    - text: 姓名
+    - textbox "姓名":
+      - /placeholder: 请输入用户姓名
+    - text: 主部门
+    - group: 研发中心 / 产品部 ⌄
+  - group "登录信息":
+    - paragraph: 手机号、邮箱、登录用户名至少填写一项
+    - text: 手机号
+    - combobox "国家或地区代码":
+      - option "+86" [selected]
+      - option "+852"
+      - option "+853"
+      - option "+886"
+      - option "+1"
+      - option "+44"
+      - option "+81"
+      - option "+65"
+    - textbox "手机号"
+    - text: 邮箱
+    - textbox "邮箱"
+    - text: 登录用户名
+    - textbox "登录用户名":
+      - /placeholder: 请输入登录用户名
+  - group: ▸ 更多信息 选填
+  - checkbox "发送邀请" [disabled]
+  - text: 发送邀请 邀请通知服务尚未配置
+  - button "取消"
+  - button "添加成员"

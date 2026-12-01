@@ -10,6 +10,12 @@ English | [中文](README.zh.md)
 
 Desktop runs the Harness workspace in a native application. This reference covers application behavior, development and integration; the packaging, Windows signing and publication guides own build and release operations.
 
+Select `DSH_DESKTOP_PRODUCT=office` when packaging DSH Office. Its installation, workspace, profile, agent files and update feed are separate from Harness.
+
+Office signs in to the group console directory with a username and password or existing access key on each launch. Provision the identity origin in `$DSH_OFFICE_HOME/workplace.json` as `origin` (default home `~/.dsh-office`), or override it with `DSH_WORKPLACE_ORIGIN`. The default is the workplace-server loopback origin `http://127.0.0.1:17824`. Use trusted HTTPS across machines. The password is never written to disk and the main process keeps the session in memory. Office checks membership before opening the workspace, on resume and every 30 seconds; failed verification closes the workspace and returns to sign-in. Sign out from the application menu. The bottom of the sidebar shows the verified username, company and role. Hover over the avatar in the collapsed sidebar for details. Office installers ship only the workplace sign-in flow. See [existing data migration](../../docs/upgrade-guide/v0.2.2-rc.1/office-workplace-login/guide.md).
+
+The [group console](../../packages/identity/workplace-identity/README.md#use) publishes chat models and grants company access. Signed-in employees can select them in the conversation model picker. The catalog refreshes periodically. Requests go through the workplace service, which holds upstream credentials.
+
 ## Table of Contents
 
 - [Application overview](#application-overview)
@@ -26,6 +32,8 @@ Desktop runs the Harness workspace in a native application. This reference cover
 - [Low-level development overrides](#low-level-development-overrides)
 - [Known limitations](#known-limitations)
 - [Dev Note](#dev-note)
+
+A packaged Office client reports its running version to the private group console. It sends a separate policy receipt after the window reports the assigned zoom. The delivery page shows the last report per installation.
 
 <a id="application-overview"></a>
 

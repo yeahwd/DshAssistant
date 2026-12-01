@@ -1,0 +1,47 @@
+- region "Connections":
+  - heading "Connections" [level=1]
+  - paragraph: Control account access and review uncertain writes.
+  - button "Back to tasks"
+  - button "Refresh status"
+  - button "Manage MCP servers"
+  - paragraph: MCP servers remain in the plugin manager. Their existing connection settings are managed there.
+  - article:
+    - heading "Feishu calendar" [level=2]
+    - paragraph: Connected
+    - paragraph: "Account: Dedicated Feishu test account"
+    - paragraph: "Granted scopes: calendar:calendar.event:read, docx:document:readonly, im:message:readonly, im:message.group_msg:get_as_user"
+    - group:
+      - text: Available actions
+      - list:
+        - listitem: list_events · Read
+        - listitem: get_event · Read
+    - button "Disable"
+    - button "Authorize account"
+    - button "Refresh authorization"
+    - button "Revoke access"
+  - article:
+    - heading "Feishu documents" [level=2]
+    - paragraph: Connected
+    - paragraph: "Account: Dedicated Feishu test account"
+    - paragraph: "Granted scopes: calendar:calendar.event:read, docx:document:readonly, im:message:readonly, im:message.group_msg:get_as_user"
+    - group:
+      - text: Available actions
+      - list:
+        - listitem: read_document · Read
+    - button "Disable"
+    - button "Authorize account"
+    - button "Refresh authorization"
+    - button "Revoke access"
+  - article:
+    - heading "Feishu messaging" [level=2]
+    - paragraph: Connected
+    - paragraph: "Account: Dedicated Feishu test account"
+    - paragraph: "Granted scopes: calendar:calendar.event:read, docx:document:readonly, im:message:readonly, im:message.group_msg:get_as_user"
+    - group:
+      - text: Available actions
+      - list:
+        - listitem: list_messages · Read
+    - button "Disable"
+    - button "Authorize account"
+    - button "Refresh authorization"
+    - button "Revoke access"

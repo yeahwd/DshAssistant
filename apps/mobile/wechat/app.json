@@ -1,0 +1,5 @@
+{
+  "pages": ["pages/workspace/index"],
+  "window": { "navigationBarTitleText": "工作区 · Workplace", "navigationBarTextStyle": "black" },
+  "style": "v2"
+}

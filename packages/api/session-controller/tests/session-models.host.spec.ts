@@ -389,6 +389,22 @@ describe('Web session model selection', () => {
     await ctx.fiber.dispose()
   })
 
+  it('projects exact-route image and context facts without inventing unknown capabilities', async () => {
+    const { ctx } = await harness()
+    ctx.llm.registerAdapter(['capabilities'], new class extends LlmAdapter {
+      override async listModels() { return [{ provider: 'capabilities', id: 'text', name: 'Text model' }] }
+      override async resolveModel(provider: string, id: string) {
+        return { provider, id, name: id, inputModalities: ['text'] as const, context: { contextWindow: 4096 } }
+      }
+      override async *stream() { /* Catalog inspection makes no inference request. */ }
+    }())
+    const catalog = await buildModelCatalog(ctx, { provider: 'deepseek-official', model: 'deepseek-chat' })
+    expect(catalog.groups.find(group => group.id === 'capabilities')?.models).toEqual([
+      { id: 'text', name: 'Text model', inputModalities: ['text'], contextWindow: 4096 },
+    ])
+    expect(catalog.groups.find(group => group.id === 'deepseek-official')?.models[0]).not.toHaveProperty('contextWindow')
+  })
+
   it('groups successful providers and leaves an unlisted current selection out of the catalog', async () => {
     const { ctx, sessionId } = await harness({
       provider: 'deepseek-official',

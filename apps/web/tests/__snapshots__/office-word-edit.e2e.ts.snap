@@ -1,0 +1,13 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`preserves the Word source with private editor configured=false 1`] = `
+"- region "Word editor":
+  - status: The private Word editor is unavailable. The original file is unchanged. Check the editor configuration or open the document preview.
+  - button "Retry connection""
+`;
+
+exports[`preserves the Word source with private editor configured=true 1`] = `
+"- region "Word editor":
+  - status: The editor could not confirm the operation. Check the working copy before continuing.
+  - button "Retry connection""
+`;

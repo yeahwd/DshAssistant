@@ -1,0 +1,21 @@
+- region "Connections":
+  - heading "Connections" [level=1]
+  - paragraph: Control account access and review uncertain writes.
+  - button "Back to tasks"
+  - button "Refresh status"
+  - button "Manage MCP servers"
+  - paragraph: MCP servers remain in the plugin manager. Their existing connection settings are managed there.
+  - article:
+    - heading "Office authorization acceptance provider" [level=2]
+    - paragraph: Connected
+    - paragraph: "Account: Quarterly reporting account with a deliberately long label for narrow windows"
+    - paragraph: "Granted scopes: read, write"
+    - group:
+      - text: Available actions
+      - list:
+        - listitem: list · Read
+        - listitem: write · Write · approval required
+    - button "Disable"
+    - button "Authorize account"
+    - button "Refresh authorization"
+    - button "Revoke access"

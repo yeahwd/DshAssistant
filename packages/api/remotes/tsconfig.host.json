@@ -12,6 +12,12 @@
   ],
   "references": [
     {
+      "path": "../../context/personal-memory"
+    },
+    {
+      "path": "../../preset/office-experts"
+    },
+    {
       "path": "../../../vendor/cordis"
     },
     {
@@ -97,6 +103,18 @@
     },
     {
       "path": "../../web/web"
+    },
+    {
+      "path": "../../skill/office-skills"
+    },
+    {
+      "path": "../../connector/connector"
+    },
+    {
+      "path": "../../document/document-edit"
+    },
+    {
+      "path": "../../knowledge/library"
     }
   ]
 }

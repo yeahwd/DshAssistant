@@ -25,6 +25,8 @@ Define an Agent’s child plugins in ordinary Cordis YAML. Declare several prese
 <a id="use-this-package"></a>
 ## Use this package
 
+The optional `selectable` field defaults to normal selection. Set it to `false` for revisions owned by a separate launch workflow; the registry retains them for explicit mounting and Session recovery.
+
 ```yaml
 - id: agent-preset-registry
   name: '@deepseek-ai/dsh-agent-preset-registry'

@@ -1,0 +1,37 @@
+- region "Library and search":
+  - heading "Library and search" [level=1]
+  - paragraph: Import workspace text, then search library sources and conversations.
+  - button "Back to conversation"
+  - text: Library workspace
+  - combobox "Library workspace":
+    - option "Choose a workspace"
+    - option "{{workspace}}" [selected]
+  - paragraph: UTF-8 .txt, .md, .csv and valid .json are supported. Files stay in their original location. Other formats remain incomplete.
+  - paragraph: Search rechecks access and file content. Results describe the last search. Open a citation to revalidate it; old conversation excerpts remain historical.
+  - text: Relative file path
+  - textbox "Relative file path": delivery.md
+  - text: Category
+  - textbox "Category": Delivery planning with a deliberately long category
+  - button "Import or update category"
+  - button "Refresh index"
+  - text: Search keywords
+  - textbox "Search keywords": Copper
+  - button "Search library and conversations"
+  - heading "Library / files" [level=2]
+  - article:
+    - heading "delivery.md" [level=3]
+    - paragraph: Line 2 · Delivery planning with a deliberately long category
+    - paragraph: Copper delivery is Friday.
+    - button "Verify citation"
+  - heading "delivery.md" [level=2]
+  - paragraph: Line 2
+  - paragraph: Copper delivery is Friday.
+  - paragraph: "Content version: 161d6885d58d173dac3d3980bafc68b32c148553617957f068b75d8b001d2a66"
+  - button "Close citation"
+  - heading "Conversations (all accessible workspaces)" [level=2]
+  - paragraph: No matching conversations.
+  - heading "Registered sources" [level=2]
+  - article:
+    - heading "delivery.md" [level=3]
+    - paragraph: Delivery planning with a deliberately long category · Indexed
+    - button "Remove from library"

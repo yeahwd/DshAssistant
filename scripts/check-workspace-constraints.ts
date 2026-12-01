@@ -186,6 +186,9 @@ export function readWorkspaceManifests(repositoryRoot: string): WorkspaceManifes
 }
 
 const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
+  '@deepseek-ai/dsh-workplace-worker': ['mobile-httpd.conf'],
+  '@deepseek-ai/dsh-storage-workplace': ['assets/library.mjs', 'assets/publication.mjs'],
+  '@deepseek-ai/dsh-cloud-execution': ['assets/channel.mjs', 'assets/mobile.mjs', 'assets/sync.mjs', 'assets/sync-shell.mjs'],
   // Tools entry points share error classes and invocation stages through runtime chunks.
   '@deepseek-ai/dsh-tools': ['lib/pipeline.js', 'lib/shared-*.js'],
   // The embedded OAR implementation retains its upstream license.

@@ -344,8 +344,8 @@ export class ChatViewport {
             if (box.element.getBoundingClientRect().top - shift - box.marginTop >= viewportTop) travelling.add(box.element)
           }
         }
-        // Scrolling forward past closing rows shows them shrinking; faded rows would leave their space empty.
-        if (tail && target > start) for (const element of below) travelling.add(element)
+        // Rows below a stationary reader, or crossed on the way to the tail, stay visible as they shrink.
+        if (!tail || target > start) for (const element of below) travelling.add(element)
         return travelling
       },
       prepare: (progress, cancelled) => {

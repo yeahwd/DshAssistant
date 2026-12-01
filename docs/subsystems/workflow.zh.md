@@ -153,6 +153,86 @@ abstract start(request: WorkflowStartRequest): WorkflowRun
 
 Source: [`packages/workflow/workflow/src/index.ts`](../../packages/workflow/workflow/src/index.ts)
 
+<a id="ctxworkplaceexecutionprovider--executionprovider"></a>
+
+### `ctx.workplaceExecutionProvider` — `ExecutionProvider`
+
+Provider implementations retain completed output until explicit release.
+
+```ts cordis-catalog
+/** Identify the execution store before interpreting absent resources.
+ * @returns Stable environment identifier.
+ */
+identity(): Promise<string>
+
+/** List existing provider resources tagged as workplace attempts, including unstarted containers.
+ * @returns Current lease identifiers; the coordinator acts only on its own ledger.
+ */
+resources(): Promise<ReadonlySet<WorkplaceLeaseId>>
+
+/** Create a stopped workspace. An ambiguous response must be reconciled by lease.
+ * @param job Private, immutable dispatch request.
+ */
+create(job: WorkplaceDispatch): Promise<void>
+
+/** Inspect a lease without executing work.
+ * @param lease Server-generated attempt ID.
+ * @returns Resource status and any completion receipt.
+ */
+observe(lease: WorkplaceLeaseId): Promise<WorkplaceWorkerObservation>
+
+/** Start only an existing, never-started workspace.
+ * @param lease Server-generated attempt ID.
+ */
+start(lease: WorkplaceLeaseId): Promise<void>
+
+/** Release one verified workspace and all its private resources.
+ * @param lease Server-generated attempt ID.
+ */
+release(lease: WorkplaceLeaseId): Promise<void>
+```
+
+Source: [`packages/workflow/cloud-execution/src/provider.ts`](../../packages/workflow/cloud-execution/src/provider.ts)
+
+<a id="ctxworkplacegroupusage--groupjobledger"></a>
+
+### `ctx.workplaceGroupUsage` — `GroupJobLedger`
+
+The execution provider projects counts for a company within the caller's authorized scope.
+
+```ts cordis-catalog
+/** Read the source ledger entries for a company.
+ * @param org Authorized company.
+ * @returns Redacted worker entries.
+ */
+entries?(org: string): WorkerEntry[]
+
+/** Read current task and metering totals.
+ * @param org Authorized company.
+ * @returns State counts, occupied internal units and the remaining allowance.
+ */
+usage(org: string): CompanyUsage
+```
+
+Source: [`packages/identity/workplace-identity/src/group.ts`](../../packages/identity/workplace-identity/src/group.ts)
+
+<a id="ctxworkplaceusagereports--groupusagereports"></a>
+
+### `ctx.workplaceUsageReports` — `GroupUsageReports`
+
+A group report reader retains no usage writer or model credentials.
+
+```ts cordis-catalog
+/** Read current company rows after rechecking the login.
+ * @param token Live administrator or auditor login.
+ * @param org Company requested.
+ * @returns Individual rows and their totals.
+ */
+report(token: string, org: string): CompanyUsageStatement
+```
+
+Source: [`packages/identity/workplace-identity/src/usage-query.ts`](../../packages/identity/workplace-identity/src/usage-query.ts)
+
 <a id="workflow-events"></a>
 
 ### `workflow/*` events

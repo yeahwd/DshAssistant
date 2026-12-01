@@ -1,0 +1,6 @@
+- text: {{cwd}}/workspace/alpha/report.txt
+- button "Line wrap" [pressed]
+- button "Read the file again"
+- button "Show file tree"
+- text: EXTERNALLY CHANGED VERSION
+- alert: The file changed. Refresh the preview and try again.

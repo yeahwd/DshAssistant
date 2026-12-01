@@ -759,7 +759,7 @@ it('opens a path menu with the preview pane and requested line', async () => {
   const view = render(<TextPreview {...h.props({ revision: 1, params: { line: 1 } })} useContextMenu={contextMenuHook(openFileMenu)} />)
   await settle()
   fireEvent.contextMenu(view.container.querySelector('[data-textpreview-path]')!, { clientX: 33, clientY: 44 })
-  expect(openFileMenu).toHaveBeenCalledWith({ kind: 'file', value: { sessionId: SESSION, path: ABSOLUTE_PATH, line: 1, paneId: 'pane-1' } }, { x: 33, y: 44 })
+  expect(openFileMenu).toHaveBeenCalledWith({ kind: 'file', value: { sessionId: SESSION, path: ABSOLUTE_PATH, version: 'v1', line: 1, paneId: 'pane-1' } }, { x: 33, y: 44 })
   const p = h.props()
   const info = p.useTabInfo()
   view.rerender(<TextPreview {...p} useContextMenu={contextMenuHook(openFileMenu)} useDocumentPreviews={selector => selector([])}

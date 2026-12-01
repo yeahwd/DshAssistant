@@ -285,6 +285,152 @@ it.skipIf(webSnapshotMode() === 'record')('guides voice setup, records from stan
   await page.getByRole('button', { name: 'Record again', exact: true }).click()
   await stop.waitFor()
   await page.keyboard.press('Escape')
+  await mic.waitFor()
+  const beforeDenial = await input.textContent()
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError'))
+  })
+  await mic.focus()
+  await page.keyboard.press('Enter')
+  await page.getByText('Microphone access is disabled. Allow it in browser and system settings.', { exact: true }).waitFor()
+  expect(await input.textContent()).toBe(beforeDenial)
+  expect(recognize).toHaveBeenCalledOnce()
   expect(messages).toBe(1)
   expect(tripwire.pageErrors).toEqual([])
 }, 120_000)
+
+it.skipIf(!process.env.DSH_SPEECH_MIC_RECEIPT)('transcribes one spoken fixture through the physical microphone into an unsent draft',
+  { timeout: process.env.DSH_SPEECH_MIC_HUMAN === '1' ? 0 : 45_000, retry: 0 }, () => verifyDictation('physical', process.env.DSH_SPEECH_MIC_RECEIPT!))
+
+it.skipIf(!process.env.DSH_SPEECH_FILE_RECEIPT)('transcribes file-backed browser audio into an unsent draft',
+  { timeout: 45_000, retry: 0 }, () => verifyDictation('file', process.env.DSH_SPEECH_FILE_RECEIPT!))
+
+async function verifyDictation(source: 'physical' | 'file', receipt: string): Promise<void> {
+  const { execFile } = await import('node:child_process')
+  const { promisify } = await import('node:util')
+  const human = source === 'physical' && process.env.DSH_SPEECH_MIC_HUMAN === '1'
+  const audio = process.env.DSH_SPEECH_E2E_AUDIO!
+  const overlay = receipt + '.yml'
+  await writeFile(overlay, JSON.stringify([{ id: 'speech-to-text-sensevoice', required: true, config: {
+    dataRoot: receipt + '.runtime',
+    modelDirectory: process.env.DSH_SPEECH_E2E_MODEL, vadModelPath: process.env.DSH_SPEECH_E2E_VAD,
+  } }]))
+  const host = await launchWebScaffold({ profile: { packages: [{ dir: bundle, enabled: true }] },
+    extraOverlayPath: [overlay, fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url))],
+    replayFixture: fileURLToPath(new URL('./fixtures/model-badge/session.v4.jsonl', import.meta.url)), replayProvidersOnly: true })
+  onTestFinished(() => host.close())
+  const provider = host.ctx.speechToText.snapshot().selection.providerId
+  await expect.poll(() => host.ctx.speechToText.snapshot().providers.some(p => p.id === provider)).toBe(true)
+  host.ctx.speechToText.prepare(provider)
+  await expect.poll(() => host.ctx.speechToText.snapshot().providers.find(p => p.id === provider)?.preparation.phase).toBe('ready')
+  const executablePath = process.env.DSH_BROWSER_EXECUTABLE
+  const browser = await chromium.launch({
+    ...(executablePath ? { executablePath, headless: source === 'file' } : {}),
+    args: source === 'file' ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
+      '--use-file-for-fake-audio-capture=' + audio + '%noloop'] : [],
+  })
+  onTestFinished(() => browser.close())
+  const page = await newEnglishPage(browser)
+  await page.context().grantPermissions(['microphone'], { origin: new URL(host.authenticatedUrl).origin })
+  const signals: string[] = []
+  await page.exposeFunction('recordMicTestEvent', (event: string) => signals.push(event))
+  await page.addInitScript(() => {
+    const media = navigator.mediaDevices
+    if (!media) return
+    const report = (window as Window & { recordMicTestEvent?: (event: string) => Promise<void> }).recordMicTestEvent
+    if (!report) throw new Error('Missing microphone test observer')
+    const open = media.getUserMedia.bind(media)
+    let requested = false
+    media.getUserMedia = async (constraints) => {
+      if (requested) throw new Error('Only one physical microphone request is authorized')
+      requested = true
+      try {
+        const stream = await open(constraints)
+        const tracks = stream.getAudioTracks()
+        void report(`audio tracks acquired: ${tracks.length}`)
+        setTimeout(() => { for (const track of tracks) track.stop() }, 4000)
+        return stream
+      } catch (error) {
+        void report('getUserMedia: ' + (error instanceof DOMException ? error.name : 'unknown error'))
+        throw error
+      }
+    }
+  })
+  await page.goto(host.authenticatedUrl)
+  await connectFreshWorkspace(page, host.workspaceCwd)
+  const mic = page.getByRole('button', { name: 'Start recording', exact: true })
+  await mic.waitFor()
+  const devices = await page.evaluate(async () => (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput').length)
+  expect(devices).toBeGreaterThan(0)
+  const stop = page.getByRole('button', { name: 'Stop and transcribe', exact: true })
+  const input = page.locator('[data-composer-input]').first()
+  const service = vi.spyOn(host.ctx.speechToText, 'transcribe')
+  onTestFinished(() => { service.mockRestore() })
+  function matches(text: string): boolean {
+    return /今天下午[三3]点开会/u.test(text.replace(/[\p{P}\s]/gu, ''))
+  }
+  let matched = false
+  let played = false
+  let recording = false
+  try {
+    if (human) {
+      await page.bringToFront()
+      await page.evaluate(() => {
+        const banner = document.createElement('button')
+        banner.id = 'spoken-mic-check'
+        banner.textContent = '开始本次语音验收 · 绿色提示出现后，请念「今天下午三点开会」'
+        banner.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:16px;background:#15385b;color:white;font:20px system-ui;border:0;border-radius:8px'
+        banner.addEventListener('click', () => {
+          banner.disabled = true
+          banner.textContent = '正在打开麦克风，请稍候'
+        }, { once: true })
+        document.body.append(banner)
+      })
+      await writeFile(receipt + '.ready', new Date().toISOString(), { flag: 'wx' })
+      await page.locator('#spoken-mic-check:disabled').waitFor({ timeout: 0 })
+    }
+    await writeFile(receipt + '.attempt', new Date().toISOString(), { flag: 'wx' })
+    await mic.click()
+    await stop.waitFor({ timeout: 20_000 })
+    recording = true
+    if (human) {
+      await page.locator('#spoken-mic-check').evaluate((element) => {
+        element.textContent = '现在请念「今天下午三点开会」'
+        element.style.background = '#166534'
+      })
+      // Leave time to speak before the independent four-second track limit.
+      await new Promise<void>(resolve => setTimeout(resolve, 3400))
+    } else if (source === 'physical') {
+      await promisify(execFile)('/usr/bin/afplay', [audio], { timeout: 3500 })
+      played = true
+    } else {
+      // The file-backed device supplies the two-second utterance in real time.
+      await new Promise<void>(resolve => setTimeout(resolve, 2700))
+    }
+    await stop.click({ timeout: 2000 })
+    // Keep any incidental speech out of assertion output and the retained receipt.
+    await expect.poll(async () => matches(await input.innerText()), { timeout: 8000 }).toBe(true)
+    matched = true
+    expect(signals).toContain('audio tracks acquired: 1')
+  } finally {
+    const submitted = host.ctx.agents.list().some(a => a.session.snapshotEvents().some(e => e.type === 'user/message'))
+    const draftCharacters = (await input.innerText()).trim().length
+    await page.close()
+    // Measure the PCM delivered to the recognizer without persisting audio or incidental speech.
+    const inputs = service.mock.calls.map(([spec]) => {
+      const pcm = Buffer.from(spec.audio.buffer, spec.audio.byteOffset, spec.audio.byteLength)
+      let peak = 0, squares = 0
+      for (let offset = 44; offset + 1 < pcm.length; offset += 2) {
+        const sample = pcm.readInt16LE(offset) / 32768
+        peak = Math.max(peak, Math.abs(sample))
+        squares += sample * sample
+      }
+      const samples = (pcm.length - 44) / 2
+      return { seconds: samples / 16000, peak, rms: Math.sqrt(squares / samples), language: spec.language }
+    })
+    const inference = service.mock.settledResults.map(result => result.type === 'fulfilled'
+      ? { result: 'fulfilled', matched: matches(result.value.text), characters: result.value.text.trim().length } : { result: result.type })
+    await writeFile(receipt, JSON.stringify({ source, human, devices, signals, recording, played, inputs, inference, draftCharacters, matched, submitted }) + '\n', { flag: 'wx' })
+    expect(submitted).toBe(false)
+  }
+}

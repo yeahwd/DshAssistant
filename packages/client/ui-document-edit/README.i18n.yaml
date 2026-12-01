@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-document-edit/README.md
+/:
+  en: 56980c4f23a7cff3
+  zh: b54052b587fde8a4
+/deepseek-ai-dsh-client-ui-document-edit:
+  en: 79b1ed585753616d
+  zh: 54b2dffe7e5fca4a
+/deepseek-ai-dsh-client-ui-document-edit/summary:
+  en: 138bab2726b7f50e
+  zh: 1d6e9204891bd0c2
+/deepseek-ai-dsh-client-ui-document-edit/table-of-contents:
+  en: 122f0d41696980b1
+  zh: f3d226c50f80fae7
+/deepseek-ai-dsh-client-ui-document-edit/use-this-package:
+  en: e9bbd39f892fb8d2
+  zh: 5be1858584d3c28e
+/deepseek-ai-dsh-client-ui-document-edit/understand-the-implementation:
+  en: af521ecc8f0958d6
+  zh: 69f002c05aa452cc
+/deepseek-ai-dsh-client-ui-document-edit/model-experience:
+  en: 215e7ba838619b7b
+  zh: 215e7ba838619b7b
+/deepseek-ai-dsh-client-ui-document-edit/model-experience/rewrite-request:
+  en: 720f0ae298410bd8
+  zh: 7a4b1432a9359ec4
+/deepseek-ai-dsh-client-ui-document-edit/model-experience/rewrite-request/what-the-model-sees:
+  en: 753488ba5bd72329
+  zh: 4662cf9e98251ff6
+/deepseek-ai-dsh-client-ui-document-edit/model-experience/rewrite-request/token-effect:
+  en: c4c172fc787c8bed
+  zh: 3e34a55bee85069f
+/deepseek-ai-dsh-client-ui-document-edit/model-experience/rewrite-request/kv-cache-effect:
+  en: 04570374a5c51c5d
+  zh: daf8cbb964d7d0cb
+/deepseek-ai-dsh-client-ui-document-edit/known-limitations-and-deferred-work:
+  en: c67b3600337227a4
+  zh: cf67a05eb1c9e0c9
+/deepseek-ai-dsh-client-ui-document-edit/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

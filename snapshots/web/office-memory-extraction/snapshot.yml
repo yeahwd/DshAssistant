@@ -1,0 +1,11 @@
+version: 1
+scenario: office-memory-extraction
+profile: web
+composition: web-office
+recording: authored
+platform: posix
+header:
+  class: office-memory-extraction
+  pin: true
+workspace:
+  final: true

@@ -1,5 +1,6 @@
 /** Resolve the Desktop auto-update channel and its Tencent COS destination. */
 
+import { desktopProduct } from './desktop-product.mjs'
 import { valid } from 'semver'
 
 /** Environment variable that selects the Desktop update deployment. */
@@ -166,12 +167,17 @@ export function resolveDesktopAutoUpdateConfig(env, platform, arch) {
   const target = resolveDesktopAutoUpdateTarget(platform, arch)
   const deployment = UPDATE_ENVIRONMENTS[environment]
   let origin = deployment.fixedOrigin
+  const office = desktopProduct(env).office
+  if (office) {
+    origin = httpsOrigin(requiredEnvironmentValue(env, 'DSH_OFFICE_UPDATE_ORIGIN'), 'DSH_OFFICE_UPDATE_ORIGIN')
+    if (origin === UPDATE_ENVIRONMENTS.production.fixedOrigin) throw new Error('desktop auto-update: Office requires its own update origin')
+  }
   if (origin === undefined) {
     const { originEnvName } = deployment
     if (originEnvName === undefined) throw new Error('desktop auto-update: selected deployment has no origin')
     origin = httpsOrigin(requiredEnvironmentValue(env, originEnvName), originEnvName)
   }
-  let releasePrefix = 'dsh-desk'
+  let releasePrefix = office ? 'dsh-office' : 'dsh-desk'
   if (environment === 'test') {
     const releaseId = requiredEnvironmentValue(env, 'DOWNLOAD_TEST_RELEASE_ID')
     if (!/^[a-f0-9]{32}$/u.test(releaseId)) {
@@ -201,7 +207,9 @@ export function resolveDesktopAutoUpdateConfig(env, platform, arch) {
  */
 export function resolveDesktopUploadConfig(env, platform, arch) {
   const update = resolveDesktopAutoUpdateConfig(env, platform, arch)
-  const deployment = UPDATE_ENVIRONMENTS[update.environment]
+  const deployment = desktopProduct(env).office
+    ? { bucketEnvName: 'DSH_OFFICE_COS_BUCKET', secretIdEnvName: 'DSH_OFFICE_COS_SECRET_ID', secretKeyEnvName: 'DSH_OFFICE_COS_SECRET_KEY' }
+    : UPDATE_ENVIRONMENTS[update.environment]
   return {
     ...update,
     bucket: requiredEnvironmentValue(env, deployment.bucketEnvName),

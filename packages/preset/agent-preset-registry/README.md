@@ -25,6 +25,8 @@ Choose an Agent’s tools, prompt sections and skills through declarative preset
 <a id="use-this-package"></a>
 ## Use this package
 
+A definition with `selectable: false` retains its roster label and explicit mount/recovery support, but rejects generic switches into or out of its Sessions. Its owning workflow must enforce new-task admission. General preset menus and settings omit these definitions.
+
 ### Minimal configuration
 
 ```yaml

@@ -1,0 +1,55 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/bundle/workplace-worker/README.md
+/:
+  en: ead611737673ce5f
+  zh: 4d05b563bd5faf9f
+/deepseek-ai-dsh-workplace-worker:
+  en: 649cb839f0a39f9f
+  zh: da6954b518e1d880
+/deepseek-ai-dsh-workplace-worker/summary:
+  en: 47b34926938ca970
+  zh: ff6f0e1a232039d2
+/deepseek-ai-dsh-workplace-worker/table-of-contents:
+  en: b9938b77b215178f
+  zh: c358bc8be371c957
+/deepseek-ai-dsh-workplace-worker/start-a-worker-profile:
+  en: eeb210365ea73818
+  zh: 566e19f98f3e2154
+/deepseek-ai-dsh-workplace-worker/mobile-browser-access:
+  en: 8e69888f05fb1304
+  zh: dc47011080021939
+/deepseek-ai-dsh-workplace-worker/execution-settings:
+  en: 02351ea6dd6636a3
+  zh: e11b0ca84e0e0475
+/deepseek-ai-dsh-workplace-worker/feishu-remote-assistant:
+  en: 30456908f804a486
+  zh: 23aaba9b3dd8f303
+/deepseek-ai-dsh-workplace-worker/isolation-and-operator-access:
+  en: 0a75f29f4dc1444b
+  zh: e992b840e02e5603
+/deepseek-ai-dsh-workplace-worker/stop-and-recover:
+  en: 343bea07f1310cf6
+  zh: 381065e68ecd8496
+/deepseek-ai-dsh-workplace-worker/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-workplace-worker/model-experience/document-jobs:
+  en: 8b0fdc7e3dd2c7a8
+  zh: 4c35b041e9456f8d
+/deepseek-ai-dsh-workplace-worker/model-experience/document-jobs/what-the-model-sees:
+  en: 3a00dd3244554e15
+  zh: 2cb9b051354d1a9f
+/deepseek-ai-dsh-workplace-worker/model-experience/document-jobs/token-effect:
+  en: 5b5511048403a00e
+  zh: 7f27dc056768b822
+/deepseek-ai-dsh-workplace-worker/model-experience/document-jobs/kv-cache-effect:
+  en: ba9c3f96976eb39b
+  zh: 103dfdd798ed498d
+/deepseek-ai-dsh-workplace-worker/known-limitations-and-deferred-work:
+  en: 090c2948253734b1
+  zh: 523aab37e56c2448
+/deepseek-ai-dsh-workplace-worker/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

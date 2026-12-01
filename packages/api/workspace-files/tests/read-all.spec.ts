@@ -1,6 +1,6 @@
 /** Full-file reads retain the ordinary file gates and never return a silently truncated result. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mkdir, realpath, symlink, writeFile } from 'node:fs/promises'
+import { link, mkdir, realpath, symlink, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { FsVersion } from '@deepseek-ai/dsh-fs'
 import { failureOf, openWorkspace, signal, type Harness } from './harness.ts'
@@ -11,6 +11,73 @@ beforeEach(async () => { harness = await openWorkspace('dsh-workspace-files-read
 afterEach(async () => { await harness.dispose() })
 
 describe('workspaceFiles.readBytes — complete files', () => {
+  it('exports a selected version and refuses stale selections before reading bytes', async () => {
+    const path = join(harness.workspace, 'report.txt')
+    await writeFile(path, 'selected')
+    const files = harness.endpoint()
+    const { version } = await files.stat(harness.scope, path, signal())
+    expect(Buffer.from((await files.readBytes(harness.scope, path, { expectedVersion: version }, signal())).data).toString()).toBe('selected')
+    await writeFile(path, 'changed contents')
+    const read = vi.spyOn(harness.ctx.fs, 'readBytes')
+    expect(await failureOf(files.readBytes(harness.scope, path, { expectedVersion: version }, signal())))
+      .toEqual({ code: 'workspace-file/changed', details: { path } })
+    expect(read).not.toHaveBeenCalled()
+  })
+
+  it.each(['complete', 'range', 'text'] as const)('refuses a file changed during a %s read', async (mode) => {
+    const path = join(harness.workspace, 'report.txt')
+    await writeFile(path, 'selected')
+    const fs = harness.ctx.fs
+    const files = harness.endpoint()
+    if (mode === 'complete') {
+      const original = fs.readBytes.bind(fs)
+      vi.spyOn(fs, 'readBytes').mockImplementationOnce(async (...args) => {
+        const result = await original(...args)
+        await writeFile(path, 'changed contents')
+        return result
+      })
+    } else if (mode === 'range') {
+      const original = fs.readByteRange.bind(fs)
+      vi.spyOn(fs, 'readByteRange').mockImplementationOnce(async (...args) => {
+        const result = await original(...args)
+        await writeFile(path, 'changed contents')
+        return result
+      })
+    } else {
+      vi.spyOn(fs, 'streamText').mockImplementationOnce(async () => (async function* () {
+        await writeFile(path, 'changed contents')
+        yield 'selected'
+      })())
+    }
+    const operation = mode === 'text' ? files.read(harness.scope, path, {}, signal())
+      : files.readBytes(harness.scope, path, mode === 'range' ? { range: {} } : {}, signal())
+    expect(await failureOf(operation)).toEqual({ code: 'workspace-file/changed', details: { path } })
+  })
+
+  it('refuses a retargeted directory even when the file has the same metadata', async () => {
+    const first = join(harness.workspace, 'first')
+    const second = join(harness.workspace, 'second')
+    const current = join(harness.workspace, 'current')
+    await mkdir(first)
+    await mkdir(second)
+    await writeFile(join(first, 'report.txt'), 'selected')
+    await link(join(first, 'report.txt'), join(second, 'report.txt'))
+    await symlink(first, current, 'junction')
+    const files = harness.endpoint()
+    const before = await files.stat(harness.scope, join(first, 'report.txt'), signal())
+    expect((await files.stat(harness.scope, join(second, 'report.txt'), signal())).version).toBe(before.version)
+    const original = harness.ctx.fs.readBytes.bind(harness.ctx.fs)
+    vi.spyOn(harness.ctx.fs, 'readBytes').mockImplementationOnce(async (...args) => {
+      const bytes = await original(...args)
+      await unlink(current)
+      await symlink(second, current, 'junction')
+      return bytes
+    })
+    const path = join(current, 'report.txt')
+    expect(await failureOf(files.readBytes(harness.scope, path, {}, signal())))
+      .toEqual({ code: 'workspace-file/changed', details: { path } })
+  })
+
   it('reads the complete bytes independently of the window cap', async () => {
     const bytes = Buffer.from([0, 255, 1, 2])
     await writeFile(join(harness.workspace, 'file.bin'), bytes)

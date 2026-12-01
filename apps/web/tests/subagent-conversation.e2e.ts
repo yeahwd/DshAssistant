@@ -30,10 +30,10 @@ const AVAILABLE_CHILD_EXPANDED_EXPECTED = fileURLToPath(
 const CATALOG_PUSH_EXPECTED = fileURLToPath(new URL('../../../snapshots/web/subagent-conversation/catalog-push.expected.md', import.meta.url))
 const TREE_EXPECTED = fileURLToPath(new URL('../../../snapshots/web/subagent-conversation/tree.expected.md', import.meta.url))
 const BRANCHLESS_EXPECTED = fileURLToPath(new URL('../../../snapshots/web/subagent-conversation/branchless.expected.md', import.meta.url))
-const SIDEBAR_EXPECTED = fileURLToPath(new URL('../../../snapshots/web/subagent-conversation/sidebar.expected.md', import.meta.url))
+const SIDEBAR_EXPECTED = fileURLToPath(new URL('./expected/subagent-conversation/sidebar.expected.md', import.meta.url))
 const SIDEBAR_CHAT_EXPECTED = fileURLToPath(new URL('../../../snapshots/web/subagent-conversation/sidebar-chat.expected.md', import.meta.url))
 const GRANDCHILD_EXPECTED = fileURLToPath(new URL('../../../snapshots/web/subagent-conversation/nested.expected.md', import.meta.url))
-const FORK_EXPECTED = fileURLToPath(new URL('../../../snapshots/web/subagent-conversation/fork.expected.md', import.meta.url))
+const FORK_EXPECTED = fileURLToPath(new URL('./expected/subagent-conversation/fork.expected.md', import.meta.url))
 const MIGRATING_CHILD_EXPECTED = fileURLToPath(new URL(
   './expected/subagent-conversation/migration-required-child.expected.md', import.meta.url,
 ))
@@ -640,6 +640,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
       '[role="tree"][aria-label="Sessions"]',
       scaffold.workspaceCwd,
     )
+    const parent = scaffold.ctx.sessions.get(parentId)!
+    expect(parent.snapshotEvents().filter(event => event.type === 'turn/end').at(-1)?.data.reason.kind).toBe('error')
     await compareOrRefreshGolden(SIDEBAR_EXPECTED, sidebar, MODE)
   })
 

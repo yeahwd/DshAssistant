@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 Preview files in the right Sidebar and choose among registered renderers. Markdown and code support paged text; PDF, HTML, common images, and spreadsheets receive complete bytes; unknown extensions use plain text. Word and PowerPoint documents convert locally to PDF; spreadsheets open in the browser. The tab provides file status, renderer selection, wrap, and automatic or manual reload. Plugins can add local opening controls to the header and unsupported-preview empty state.
 
+Open an MP3 or MP4 workspace file to play it using the browser controls. Playback depends on the browser codec and the configured file read limit.
+
 ## Table of Contents
 
 - [What it registers](#what-it-registers)
@@ -44,6 +46,8 @@ Document implementations register metadata with `ctx.documentPreviews.register({
 A tab uses the Session address built by `fileAddressFor`, carrying a relative or absolute path. Routing preserves `.` and `..` path segments in the address and its content identity; the Host resolves them. `hostFileOf(address)` takes the Session only from that address, with no external Session argument; neither current nor Tab Session is borrowed. The Host resolves file and related paths through the Session filesystem, whose backend controls read authority. Metadata for the same complete address is shared by every UI, including Global components. The [Workspace Files README](../../api/workspace-files/README.md) owns these rules; renderer selection does not change the navigation address.
 
 After all text pages load, Markdown images use the authenticated `/api/file` route for absolute file paths and paths relative to the source document's directory. Relative images wait for the Host's absolute document path. URL escapes are decoded once; query and fragment suffixes are excluded from the filename. HTTP(S) images retain their authored URLs, and failed image loads show alt text. Local images require an HTTP(S) application base URL; image files are not added to automatic-refresh dependencies.
+
+The path menu carries the loaded source version. Downloads through [file actions](../ui-file-actions/README.md) reject a changed version and ask the reader to refresh. Image context menus save their displayed original bytes. These operations do not retain historical files on disk.
 
 <a id="how-it-reads"></a>
 ## How it reads

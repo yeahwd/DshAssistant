@@ -1,0 +1,23 @@
+- id: storage-domain
+  config:
+    backend: json
+    routes:
+      workplace_objects: sqlite
+      workplace_catalog: sqlite
+      workplace_publications: sqlite
+      workplace_collaboration: sqlite
+      workplace_jobs: sqlite
+      workplace_sync: sqlite
+      workplace_channels: sqlite
+- insert:
+    - id: workplace-schedule
+      name: '@deepseek-ai/dsh-schedule'
+      required: true
+      disabled: !!js process.env.DSH_WORKPLACE_SYNC_PORT === undefined
+    - id: workplace-jobs
+      name: '@deepseek-ai/dsh-cloud-execution'
+      required: true
+      config:
+        channelFile: !!js process.env.DSH_WORKPLACE_CHANNEL_FILE
+        syncPort: !!js 'process.env.DSH_WORKPLACE_SYNC_PORT === undefined ? undefined : Number(process.env.DSH_WORKPLACE_SYNC_PORT)'
+        settingsFile: !!js process.env.DSH_WORKPLACE_WORKER_FILE

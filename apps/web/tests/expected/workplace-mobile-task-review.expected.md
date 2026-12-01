@@ -1,0 +1,13 @@
+- region "Review task":
+  - heading "Review task" [level=3]
+  - paragraph: Upload to your private files and run document statistics on the server.
+  - term: Account
+  - definition: north / ada
+  - term: Task title
+  - definition: Count agenda items
+  - term: Attachment
+  - definition: agenda.txt
+  - term: Bytes
+  - definition: "31"
+  - button "Back"
+  - button "Approve and submit"

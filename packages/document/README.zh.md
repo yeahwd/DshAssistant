@@ -27,6 +27,8 @@ kind: "package-group"
 | 包 | 职责 | ctx 键 |
 |---|---|---|
 | [office-to-pdf](office-to-pdf/README.zh.md) | 将已授权 Office 字节转换为完整 PDF，并提供有界队列和缓存 | `ctx.officeToPdf` |
+| [document-edit](document-edit/README.zh.md) | 带版本检查的 Markdown 选区修改和审阅 | `ctx.documentEdit` |
+| [document-editor-office](document-editor-office/README.zh.md) | 私有 ONLYOFFICE 部署使用的签名 DOCX 工作副本 | `ctx.documentEdit` |
 
 -----
 

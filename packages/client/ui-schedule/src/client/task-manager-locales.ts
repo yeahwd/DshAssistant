@@ -1,8 +1,45 @@
 /** Copy for the retained-reminder task manager's `schedule.manager` namespace. */
 import { frequencyEn, frequencyJa, frequencyEs, frequencyFr, frequencyDe, frequencyRu, frequencyPt, frequencyZh } from './frequency-locales.ts'
 
+
+const automationEn = {
+  'automation.connections': 'Required connections',
+  'automation.connectionsError': 'Could not load connections. Reopen the form to retry.',
+  'automation.noConnections': 'No connection selected; this task can work on local files.',
+  'automation.unavailableConnection': 'Saved connection unavailable; reconnect the same account or remove this binding.',
+  'automation.template': 'Template',
+  'automation.chooseTemplate': 'Choose a template',
+  'automation.dailyTitle': 'Daily workspace review',
+  'automation.dailyPrompt': 'Review files in the linked workspace and summarize recent changes, unresolved questions and suggested next steps. Cite the source paths. Save a new dated report without overwriting existing files. Do not send messages or modify external services.',
+  'automation.weeklyTitle': 'Weekly work plan',
+  'automation.weeklyPrompt': 'Review the linked workspace and prepare a weekly plan with priorities, dependencies and open questions. Cite the source paths and save a new dated report without overwriting existing files. Do not invent progress or send messages.',
+  'automation.expert': 'Expert',
+  'automation.defaultExpert': 'Current default, fixed when created',
+  'automation.expertsError': 'Could not load experts. Retry before choosing one.',
+  'automation.online': 'This device and the app must stay running. Delivery records link to the conversation where you can check results. Deleting a plan does not stop work already delivered.',
+  'automation.deliveryFailed': 'The last delivery was not confirmed. Check its conversation and any external results before running or resuming; an action may already have happened.',
+} as const
+const automationZh: Record<keyof typeof automationEn, string> = {
+  'automation.connections': '所需连接器',
+  'automation.connectionsError': '暂时无法加载连接器，请重新打开表单重试',
+  'automation.noConnections': '未绑定连接器，可执行本地文件任务',
+  'automation.unavailableConnection': '已保存的连接不可用，请恢复原账号授权或移除此绑定',
+  'automation.template': '自动化模板',
+  'automation.chooseTemplate': '选择模板',
+  'automation.dailyTitle': '每日工作区简报',
+  'automation.dailyPrompt': '阅读关联工作区中的文件，汇总近期变动、待确认问题及建议的下一步，注明来源路径。另存带日期的新报告，不覆盖已有文件，不发送消息或修改外部平台。',
+  'automation.weeklyTitle': '每周工作计划',
+  'automation.weeklyPrompt': '根据关联工作区中的文件拟定本周工作计划，列出优先级、依赖和待确认问题，注明来源路径。另存带日期的新报告，不覆盖已有文件，不虚构进度，不发送消息。',
+  'automation.expert': '执行专家',
+  'automation.defaultExpert': '当前默认专家，创建时固定',
+  'automation.expertsError': '暂时无法加载专家，请重试后选择',
+  'automation.online': '本机和应用需要保持运行。投递记录可打开会话核对执行结果；删除计划不会停止已投递的工作',
+  'automation.deliveryFailed': '上次投递未获确认。再次运行或恢复前，请先核对会话及外部结果，避免重复执行已发生的操作',
+}
+
 /** English task-manager dictionary and key domain. */
 export const en = {
+  ...automationEn,
   'host.create': 'Create',
   'host.createMethod': 'Choose a creation method',
   'host.chatCreate': 'Create in a session',
@@ -169,6 +206,7 @@ export type TaskManagerKey = keyof typeof en
 
 /** Simplified Chinese dictionary with the same keys as English. */
 export const zh: Record<TaskManagerKey, string> = {
+  ...automationZh,
   'host.create': '创建',
   'host.createMethod': '选择创建方式',
   'host.chatCreate': '在会话中创建',
@@ -330,6 +368,7 @@ export const zh: Record<TaskManagerKey, string> = {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  ...automationEn,
   ...frequencyJa,
   'host.create': '作成',
   'host.createMethod': '作成方法を選択',
@@ -490,6 +529,7 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  ...automationEn,
   'panel': 'Tareas de automatización',
   'title': 'Tareas de automatización',
   'new.action': 'Nuevo',
@@ -651,6 +691,7 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  ...automationEn,
   'panel': "Tâches d'automatisation",
   'title': "Tâches d'automatisation",
   'new.action': 'Nouveau',
@@ -812,6 +853,7 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  ...automationEn,
   'panel': 'Automatisierungsaufgaben',
   'title': 'Automatisierungsaufgaben',
   'new.action': 'Neu',
@@ -973,6 +1015,7 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  ...automationEn,
   'panel': 'Задачи автоматизации',
   'title': 'Задачи автоматизации',
   'new.action': 'Новый',
@@ -1134,6 +1177,7 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  ...automationEn,
   'panel': 'Tarefas de automação',
   'title': 'Tarefas de automação',
   'new.action': 'Novo',

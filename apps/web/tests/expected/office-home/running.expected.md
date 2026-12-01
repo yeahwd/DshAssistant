@@ -1,0 +1,13 @@
+- region "Start from a template":
+  - button "Create a document"
+  - button "Research a topic"
+  - button "Plan a recurring task"
+  - button "Design a cover"
+  - button "Draft a voiceover"
+  - button "Plan a short video"
+  - paragraph: Templates fill an editable draft. Review the details before sending.
+- region "Recent work":
+  - heading "Recent work" [level=2]
+  - list:
+    - listitem:
+      - button "Describe a simple office task. Stopped"

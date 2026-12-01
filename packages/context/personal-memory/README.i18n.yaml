@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/context/personal-memory/README.md
+/:
+  en: 2692b267ca76ab63
+  zh: 7b7bf8e353a747c3
+/deepseek-ai-dsh-personal-memory:
+  en: 3314dad94c0357f9
+  zh: 477682cabe24ef28
+/deepseek-ai-dsh-personal-memory/summary:
+  en: c82e9654c84df2d3
+  zh: 3b16e06a66decba7
+/deepseek-ai-dsh-personal-memory/table-of-contents:
+  en: 122f0d41696980b1
+  zh: 917cba5b76287a42
+/deepseek-ai-dsh-personal-memory/use-this-package:
+  en: 66843eddaa14dd17
+  zh: 24685a99ee2643b4
+/deepseek-ai-dsh-personal-memory/understand-the-implementation:
+  en: 95d22b00a3358306
+  zh: 66beb93a09139a9c
+/deepseek-ai-dsh-personal-memory/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-personal-memory/model-experience/explicit-saved-facts:
+  en: 8c0a430f9fdade81
+  zh: 0f584e346aae0db5
+/deepseek-ai-dsh-personal-memory/model-experience/explicit-saved-facts/what-the-model-sees:
+  en: 88edef5b283e584d
+  zh: 6694a556b3b8f8b6
+/deepseek-ai-dsh-personal-memory/model-experience/explicit-saved-facts/what-the-model-sees/snapshot-introduction:
+  en: 822fa5f110a4c7c3
+  zh: 77af6120026dad06
+/deepseek-ai-dsh-personal-memory/model-experience/explicit-saved-facts/token-effect:
+  en: aefdd2e8ad9214b3
+  zh: 083a2a96ba61c9fd
+/deepseek-ai-dsh-personal-memory/model-experience/explicit-saved-facts/kv-cache-effect:
+  en: 838c0b595fb723ad
+  zh: 04d3516c751c6644
+/deepseek-ai-dsh-personal-memory/model-experience/extraction-candidates:
+  en: 8b4c52174bc19a0d
+  zh: e6184dc8c4aa11c6
+/deepseek-ai-dsh-personal-memory/model-experience/extraction-candidates/what-the-model-sees:
+  en: bbf6e55c613d752e
+  zh: a5943bc4069e7b3a
+/deepseek-ai-dsh-personal-memory/model-experience/extraction-candidates/token-effect:
+  en: c58d295eeb5a668f
+  zh: 9f64eb0c3807096b
+/deepseek-ai-dsh-personal-memory/model-experience/extraction-candidates/kv-cache-effect:
+  en: 36835e25708f9ecd
+  zh: 49b9217b3819fd71
+/deepseek-ai-dsh-personal-memory/known-limitations-and-deferred-work:
+  en: bea8ff74abe4d169
+  zh: 892d5f9340871f4f
+/deepseek-ai-dsh-personal-memory/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

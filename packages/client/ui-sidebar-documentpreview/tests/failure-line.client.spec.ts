@@ -19,6 +19,8 @@ function failure(code: string, details: Record<string, unknown> = {}, message = 
 describe('failureLine', () => {
   it('names each workspace-file code', () => {
     expect(failureLine(t, failure('workspace-file/not-found'))).toBe('error.notFound')
+    expect(failureLine(t, failure('workspace-file/changed'))).toBe('error.changed')
+    expect(failureLine(t, failure('remote-access/denied'))).toBe('error.denied')
     expect(failureLine(t, failure('workspace-file/not-text'))).toBe('error.notText')
     expect(failureLine(t, failure('workspace-file/not-regular-file'))).toBe('error.notRegularFile')
   })
@@ -46,6 +48,7 @@ describe('emptyFailureRecourse', () => {
   })
 
   it('retries carrier and unclassified failures', () => {
+    expect(emptyFailureRecourse(failure('workspace-file/changed'))).toBe('retry')
     expect(emptyFailureRecourse(failure('gateway/internal'))).toBe('retry')
     expect(emptyFailureRecourse(failure('someday/a-new-code'))).toBe('retry')
   })

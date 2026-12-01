@@ -48,6 +48,8 @@ The [Automation tasks page](../../client/ui-schedule/README.md) also provides ma
 
 Schedule owns task storage and delivery. Agent tools and the Web UI use the same management API.
 
+Host plugins may register durable deadlines with `schedule.registerDeadlineSource(drive)`. The callback receives the current Unix time in milliseconds and returns the next absolute wake time, or undefined when idle. Call `schedule.deadlinesChanged()` after committing a changed deadline and dispose the registration on unload. The contributing plugin owns its data, admission and recovery.
+
 ### Configuration and management API
 
 The service requires `agents`, `sessions`, `storageDomain`, and `sessionPersistence`. Embeddings activate existing Sessions through `schedule/resolve-agent`; the Web composition injects `sessionController` as the fallback and creation provider. New destinations require that creation provider. Delivery needs a backend that acknowledges `session/flush`; storage-domain owns backend routing.
@@ -57,10 +59,15 @@ The service requires `agents`, `sessions`, `storageDomain`, and `sessionPersiste
 | `deliveryHistoryDays` | `30` | Retain 1–3650 days of receipts, measured back from each appended delivery. |
 | `deliveryHistoryRecords` | `200` | Retain the newest 1–10,000 receipts per task. |
 | `newSessionIntervalSeconds` | `60` | Delivery floor for `new` targets, from 60 through 604,800 seconds. |
+| `overlapPolicy` | `target` | `target` allows fresh-session overlap; `forbid` holds every task until whole-agent idle. |
+| `missedExecutionPolicy` | `latest` | `latest` catches up once; `skip` advances overdue startup obligations without delivery, ending overdue one-shots. |
+| `deliveryFailurePolicy` | `retain` | `pause` stores a failure timestamp and pauses unconfirmed deliveries; `retain` keeps legacy admission. |
 
 The [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-schedule) defines all fields. Remote `deliveryLimits()` exposes the effective new-Session interval for UI hints.
 
-Create with `create({ title, prompt, timing, target? }, actorSessionId?, signal?)`. `timing.kind` selects `after`, `at`, `every`, `daily`, `weekly`, `cron`, or `rrule`; only its corresponding selector is accepted. The [Schedule reference](../../../docs/subsystems/schedule.md#recurrence-rules) defines each selector and its bounds. For example:
+Optional `requirements` contain non-secret `{ provider, reference }` bindings. Owners list choices through `schedule/requirements` and validate each choice through `schedule/requirement` at creation, rebinding, resume and delivery. An unavailable provider rejects. Validated context joins the logged scheduled message; these references are delivery prerequisites, not a per-tool authorization policy. The owning connector still checks scopes and requests approval for writes.
+
+Create with `create({ title, prompt, timing, target?, requirements? }, actorSessionId?, signal?)`. `timing.kind` selects `after`, `at`, `every`, `daily`, `weekly`, `cron`, or `rrule`; only its corresponding selector is accepted. The [Schedule reference](../../../docs/subsystems/schedule.md#recurrence-rules) defines each selector and its bounds. For example:
 
 ```json
 {"title":"Deploy check","prompt":"Check the deployment.","timing":{"kind":"cron","cron":{"expression":"*/15 9-17 * * 1-5","time_zone":"Asia/Shanghai"}},"target":{"kind":"new_once"}}
@@ -70,7 +77,7 @@ RRULE timing uses `{ kind: "rrule", rrule: "DTSTART:…\nRRULE:…" }`. The mode
 
 The `session` target reuses an existing, unarchived, non-delegated Session; unloaded targets are validated through the header-only `SessionPersistence.stat()` read without activation or history replay. The default `new_once` reserves one Session id, creates it on first delivery, and reuses it. The `new` target creates a fresh Session per delivery. Arming either creating target requires the Session creation provider. Optional `create` values select the directory and preset; omitted values use Host defaults. See [delivery targets](../../../docs/subsystems/schedule.md#delivery-targets) for creation, naming, reuse, and archive admission.
 
-`edit({ id, action: "update", patch, expectedUpdatedAt? }, actorSessionId?, signal?)` changes `title`, `prompt`, `timing`, `target`, or `active`; `action: "delete"` removes the task. Revision mismatch returns `schedule_conflict`; `null` compares an absent stored revision. An equivalent edit preserves the committed occurrence and writes the current format. Pause keeps the task; resume computes its next future occurrence.
+`edit({ id, action: "update", patch, expectedUpdatedAt? }, actorSessionId?, signal?)` changes `title`, `prompt`, `timing`, `target`, `requirements`, or `active`; `action: "delete"` removes the task. Revision mismatch returns `schedule_conflict`; `null` compares an absent stored revision. An equivalent edit preserves the committed occurrence and writes the current format. Pause keeps the task; resume computes its next future occurrence.
 
 `list({ active?, limit?, offset? })`, `catalog()`, `view({ id })`, `history({ id, limit, before? })`, and `run({ id })` serve every Host task. Remote `create` and `edit` delegate to the same native methods. The package root and `/client` expose the same unprefixed types. Remote input failures use `schedule/input-invalid` with `details.code`.
 
@@ -79,7 +86,7 @@ The `session` target reuses an existing, unarchived, non-delegated Session; unlo
 <a id="storage-format"></a>
 ### Storage format and upgrades
 
-The `schedule` domain declares `version: 2, compatibleVersions: [1]` and uses the configured backend with a whole-unit layout. JSON uses `<DSH_HOME>/storages/schedule.json`. SQLite stores the complete task below as JSON text in `u_schedule_tasks.value`, with its id in the primary-key column `key`. It keeps physical schema version **1** (`PRAGMA user_version`) and the same tables; only the `schedule` row in `units.version` changes to **2** on the first successful write. No SQL DDL migration is needed.
+The `schedule` domain declares `version: 3, compatibleVersions: [1, 2]` and uses the configured backend with a whole-unit layout. JSON uses `<DSH_HOME>/storages/schedule.json`. SQLite stores the complete task below as JSON text in `u_schedule_tasks.value`, with its id in the primary-key column `key`. It keeps physical schema version **1** (`PRAGMA user_version`) and the same tables; only the `schedule` row in `units.version` changes to **3** on the first successful write. No SQL DDL migration is needed.
 
 Schedule loads and validates all tasks into memory at Host open. Task lookup, filtering by activity, due time, or target, sorting, pagination, and history queries use that memory. SQLite does not query inside the JSON or maintain separate timing, status, or target columns; its task operations are an initial full-table read and key-based writes/deletes. Pagination limits the response, not the stored rows loaded. The task decoder enforces the JSON fields below; SQLite treats `value` as opaque text.
 
@@ -87,7 +94,7 @@ One current JSON task has this envelope; the table key must equal `record.id`:
 
 ```json
 {
-  "unit": { "name": "schedule", "version": 2 },
+  "unit": { "name": "schedule", "version": 3 },
   "global": null,
   "tables": { "tasks": { "deploy-check": {
     "record": {
@@ -115,12 +122,14 @@ One current JSON task has this envelope; the table key must equal `record.id`:
 | `createdAt`, `updatedAt` | Optional known timestamps. Unknown historical values stay absent. |
 | `lastDelivery`, `deliveryHistory` | Optional receipt and history. A missing history exposes the latest receipt and marks earlier records unavailable; no prompt or destination is invented. [Saved deliveries](../../../docs/subsystems/schedule.md#saved-delivery-records) defines receipt fields and retention. |
 | `pendingDelivery` | Optional `{ targetSessionId }` reservation before creating a per-delivery Session. |
+| `requirements` | Optional resource references validated by registered owners before delivery; omission means none. |
+| `deliveryFailure` | Optional `{ at }` timestamp of an unconfirmed delivery paused by policy; a successful delivery clears it. |
 
-Current writers store explicit target, status, involvement, and history, omit top-level `sessionId`, and keep timestamps absent when unknown. Both versions decode into one task type using optional fields and defaults, without row-level versions. Existing timing kinds and committed occurrences are preserved. Custom text starting with `DTSTART` selects RRULE; other text selects Cron with the chosen zone, and the Host validates it. Model authoring tools expose RRULE only; user labels say Custom/Customize.
+Current writers store explicit target, status, involvement, and history, omit top-level `sessionId`, and keep timestamps absent when unknown. All supported versions decode into one task type using optional fields and defaults, without row-level versions. Existing timing kinds and committed occurrences are preserved. Custom text starting with `DTSTART` selects RRULE; other text selects Cron with the chosen zone, and the Host validates it. Model authoring tools expose RRULE only; user labels say Custom/Customize.
 
 #### Timing record fields
 
-Every v2 `record` contains the five common fields below, plus exactly the fields selected by `kind`. The decoder rejects missing or extra fields. Stored field names use camelCase; management inputs such as `after_seconds`, `every_seconds`, and `time_zone` are not stored under those names.
+Every current `record` contains the five common fields below, plus exactly the fields selected by `kind`. The decoder rejects missing or extra fields. Stored field names use camelCase; management inputs such as `after_seconds`, `every_seconds`, and `time_zone` are not stored under those names.
 
 | Common field | Stored value |
 |---|---|
@@ -153,12 +162,12 @@ For example, the Cron record in the envelope above can instead be an RRULE recor
 
 #### When stored tasks upgrade
 
-`compatibleVersions: [1]` admits v1 alongside v2, then the current task decoder validates and normalizes each row in memory. No separate migration command is needed. Unknown versions reject before tasks activate; invalid input does not change the saved bytes.
+`compatibleVersions: [1, 2]` admits v1 and v2 alongside v3, then the current task decoder validates and normalizes each row in memory. No separate migration command is needed. Unknown versions reject before tasks activate; invalid input does not change the saved bytes.
 
 | Operation | Persistent effect |
 |---|---|
 | Open, catalog, or view | Decode once at Host open; later reads use normalized memory. No file write or Session activation. |
-| Save/edit, including an equivalent Save | Write the edited row in current format and atomically stamp the unit v2. Unchanged rows keep their saved fields. |
+| Save/edit, including an equivalent Save | Write the edited row in current format and atomically stamp the unit v3. Unchanged rows keep their saved fields. |
 | Fire or run now | Normal delivery commits write current task state, including destination reservations and receipts. No additional migration pass. |
 | Delete | Remove the row through the same durable API; a successful write uses the current unit version. |
 
@@ -166,15 +175,15 @@ Normalization walks the task and retained receipts; it neither enumerates missed
 
 #### Future versions
 
-A compatible v3 uses `version: 3, compatibleVersions: [1, 2]`, extends this decoder/defaults, and writes current rows on edits or deliveries. Keep one task type and management API. No startup script or v1→v2→v3 conversion chain is required. A current unit stamp can contain untouched older rows, so retain their decoding until all affected rows are rewritten and validated. If the same saved fields acquire a different meaning, use an explicit discriminator or a recoverable complete upgrade. The storage domain has no incompatible-value migration runner today; Session-log migrations and SQLite physical-layout versions have separate owners. See the shared [domain version policy](../../../docs/subsystems/storage.md#domain-versioning).
+A compatible v4 uses `version: 4, compatibleVersions: [1, 2, 3]`, extends this decoder/defaults, and writes current rows on edits or deliveries. Keep one task type and management API. No startup script or v1→v2→v3→v4 conversion chain is required. A current unit stamp can contain untouched older rows, so retain their decoding until all affected rows are rewritten and validated. If the same saved fields acquire a different meaning, use an explicit discriminator or a recoverable complete upgrade. The storage domain has no incompatible-value migration runner today; Session-log migrations and SQLite physical-layout versions have separate owners. See the shared [domain version policy](../../../docs/subsystems/storage.md#domain-versioning).
 
-A v1 binary rejects a store after a v2 write. Invalid or ambiguous receipts reject rather than inventing their historical destination.
+A v1 or v2 binary rejects a store after a v3 write. Invalid or ambiguous receipts reject rather than inventing their historical destination.
 
 ### Dispatch and lifecycle
 
 All seven kinds use the normal evaluator. Shared [`Cron` and `RRule`](../../util/time/README.md) own pure parsing and bounded recurrence arithmetic; Schedule maps refusal reasons to its input errors and owns task policy, targets, and delivery floors. Existing Cron expression and zone stay authoritative. Reads and metadata edits preserve committed UTC occurrences and stored zone aliases.
 
-Management and delivery writes share one Host FIFO. Mutations recheck cancellation and revisions before persistence; arming rechecks Session-target availability inside that queue. Commits emit `schedule/changed`, recompute the timer, and queue notices separately. Delivery stores a `new` target reservation before creation, enqueues a `schedule` message, awaits Session flush, then saves the receipt, prompt snapshot, and next occurrence or ended status. These separate commits can duplicate delivery after a crash. Reused targets hold an execution slot until the Agent is idle; per-delivery targets can run concurrently. Run-now uses the same admission without moving the next occurrence.
+Management and delivery writes share one Host FIFO. Mutations recheck cancellation and revisions before persistence; arming rechecks Session-target availability inside that queue. Commits emit `schedule/changed`, recompute the timer, and queue notices separately. Delivery stores a `new` target reservation before creation, enqueues a `schedule` message, awaits Session flush, then saves the receipt, prompt snapshot, and next occurrence or ended status. These separate commits can duplicate delivery after a crash. Reused targets hold an execution slot until the Agent is idle; `overlapPolicy: forbid` also holds per-delivery targets. Run-now uses the same admission without moving the next occurrence.
 
 History stays with the task and is pruned only on append. Missing old history keeps the latest receipt and marks earlier records unavailable. Historical Session-log `schedule/change` events retain their frozen types as recorded data; Schedule does not interpret them, warn about them, or import them into the Host store.
 
@@ -276,13 +285,13 @@ Notices append at the next step boundary and preserve the existing request prefi
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- The Host must be running. Failed restore, creation, enqueue, or writes retain the task and warn; there is no retry loop. A later management change, wake, or restart can retry it.
+- The Host must be running. Failed restore, creation, enqueue, or writes retain the task and warn. With `deliveryFailurePolicy: pause`, the task stays paused across restart; with `retain`, a later management change, wake, or restart can retry it.
 - Session flush and task acknowledgment are separate commits, so delivery is at least once. Graceful Agent disposal can discard queued input after a receipt was saved; receipts establish inbox persistence, not execution.
 - Deletion removes saved task history and stops future delivery, retaining Sessions and messages. Session-log reminders require explicit recreation; missing historical prompts and timestamps cannot be recovered.
 - Management is Host-wide, without task-level authorization. The model tool layer refuses delegated callers; Schedule refuses delegated Session targets. Reads and deletion remain available for unavailable targets.
 - Cron uses five-field Vixie syntax; RRULE has a bounded RFC 5545 profile. Both use current IANA data. Restart preserves committed occurrences; exhaustion ends a task after its final delivery.
 - JSON serializes the whole unit including retained histories, and open loads all tasks. Pagination bounds response counts, not storage, memory, prompt bytes, or write cost.
-- The delivery floor is 60 seconds, or the configured interval for `new` targets, measured from the previous occurrence. Late deliveries collapse missed occurrences; per-delivery Sessions can overlap without a concurrency cap.
+- The delivery floor is 60 seconds, or the configured interval for `new` targets, measured from the previous occurrence. Late deliveries collapse missed occurrences unless startup policy skips them; per-delivery Sessions overlap only under `overlapPolicy: target`.
 - Recovery checks the latest receipt Session before delivery. Change notices are best-effort and reach only loaded involved Agents.
 
 <a id="dev-note"></a>

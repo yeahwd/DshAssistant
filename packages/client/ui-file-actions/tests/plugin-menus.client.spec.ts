@@ -6,6 +6,9 @@ import { MenuRegistry } from '@deepseek-ai/dsh-client-ui-context-menu/src/client
 import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
 import { apply } from '../src/client/index.ts'
 import type { FileActionSource } from '../src/types.ts'
+import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import type { RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
+import type { WorkspaceFileBytes } from '@deepseek-ai/dsh-api-workspace-files/types'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
@@ -21,9 +24,11 @@ it('contributes file and image operations without open-in-app and withdraws them
   ctx.provide('contextMenus', { register: registry.register.bind(registry), notify } as never)
   const registerLocale = vi.fn(() => () => {})
   ctx.provide('locale', { register: registerLocale, bind: () => (key: string) => key } as never)
-  const readBytes = vi.fn(async () => ({ ok: true as const, value: { data: [1, 2, 3] } }))
+  const readBytes = vi.fn(async (): Promise<RemoteResult<WorkspaceFileBytes>> => ({ ok: true, value: {
+    absolutePath: '/workspace/image.png', version: 'current', offset: 0, eof: true, data: new Uint8Array([1, 2, 3]),
+  } }))
   const workspaceFiles = {
-    stat: async () => ({ ok: true, value: { absolutePath: '/workspace/image.png' } }),
+    stat: async () => ({ ok: true, value: { absolutePath: '/workspace/image.png', version: 'current' } }),
     readBytes,
   }
   const session = { openWorkspacePath: vi.fn() }
@@ -51,7 +56,15 @@ it('contributes file and image operations without open-in-app and withdraws them
     downloading.select('file-actions.file/download')
     await vi.waitFor(() => { expect(notify).toHaveBeenCalledWith('menu.downloadStarted', true, undefined) })
     expect(save).toHaveBeenCalledOnce()
-    expect(readBytes).toHaveBeenCalledWith(SessionId('files'), 'report.txt', {}, expect.any(AbortSignal))
+    expect(readBytes).toHaveBeenCalledWith(SessionId('files'), 'report.txt', { expectedVersion: 'current' }, expect.any(AbortSignal))
+    notify.mockClear()
+    const stale = registry.resolve({ kind: 'file', value: { sessionId: SessionId('files'), path: 'report.txt', version: 'displayed' } })
+    await stale.ready
+    readBytes.mockResolvedValueOnce({ ok: false, error: new RemoteError('workspace-file/changed', 'changed', { path: 'report.txt' }) })
+    stale.select('file-actions.file/download')
+    await vi.waitFor(() => { expect(notify).toHaveBeenCalledExactlyOnceWith('menu.fileChanged', false) })
+    expect(readBytes).toHaveBeenLastCalledWith(SessionId('files'), 'report.txt', { expectedVersion: 'displayed' }, expect.any(AbortSignal))
+    stale.dispose()
     save.mockRestore()
     const image = registry.resolve({ kind: 'image', value: { url: 'https://example.com/image.png' } })
     await image.ready

@@ -32,6 +32,7 @@
     "@deepseek-ai/dsh-base": "workspace:*",
     "@deepseek-ai/dsh-client-ui-agent-preset": "workspace:*",
     "@deepseek-ai/dsh-client-ui-cordis": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-office-home": "workspace:*",
     "@deepseek-ai/dsh-cmdline": "workspace:*",
     "@deepseek-ai/dsh-command-compact": "workspace:*",
     "@deepseek-ai/dsh-command-goal": "workspace:*",
@@ -109,7 +110,18 @@
     "@deepseek-ai/dsh-cua-bundle": "workspace:*",
     "@deepseek-ai/dsh-experimental-plugin-market-bundle": "workspace:*",
     "@deepseek-ai/dsh-personalized-recommendations": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge-bundle": "workspace:*"
+    "@deepseek-ai/dsh-experimental-forge-bundle": "workspace:*",
+    "@deepseek-ai/dsh-office-experts": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-office-experts": "workspace:*",
+    "@deepseek-ai/dsh-connector": "workspace:*",
+    "@deepseek-ai/dsh-connector-oauth": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-connectors": "workspace:*",
+    "@deepseek-ai/dsh-connector-feishu": "workspace:*",
+    "@deepseek-ai/dsh-office-skills": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-office-skills": "workspace:*",
+    "@deepseek-ai/dsh-personal-memory": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-memory": "workspace:*",
+    "@deepseek-ai/dsh-experimental-browser-use-playwright-mcp": "workspace:*"
   },
   "devDependencies": {
     "@deepseek-ai/dsh-skill-badge": "workspace:*",
@@ -148,6 +160,7 @@
     "@deepseek-ai/dsh-sdk-client": "workspace:*",
     "@deepseek-ai/dsh-session": "workspace:*",
     "@deepseek-ai/dsh-session-checkpoint-policy": "workspace:*",
+    "@deepseek-ai/dsh-session-format-catalog": "workspace:*",
     "@deepseek-ai/dsh-session-log-deepseek": "workspace:*",
     "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
     "@deepseek-ai/dsh-session-query": "workspace:*",
@@ -165,7 +178,16 @@
     "@types/ws": "8.18.1",
     "ajv": "^8.20.0",
     "execa": "^10.0.1",
-    "ws": "8.21.3"
+    "ws": "8.21.3",
+    "@deepseek-ai/dsh-credentials": "workspace:*",
+    "@deepseek-ai/dsh-document-editor-office": "workspace:*",
+    "@deepseek-ai/dsh-document-edit": "workspace:*",
+    "@deepseek-ai/dsh-library": "workspace:*",
+    "@deepseek-ai/dsh-library-local": "workspace:*",
+    "@deepseek-ai/dsh-library-tools": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-document-edit": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-library": "workspace:*",
+    "@deepseek-ai/dsh-workplace-identity": "workspace:*"
   },
   "exports": {
     "./profile-boot": {

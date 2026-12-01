@@ -37,6 +37,11 @@ The [format references](persistence-changes/historical-formats/README.md) cover 
 | `event:compaction/summary` | event | `e2f9a41e0989f54ed8cee80f8db2bcf9d60a5c810dc9d45b83fa050b9dce7602` | [`{ type: "compaction/summary" }`](#persistence-type-sha256-e2f9a41e0989f54ed8cee80f8db2bcf9d60a5c810dc9d45b83fa050b9dce7602) |
 | `event:deliverables/presented` | event | `13d3d180f977bf78081d487ffa0ecb75857349bcab29a5a3fb48189fca2a6176` | [`{ type: "deliverables/presented" }`](#persistence-type-sha256-13d3d180f977bf78081d487ffa0ecb75857349bcab29a5a3fb48189fca2a6176) |
 | `event:developer/message` | event | `510826cf4e1f9220d75c1efd90b349dd9a77fc5ba15d19e16f87e85a48db5f99` | [`{ type: "developer/message" }`](#persistence-type-sha256-510826cf4e1f9220d75c1efd90b349dd9a77fc5ba15d19e16f87e85a48db5f99) |
+| `event:document-edit/change` | event | `f2d7d60af37155b0ac821fad20a70133b2e1d2155b00f060c4504ae930f37887` | [`{ type: "document-edit/change" }`](#persistence-type-sha256-f2d7d60af37155b0ac821fad20a70133b2e1d2155b00f060c4504ae930f37887) |
+| `event:document-edit/presentation` | event | `aacd822b311da1ba5f67155e75e80bd88ea13c739535fef6889a3c668637c1dc` | [`{ type: "document-edit/presentation" }`](#persistence-type-sha256-aacd822b311da1ba5f67155e75e80bd88ea13c739535fef6889a3c668637c1dc) |
+| `event:document-edit/request` | event | `3bcbd044887c091efeee7b27d50e37db33cbf690b0376d74963f7096223f1d7c` | [`{ type: "document-edit/request" }`](#persistence-type-sha256-3bcbd044887c091efeee7b27d50e37db33cbf690b0376d74963f7096223f1d7c) |
+| `event:document-edit/word` | event | `ee43482d13a0c96dfc90529c530477791ee30a5381ba13ba46ddda6efe406d99` | [`{ type: "document-edit/word" }`](#persistence-type-sha256-ee43482d13a0c96dfc90529c530477791ee30a5381ba13ba46ddda6efe406d99) |
+| `event:document-edit/workbook` | event | `d6960d2bb66da5d2e1009149c9ac1888ab3e41f588481622c3970c4e20e752e3` | [`{ type: "document-edit/workbook" }`](#persistence-type-sha256-d6960d2bb66da5d2e1009149c9ac1888ab3e41f588481622c3970c4e20e752e3) |
 | `event:feedback/message-delete` | event | `3ee93b06f3a125850337602bcdf155d2538c43a5c944ec55b1b3c365152d6796` | [`{ type: "feedback/message-delete" }`](#persistence-type-sha256-3ee93b06f3a125850337602bcdf155d2538c43a5c944ec55b1b3c365152d6796) |
 | `event:feedback/message-put` | event | `b5086d249e8502e9ead1d39156bb8d559bde7951cac0f14ce150345b4e42a2bf` | [`{ type: "feedback/message-put" }`](#persistence-type-sha256-b5086d249e8502e9ead1d39156bb8d559bde7951cac0f14ce150345b4e42a2bf) |
 | `event:feedback/record` | event | `b54940ff095c17e874c5be03815f4c2145a256cf3a1d34dae4ab2f7769dfffe8` | [`{ type: "feedback/record" }`](#persistence-type-sha256-b54940ff095c17e874c5be03815f4c2145a256cf3a1d34dae4ab2f7769dfffe8) |
@@ -510,6 +515,63 @@ Source: [`packages/deliverables/tool-present/src/types.ts:15`](../packages/deliv
 
 Source: [`packages/core/session/src/types.ts:317`](../packages/core/session/src/types.ts)
 
+### `document-edit/*`
+
+<a id="document-editchange--log-only"></a>
+
+#### `document-edit/change` — log-only
+
+```ts persistence-catalog
+/** File splices and review decisions, replayed without writing files. */
+'document-edit/change': EditRecord
+```
+
+Source: [`packages/document/document-edit/src/history.ts:30`](../packages/document/document-edit/src/history.ts)
+
+<a id="document-editpresentation--log-only"></a>
+
+#### `document-edit/presentation` — log-only
+
+```ts persistence-catalog
+/** Selected slide drawing changes, owner decisions and PPTX publication receipts. */
+'document-edit/presentation': WordRecord
+```
+
+Source: [`packages/document/document-edit/src/word-history.ts:17`](../packages/document/document-edit/src/word-history.ts)
+
+<a id="document-editrequest--log-only"></a>
+
+#### `document-edit/request` — log-only
+
+```ts persistence-catalog
+/** Exact tool-free input submitted for a selected document passage. */
+'document-edit/request': DocumentEditModelRequest
+```
+
+Source: [`packages/document/document-edit/src/model.ts:24`](../packages/document/document-edit/src/model.ts)
+
+<a id="document-editword--log-only"></a>
+
+#### `document-edit/word` — log-only
+
+```ts persistence-catalog
+/** Owner review decisions and guarded Word export receipts. */
+'document-edit/word': WordRecord
+```
+
+Source: [`packages/document/document-edit/src/word-history.ts:15`](../packages/document/document-edit/src/word-history.ts)
+
+<a id="document-editworkbook--log-only"></a>
+
+#### `document-edit/workbook` — log-only
+
+```ts persistence-catalog
+/** Named range proposals, owner decisions and XLSX publication receipts. */
+'document-edit/workbook': WordRecord
+```
+
+Source: [`packages/document/document-edit/src/word-history.ts:19`](../packages/document/document-edit/src/word-history.ts)
+
 ### `feedback/*`
 
 <a id="feedbackmessage-delete--log-only"></a>
@@ -813,7 +875,7 @@ Source: [`packages/sandbox/sandbox-policy/src/session-mode.ts:33`](../packages/s
 
 Types: [ScheduleChange](subsystems/schedule.md)
 
-Source: [`packages/schedule/schedule/src/types.ts:625`](../packages/schedule/schedule/src/types.ts)
+Source: [`packages/schedule/schedule/src/types.ts:654`](../packages/schedule/schedule/src/types.ts)
 
 ### `session/*`
 
@@ -1360,6 +1422,14 @@ SHA-256: `1e0b0b66b6f0c53fc72e52289d06b4708d776f1ca9df4c86a22bff621d403cf0`
 
 `"aborted"`
 
+<a id="persistence-type-sha256-6a04bdf050e7deea709f730b0b6b7778e3b4b3efde881b348985ee8d6cffc3a2"></a>
+
+### `"accept"`
+
+SHA-256: `6a04bdf050e7deea709f730b0b6b7778e3b4b3efde881b348985ee8d6cffc3a2`
+
+`"accept"`
+
 <a id="persistence-type-sha256-05205074b24d8340cfd7995f6cb64779c7f1241490954700115601e264178877"></a>
 
 ### `"action-cards"`
@@ -1712,6 +1782,14 @@ SHA-256: `18fce9540bb20897a66275499faee6b8296c97e9901fa1ff45a191772448ad1a`
 
 `"danger-full-access"`
 
+<a id="persistence-type-sha256-2e671931f8a983a0e46805ac63e168700e7273a65891e42b2d332e41966fae0b"></a>
+
+### `"decision"`
+
+SHA-256: `2e671931f8a983a0e46805ac63e168700e7273a65891e42b2d332e41966fae0b`
+
+`"decision"`
+
 <a id="persistence-type-sha256-76632533f67879dcb346fcae640540dbc89b2472b0bce88c59f7e48fc5c0e668"></a>
 
 ### `"delegation"`
@@ -1784,6 +1862,46 @@ SHA-256: `b38f206d59bad891fa58c89f97a0036987b3defe7685acbd318fa55eb85f9751`
 
 `"disposed"`
 
+<a id="persistence-type-sha256-b442dc3fbddbe3ca07917c9959444ceda89efcdca6ad49c6ff9fb24f2ae72187"></a>
+
+### `"document-edit/change"`
+
+SHA-256: `b442dc3fbddbe3ca07917c9959444ceda89efcdca6ad49c6ff9fb24f2ae72187`
+
+`"document-edit/change"`
+
+<a id="persistence-type-sha256-742fd0d132dacf6eb547b0f89cbd83a9fac37d80d1c4ed9e4916104518682c3d"></a>
+
+### `"document-edit/presentation"`
+
+SHA-256: `742fd0d132dacf6eb547b0f89cbd83a9fac37d80d1c4ed9e4916104518682c3d`
+
+`"document-edit/presentation"`
+
+<a id="persistence-type-sha256-d86ea6137796e869c3e7036febfa2e747433f774552c51243795d97e67bdb800"></a>
+
+### `"document-edit/request"`
+
+SHA-256: `d86ea6137796e869c3e7036febfa2e747433f774552c51243795d97e67bdb800`
+
+`"document-edit/request"`
+
+<a id="persistence-type-sha256-2df60525f3bbefaf80a8a921e0c4388e7a51f60d6d3a5473eebc3a0b73e265dc"></a>
+
+### `"document-edit/word"`
+
+SHA-256: `2df60525f3bbefaf80a8a921e0c4388e7a51f60d6d3a5473eebc3a0b73e265dc`
+
+`"document-edit/word"`
+
+<a id="persistence-type-sha256-56ce1f570c16177f0a6fe29424a91a6c02f281546c23636da1064bb97444ec94"></a>
+
+### `"document-edit/workbook"`
+
+SHA-256: `56ce1f570c16177f0a6fe29424a91a6c02f281546c23636da1064bb97444ec94`
+
+`"document-edit/workbook"`
+
 <a id="persistence-type-sha256-23af3759678a30de1d11d946772da8c051c63caa67997c5da05d30d7a9fe8a97"></a>
 
 ### `"dsh-session-title-llm"`
@@ -1815,6 +1933,22 @@ SHA-256: `a2be0f0cb59f0d4a06557d45847d1938aced238baa77a6da416e590b8b958553`
 SHA-256: `e42b0f40b5d0b628c6e1c44a8fb9eda0780037a81959e1b93d2dfb47b46b0e87`
 
 `"every"`
+
+<a id="persistence-type-sha256-b050f2f62a561d3ce3828e0925030106af1f2a37f3ebf59b121cee33e85e34b0"></a>
+
+### `"export-intent"`
+
+SHA-256: `b050f2f62a561d3ce3828e0925030106af1f2a37f3ebf59b121cee33e85e34b0`
+
+`"export-intent"`
+
+<a id="persistence-type-sha256-8baab82c3835028fac5275215cd4d0e00d55f57ee2a23742f4a8dbe41219b6a2"></a>
+
+### `"exported"`
+
+SHA-256: `8baab82c3835028fac5275215cd4d0e00d55f57ee2a23742f4a8dbe41219b6a2`
+
+`"exported"`
 
 <a id="persistence-type-sha256-fc351843b8ecbd05d739c4ca4fcd4bc7cfad6c0beacbbd48389959bb1bf06cf3"></a>
 
@@ -2054,6 +2188,14 @@ SHA-256: `fee1caf8ab6a65c1bc981f5a1730164490f22a2a89ffa3d0b76f1f432c44c8b5`
 
 `"instructions"`
 
+<a id="persistence-type-sha256-3e3aec9fb7ad8bebaa8726f4ac3eeac043fa5c7e581b7ef8a279c22075bd82a1"></a>
+
+### `"intent"`
+
+SHA-256: `3e3aec9fb7ad8bebaa8726f4ac3eeac043fa5c7e581b7ef8a279c22075bd82a1`
+
+`"intent"`
+
 <a id="persistence-type-sha256-69d238a6e9b08d67f601b1825962963d8d3523cb69ebf6208c697dc5d058c199"></a>
 
 ### `"interrupted"`
@@ -2117,6 +2259,14 @@ SHA-256: `611cae9a3539733aa0c42f66035a7d90f19dcbbdfb5d9e3b628b13705253942d`
 SHA-256: `4ae007ed190a72c92138b22d059b83208079c7551ca13fb59ae8cf5e23693964`
 
 `"llm/retry-started"`
+
+<a id="persistence-type-sha256-5f4349a8d9d3fbb35b8a8147c21c9111ac5077dc1cc5d3b88d353074c20632ee"></a>
+
+### `"manual"`
+
+SHA-256: `5f4349a8d9d3fbb35b8a8147c21c9111ac5077dc1cc5d3b88d353074c20632ee`
+
+`"manual"`
 
 <a id="persistence-type-sha256-68141cbe3994a5ffcd064c07c75996538437fd9dbf77ce8a2927e89ec577fabe"></a>
 
@@ -2302,6 +2452,22 @@ SHA-256: `0341d4c3dfcd53253cdc1e789d9130d3cd848b6f8b0706bf92f313a68b39ff23`
 
 `"product-interaction"`
 
+<a id="persistence-type-sha256-67a34de72f04d365fa9b4460c7954f0018a044d73be10613e9293056349d07ff"></a>
+
+### `"propose"`
+
+SHA-256: `67a34de72f04d365fa9b4460c7954f0018a044d73be10613e9293056349d07ff`
+
+`"propose"`
+
+<a id="persistence-type-sha256-2d2e6cc1e4c544c2a4cb8215f80730da76ca530c48712939e459c22de930d64d"></a>
+
+### `"proposed"`
+
+SHA-256: `2d2e6cc1e4c544c2a4cb8215f80730da76ca530c48712939e459c22de930d64d`
+
+`"proposed"`
+
 <a id="persistence-type-sha256-e31572180d6b28b73f073ad30ae19d5d82982d3daf984723984e23da1e7c459a"></a>
 
 ### `"provider"`
@@ -2366,6 +2532,14 @@ SHA-256: `383cf73ae4748e5beb281ae74857ba1ffb92ae01075b9fbf51af78b666007a8f`
 
 `"recall"`
 
+<a id="persistence-type-sha256-90919354257cec03891be3791adb0bfbfd998188ca577edcaf8b0f7b714eb391"></a>
+
+### `"redo"`
+
+SHA-256: `90919354257cec03891be3791adb0bfbfd998188ca577edcaf8b0f7b714eb391`
+
+`"redo"`
+
 <a id="persistence-type-sha256-4a561c111a78d4520e850c93795369ea169ff86abd082aee86c8fd38121a65aa"></a>
 
 ### `"refusal"`
@@ -2373,6 +2547,14 @@ SHA-256: `383cf73ae4748e5beb281ae74857ba1ffb92ae01075b9fbf51af78b666007a8f`
 SHA-256: `4a561c111a78d4520e850c93795369ea169ff86abd082aee86c8fd38121a65aa`
 
 `"refusal"`
+
+<a id="persistence-type-sha256-4540ad0a33fa1fcaa4eb9217791e5bf59b8e512dc7e04fd937ac7b70c19fae27"></a>
+
+### `"reject"`
+
+SHA-256: `4540ad0a33fa1fcaa4eb9217791e5bf59b8e512dc7e04fd937ac7b70c19fae27`
+
+`"reject"`
 
 <a id="persistence-type-sha256-fab35c4520883c0d69e42d079c9f543fc5ac7a2d15b537b5572fcd99059c7018"></a>
 
@@ -2974,6 +3156,14 @@ SHA-256: `2c4c21f19f426a58f2dac914e34313aa43f8408972de857a486d1f086d5adb6c`
 
 `"unavailable"`
 
+<a id="persistence-type-sha256-71e422ec47510060bed77ef4e4bda655335b3e16df95f82f2ea4036b15aa068d"></a>
+
+### `"undo"`
+
+SHA-256: `71e422ec47510060bed77ef4e4bda655335b3e16df95f82f2ea4036b15aa068d`
+
+`"undo"`
+
 <a id="persistence-type-sha256-05a2796621b1ee6c03ef7abe560b25116bb4da4d592312117242a78415a32b04"></a>
 
 ### `"unknown"`
@@ -3085,6 +3275,14 @@ SHA-256: `a3edd1efd1fef21b72c55e213c8a8b24196b091abde2b89db52be0b2aaae3cfa`
 SHA-256: `8e8155594e07812356b67d732196dda894b0f9c91a5969d51612cf490b0a016d`
 
 `"workspace/changes"`
+
+<a id="persistence-type-sha256-56cfe8855ed2ecc15620a5bd1af60e9b6a0a297f7c2b2691bf312f6e4028eebf"></a>
+
+### `"written"`
+
+SHA-256: `56cfe8855ed2ecc15620a5bd1af60e9b6a0a297f7c2b2691bf312f6e4028eebf`
+
+`"written"`
 
 <a id="persistence-type-sha256-93d38436347f67c9022aacbc4472e283d722bcab8eb73fc376aaf7b6a6b9fb35"></a>
 
@@ -3448,6 +3646,68 @@ Sources: [`packages/llm/llm/src/message.ts:157`](../packages/llm/llm/src/message
 Source compatibility: `source` — `session-source-attribution` v1; `session.developer-message.source`; `kind`; `preserve`.
 
 Attribution-only additions: `action-cards`, `tmux-context`, `user-question-reply`, `working-directory`.
+
+<a id="persistence-type-sha256-0477eb71646cd81d16575099fecf9ca8dd79e21cd76114c38dec07ccd36c5c0c"></a>
+
+<a id="persistence-type-documenteditmodelrequest"></a>
+
+<a id="persistence-type-packagesdocumentdocument-editsrcmodeltsdocumenteditmodelrequest"></a>
+
+### `DocumentEditModelRequest`
+
+SHA-256: `0477eb71646cd81d16575099fecf9ca8dd79e21cd76114c38dec07ccd36c5c0c`
+
+Sources: [`packages/document/document-edit/src/model.ts:12`](../packages/document/document-edit/src/model.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `end` | required | `number` |
+| `maxTokens` | required | `number` |
+| `messages` | required | [`Message[]`](#persistence-type-sha256-42e2ff61928fb7dfaf0f057d61686f3a32ff713da419d12d4f250efc96733fe0) |
+| `route` | required | [`ModelSelection`](#persistence-type-sha256-f09e5e7acf5ff5ccd193ff2eeec015fa2ff7c29d98bc465f8c3302058d47e29b) |
+| `start` | required | `number` |
+| `system` | required | `string` |
+| `version` | required | `string` |
+
+<a id="persistence-type-sha256-07789e650b6e2639aed22884063d24897d0a299c170fec56bee238033df62817"></a>
+
+<a id="persistence-type-editproposal"></a>
+
+<a id="persistence-type-packagesdocumentdocument-editsrctypestseditproposal"></a>
+
+### `EditProposal`
+
+SHA-256: `07789e650b6e2639aed22884063d24897d0a299c170fec56bee238033df62817`
+
+Sources: [`packages/document/document-edit/src/types.ts:9`](../packages/document/document-edit/src/types.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `after` | required | `string` |
+| `before` | required | `string` |
+| `end` | required | `number` |
+| `id` | required | `string` |
+| `start` | required | `number` |
+| `version` | required | `string` |
+
+<a id="persistence-type-sha256-a68194575c055eafff9a560fa4c8783b9d9f102def9cfc98ad6845e9d33b9a20"></a>
+
+<a id="persistence-type-editrecord"></a>
+
+<a id="persistence-type-packagesdocumentdocument-editsrchistorytseditrecord"></a>
+
+### `EditRecord`
+
+SHA-256: `a68194575c055eafff9a560fa4c8783b9d9f102def9cfc98ad6845e9d33b9a20`
+
+Sources: [`packages/document/document-edit/src/history.ts:19`](../packages/document/document-edit/src/history.ts)
+
+| kind | Form property | Other required fields | Full definition |
+|---|---|---|---|
+| `intent` | not declared | `action`: [`WriteAction`](#persistence-type-sha256-c4aae3ca6daadf8ed672a788a4998287fc6608f0effbffcf37c3c1b18592fbda); `base`: `string`; `change`: [`TextChange`](#persistence-type-sha256-84169762965af25ab57307061ea05f2916da053d5f0bbe8d8a0a4f1cbaec5c99); `path`: `string`; `proposalId`: [`union (2 variants)`](#persistence-type-sha256-799231ac91869a6695666505343003905638e1b4d11349bff953d4dbfe3191ba) | [`{ kind: "intent" }`](#persistence-type-sha256-acc7d34c26f4928e6103f1e4670cdbf3fcfdd6f75ff3b6c6161a6c388f07e23e) |
+| `propose` | not declared | `path`: `string`; `proposal`: [`EditProposal`](#persistence-type-sha256-07789e650b6e2639aed22884063d24897d0a299c170fec56bee238033df62817) | [`{ kind: "propose" }`](#persistence-type-sha256-7da28f07e8bdddf854aa85bc0317b91c62acb3f1d70c301126d63483e3007fd5) |
+| `reject` | not declared | `id`: `string`; `path`: `string` | [`{ kind: "reject" }`](#persistence-type-sha256-1fbe329fa5244dc79df5e9016030b3b3b782b3c8e789bf1845626dd3e27313bd) |
+| `written` | not declared | `action`: [`WriteAction`](#persistence-type-sha256-c4aae3ca6daadf8ed672a788a4998287fc6608f0effbffcf37c3c1b18592fbda); `base`: `string`; `change`: [`TextChange`](#persistence-type-sha256-84169762965af25ab57307061ea05f2916da053d5f0bbe8d8a0a4f1cbaec5c99); `path`: `string`; `proposalId`: [`union (2 variants)`](#persistence-type-sha256-799231ac91869a6695666505343003905638e1b4d11349bff953d4dbfe3191ba); `version`: `string` | [`{ kind: "written" }`](#persistence-type-sha256-cd8ab2a619e2a288e03dc6007220bb08f1c22dbd9baafd24c5c51b503f7f7efb) |
 
 <a id="persistence-type-sha256-9a930283b91d493d6347146f2475bb107294b379415ca02162354f46a64164f7"></a>
 
@@ -5142,6 +5402,24 @@ Sources: [`packages/llm/llm/src/types.ts:69`](../packages/llm/llm/src/types.ts) 
 | `text` | required | `string` |
 | `type` | required | `"text"` |
 
+<a id="persistence-type-sha256-84169762965af25ab57307061ea05f2916da053d5f0bbe8d8a0a4f1cbaec5c99"></a>
+
+<a id="persistence-type-packagesdocumentdocument-editsrctypeststextchange"></a>
+
+<a id="persistence-type-textchange"></a>
+
+### `TextChange`
+
+SHA-256: `84169762965af25ab57307061ea05f2916da053d5f0bbe8d8a0a4f1cbaec5c99`
+
+Sources: [`packages/document/document-edit/src/types.ts:28`](../packages/document/document-edit/src/types.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `after` | required | `string` |
+| `before` | required | `string` |
+| `offset` | required | `number` |
+
 <a id="persistence-type-sha256-a99f76fd149051c363f960bfeeb5b9509587ecaf7591a42797e4bfe810d8987a"></a>
 
 <a id="persistence-type-packagestodotool-todosrctypeststodoitem"></a>
@@ -5469,6 +5747,24 @@ SHA-256: `8a54d228b1b7d8453e4304d32723d489f28b4b33b221f335342146926ad94fc6`
 
 Array of [`UserMessage`](#persistence-type-sha256-74e0e5885d2ddf04530ddf341b25cd65e1f85c00b30a88bd992f11fc06615a0c).
 
+<a id="persistence-type-sha256-bffc1931fd1d05946d1ff9de8445dd24c586bc1d6223c57f58d81be8692f669e"></a>
+
+<a id="persistence-type-packagesdocumentdocument-editsrcword-historytswordrecord"></a>
+
+<a id="persistence-type-wordrecord"></a>
+
+### `WordRecord`
+
+SHA-256: `bffc1931fd1d05946d1ff9de8445dd24c586bc1d6223c57f58d81be8692f669e`
+
+Sources: [`packages/document/document-edit/src/word-history.ts:7`](../packages/document/document-edit/src/word-history.ts)
+
+One of:
+
+- [`{ kind: "decision" }`](#persistence-type-sha256-7e82f70636d04e50f8a55a253c677893b1aa1f396330d9f6b2c8d7ef5a48d847)
+- [`{ kind: "proposed" }`](#persistence-type-sha256-87467417f81f5393a31e4beddbf62b632673c88c9038bddcd5c6d63f65bec331)
+- [`{ destination, kind, path, sha256, … }`](#persistence-type-sha256-42e16ffe56dec6702ac8908d3933d4c5767ba2fda47aecdc75bc0172c8678261)
+
 <a id="persistence-type-sha256-c2deb7c9183735d4e0fffddf5c623f4e34daa1c8e96b111982e957dfcbbcf896"></a>
 
 <a id="persistence-type-packagesworkflowworkflowsrctypestsworkflowagentoutcome"></a>
@@ -5504,6 +5800,25 @@ One of:
 - `"cancelled"`
 - `"completed"`
 - `"error"`
+
+<a id="persistence-type-sha256-c4aae3ca6daadf8ed672a788a4998287fc6608f0effbffcf37c3c1b18592fbda"></a>
+
+<a id="persistence-type-packagesdocumentdocument-editsrchistorytswriteaction"></a>
+
+<a id="persistence-type-writeaction"></a>
+
+### `WriteAction`
+
+SHA-256: `c4aae3ca6daadf8ed672a788a4998287fc6608f0effbffcf37c3c1b18592fbda`
+
+Sources: [`packages/document/document-edit/src/history.ts:25`](../packages/document/document-edit/src/history.ts)
+
+One of:
+
+- `"accept"`
+- `"manual"`
+- `"redo"`
+- `"undo"`
 
 <a id="persistence-type-sha256-aa93010d0e521ad7c42273f58d5c9b8bf1dfc94edf1b805a3971b364a35c1877"></a>
 
@@ -5585,6 +5900,12 @@ Array of `number`.
 
 <a id="persistence-type-packagescoresessionsrctypestssessionid"></a>
 
+<a id="persistence-type-packagesdocumentdocument-editsrctypestsproposalid"></a>
+
+<a id="persistence-type-packagesdocumentdocument-editsrctypestswordbookmarkid"></a>
+
+<a id="persistence-type-packagesdocumentdocument-editsrctypestswordcopyid"></a>
+
 <a id="persistence-type-packagesexperimentalwebhooksrcbrandtswebhookdeliveryid"></a>
 
 <a id="persistence-type-packagesexperimentalwebhooksrcbrandtswebhookruleid"></a>
@@ -5625,6 +5946,8 @@ Array of `number`.
 
 <a id="persistence-type-packagesworkflowworkflowsrctypestsworkflowrunid"></a>
 
+<a id="persistence-type-proposalid"></a>
+
 <a id="persistence-type-providerrequestid"></a>
 
 <a id="persistence-type-reasoningeffortid"></a>
@@ -5653,13 +5976,17 @@ Array of `number`.
 
 <a id="persistence-type-webhooksourceid"></a>
 
+<a id="persistence-type-wordbookmarkid"></a>
+
+<a id="persistence-type-wordcopyid"></a>
+
 <a id="persistence-type-workflowrunid"></a>
 
 ### `string`
 
 SHA-256: `4cd48f3e5108bd6ebedf7301c3638839b8b2b9db8dbd493974177fbdeb91a01b`
 
-Sources: [`packages/api/session-controller/src/types.ts:391`](../packages/api/session-controller/src/types.ts) · [`packages/attachment/attachment/src/brand.ts:6`](../packages/attachment/attachment/src/brand.ts) · [`packages/compaction/compaction/src/brand.ts:4`](../packages/compaction/compaction/src/brand.ts) · [`packages/core/session/src/types.ts:21`](../packages/core/session/src/types.ts) · [`packages/experimental/webhook/src/brand.ts:12`](../packages/experimental/webhook/src/brand.ts) · [`packages/experimental/webhook/src/brand.ts:6`](../packages/experimental/webhook/src/brand.ts) · [`packages/experimental/webhook/src/brand.ts:9`](../packages/experimental/webhook/src/brand.ts) · [`packages/feedback/message-feedback/src/types.ts:14`](../packages/feedback/message-feedback/src/types.ts) · [`packages/goal/goal/src/types.ts:17`](../packages/goal/goal/src/types.ts) · [`packages/interaction/commands/src/brand.ts:31`](../packages/interaction/commands/src/brand.ts) · [`packages/interaction/user-approval/src/types.ts:17`](../packages/interaction/user-approval/src/types.ts) · [`packages/jobs/jobs/src/brand.ts:19`](../packages/jobs/jobs/src/brand.ts) · [`packages/llm/llm-retry/src/brand.ts:4`](../packages/llm/llm-retry/src/brand.ts) · [`packages/llm/llm/src/brand.ts:16`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:31`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:43`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:67`](../packages/llm/llm/src/brand.ts) · [`packages/schedule/schedule/src/types.ts:14`](../packages/schedule/schedule/src/types.ts) · [`packages/session/session-title/src/index.ts:42`](../packages/session/session-title/src/index.ts) · [`packages/session/session-title/src/types.ts:17`](../packages/session/session-title/src/types.ts) · [`packages/team/agent-team/src/types.ts:20`](../packages/team/agent-team/src/types.ts) · [`packages/team/agent-team/src/types.ts:32`](../packages/team/agent-team/src/types.ts) · [`packages/team/agent-team/src/types.ts:8`](../packages/team/agent-team/src/types.ts) · [`packages/workflow/workflow/src/types.ts:13`](../packages/workflow/workflow/src/types.ts)
+Sources: [`packages/api/session-controller/src/types.ts:400`](../packages/api/session-controller/src/types.ts) · [`packages/attachment/attachment/src/brand.ts:6`](../packages/attachment/attachment/src/brand.ts) · [`packages/compaction/compaction/src/brand.ts:4`](../packages/compaction/compaction/src/brand.ts) · [`packages/core/session/src/types.ts:21`](../packages/core/session/src/types.ts) · [`packages/document/document-edit/src/types.ts:6`](../packages/document/document-edit/src/types.ts) · [`packages/document/document-edit/src/types.ts:71`](../packages/document/document-edit/src/types.ts) · [`packages/document/document-edit/src/types.ts:74`](../packages/document/document-edit/src/types.ts) · [`packages/experimental/webhook/src/brand.ts:12`](../packages/experimental/webhook/src/brand.ts) · [`packages/experimental/webhook/src/brand.ts:6`](../packages/experimental/webhook/src/brand.ts) · [`packages/experimental/webhook/src/brand.ts:9`](../packages/experimental/webhook/src/brand.ts) · [`packages/feedback/message-feedback/src/types.ts:14`](../packages/feedback/message-feedback/src/types.ts) · [`packages/goal/goal/src/types.ts:17`](../packages/goal/goal/src/types.ts) · [`packages/interaction/commands/src/brand.ts:31`](../packages/interaction/commands/src/brand.ts) · [`packages/interaction/user-approval/src/types.ts:17`](../packages/interaction/user-approval/src/types.ts) · [`packages/jobs/jobs/src/brand.ts:19`](../packages/jobs/jobs/src/brand.ts) · [`packages/llm/llm-retry/src/brand.ts:4`](../packages/llm/llm-retry/src/brand.ts) · [`packages/llm/llm/src/brand.ts:16`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:31`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:43`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:67`](../packages/llm/llm/src/brand.ts) · [`packages/schedule/schedule/src/types.ts:14`](../packages/schedule/schedule/src/types.ts) · [`packages/session/session-title/src/index.ts:42`](../packages/session/session-title/src/index.ts) · [`packages/session/session-title/src/types.ts:17`](../packages/session/session-title/src/types.ts) · [`packages/team/agent-team/src/types.ts:20`](../packages/team/agent-team/src/types.ts) · [`packages/team/agent-team/src/types.ts:32`](../packages/team/agent-team/src/types.ts) · [`packages/team/agent-team/src/types.ts:8`](../packages/team/agent-team/src/types.ts) · [`packages/workflow/workflow/src/types.ts:13`](../packages/workflow/workflow/src/types.ts)
 
 `string`
 
@@ -5709,6 +6036,17 @@ SHA-256: `b993441f8ce7d27b80e619e113e232ae8e62d3d5a8340f6bfe12d8c4c018e62f`
 |---|---|---|
 | 0 | required | [`{ role: "user" }`](#persistence-type-sha256-9a2a9029f8d7ede05336980d8342737557f487b913bfd28853d0ab5214600ab5) |
 
+<a id="persistence-type-sha256-15e4f33605dc00d36323c6b5de99712370932e9a8eac6e77b44e3f30d0d93e30"></a>
+
+### `union (2 variants)`
+
+SHA-256: `15e4f33605dc00d36323c6b5de99712370932e9a8eac6e77b44e3f30d0d93e30`
+
+One of:
+
+- `"export-intent"`
+- `"exported"`
+
 <a id="persistence-type-sha256-1ab2ef1296f157ba96998f179bb5daa9d21a82480da2901127aeab2730797c92"></a>
 
 ### `union (2 variants)`
@@ -5730,6 +6068,17 @@ One of:
 
 - `"fork"`
 - `"fresh"`
+
+<a id="persistence-type-sha256-799231ac91869a6695666505343003905638e1b4d11349bff953d4dbfe3191ba"></a>
+
+### `union (2 variants)`
+
+SHA-256: `799231ac91869a6695666505343003905638e1b4d11349bff953d4dbfe3191ba`
+
+One of:
+
+- `null`
+- `string`
 
 <a id="persistence-type-sha256-824a4aad44a54e245c67196817d67946734a2dc0eee0b0b6834a5b2a6ef352ce"></a>
 
@@ -6295,6 +6644,20 @@ SHA-256: `aba175fb20ffc71112c55efe70458ff5d7dbfb83501892b4ba8d077f0ea5d7ba`
 
 Array of [`{ description, name }`](#persistence-type-sha256-83079c8a3f733ac3fa603eefa0fbb4737ca4d8b69e7e2e7298b60f9ac4098693).
 
+<a id="persistence-type-sha256-42e16ffe56dec6702ac8908d3933d4c5767ba2fda47aecdc75bc0172c8678261"></a>
+
+### `{ destination, kind, path, sha256, … }`
+
+SHA-256: `42e16ffe56dec6702ac8908d3933d4c5767ba2fda47aecdc75bc0172c8678261`
+
+| Property | Presence | Type |
+|---|---|---|
+| `destination` | required | `string` |
+| `kind` | required | [`union (2 variants)`](#persistence-type-sha256-15e4f33605dc00d36323c6b5de99712370932e9a8eac6e77b44e3f30d0d93e30) |
+| `path` | required | `string` |
+| `sha256` | required | `string` |
+| `version` | required | `string` |
+
 <a id="persistence-type-sha256-119abe2b9c0b2f46ecb31d82b9acba4d4b30e049f655e2475e8b4ae12d5a9e25"></a>
 
 ### `{ dialect, handlerId, matcher?, point, … }`
@@ -6696,6 +7059,21 @@ Sources: [`packages/extensions/cordis-host-runner/src/index.ts:14`](../packages/
 |---|---|---|
 | `kind` | required | `"cordis-host-runner"` |
 
+<a id="persistence-type-sha256-7e82f70636d04e50f8a55a253c677893b1aa1f396330d9f6b2c8d7ef5a48d847"></a>
+
+### `{ kind: "decision" }`
+
+SHA-256: `7e82f70636d04e50f8a55a253c677893b1aa1f396330d9f6b2c8d7ef5a48d847`
+
+| Property | Presence | Type |
+|---|---|---|
+| `accept` | required | `boolean` |
+| `bookmark` | required | `string` |
+| `key` | required | `string` |
+| `kind` | required | `"decision"` |
+| `path` | required | `string` |
+| `version` | required | `string` |
+
 <a id="persistence-type-sha256-4bb451330ff699f36b45539ceb0eb2606ead72084e2c5bb637c36cc80e2252db"></a>
 
 ### `{ kind: "disposed" }`
@@ -6979,6 +7357,23 @@ SHA-256: `88841202942c7683b3b7e5ea6a796047ec326b6701ac23e58cc236d85613b9fa`
 | `kind` | required | `"hooks-codex"` |
 | `sections` | required | [`ContextSnapshotSection[]`](#persistence-type-sha256-c748fb42c80a120038a8c587af80ec39924803c401364db11c8974d5bf6d0262) |
 
+<a id="persistence-type-sha256-acc7d34c26f4928e6103f1e4670cdbf3fcfdd6f75ff3b6c6161a6c388f07e23e"></a>
+
+### `{ kind: "intent" }`
+
+SHA-256: `acc7d34c26f4928e6103f1e4670cdbf3fcfdd6f75ff3b6c6161a6c388f07e23e`
+
+Sources: [`packages/document/document-edit/src/history.ts:22`](../packages/document/document-edit/src/history.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `action` | required | [`WriteAction`](#persistence-type-sha256-c4aae3ca6daadf8ed672a788a4998287fc6608f0effbffcf37c3c1b18592fbda) |
+| `base` | required | `string` |
+| `change` | required | [`TextChange`](#persistence-type-sha256-84169762965af25ab57307061ea05f2916da053d5f0bbe8d8a0a4f1cbaec5c99) |
+| `kind` | required | `"intent"` |
+| `path` | required | `string` |
+| `proposalId` | required | [`union (2 variants)`](#persistence-type-sha256-799231ac91869a6695666505343003905638e1b4d11349bff953d4dbfe3191ba) |
+
 <a id="persistence-type-sha256-56b7c047694875a843ba020dfea3c8380d54ae4ff88ab349e72004dc21e07c23"></a>
 
 ### `{ kind: "interrupted" }`
@@ -7195,6 +7590,36 @@ SHA-256: `8c1c4f72755a78ea163523a46565316e36e9b644382eb48e6635c71a6f412dd2`
 | `kind` | required | `"plan-mode"` |
 | `sections` | required | [`ContextSnapshotSection[]`](#persistence-type-sha256-c748fb42c80a120038a8c587af80ec39924803c401364db11c8974d5bf6d0262) |
 
+<a id="persistence-type-sha256-7da28f07e8bdddf854aa85bc0317b91c62acb3f1d70c301126d63483e3007fd5"></a>
+
+### `{ kind: "propose" }`
+
+SHA-256: `7da28f07e8bdddf854aa85bc0317b91c62acb3f1d70c301126d63483e3007fd5`
+
+Sources: [`packages/document/document-edit/src/history.ts:20`](../packages/document/document-edit/src/history.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `kind` | required | `"propose"` |
+| `path` | required | `string` |
+| `proposal` | required | [`EditProposal`](#persistence-type-sha256-07789e650b6e2639aed22884063d24897d0a299c170fec56bee238033df62817) |
+
+<a id="persistence-type-sha256-87467417f81f5393a31e4beddbf62b632673c88c9038bddcd5c6d63f65bec331"></a>
+
+### `{ kind: "proposed" }`
+
+SHA-256: `87467417f81f5393a31e4beddbf62b632673c88c9038bddcd5c6d63f65bec331`
+
+| Property | Presence | Type |
+|---|---|---|
+| `after` | required | `string` |
+| `before` | required | `string` |
+| `bookmark` | required | `string` |
+| `key` | required | `string` |
+| `kind` | required | `"proposed"` |
+| `path` | required | `string` |
+| `version` | required | `string` |
+
 <a id="persistence-type-sha256-b81e9de81a481b24e1e1f9adf038bfc59e57b4f35ce62f8f1e45284186f4f812"></a>
 
 ### `{ kind: "provider" }`
@@ -7220,6 +7645,20 @@ Sources: [`packages/core/tool-executor-ptc/src/types.ts:68`](../packages/core/to
 | Property | Presence | Type |
 |---|---|---|
 | `kind` | required | `"ptc-mode"` |
+
+<a id="persistence-type-sha256-1fbe329fa5244dc79df5e9016030b3b3b782b3c8e789bf1845626dd3e27313bd"></a>
+
+### `{ kind: "reject" }`
+
+SHA-256: `1fbe329fa5244dc79df5e9016030b3b3b782b3c8e789bf1845626dd3e27313bd`
+
+Sources: [`packages/document/document-edit/src/history.ts:21`](../packages/document/document-edit/src/history.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `id` | required | `string` |
+| `kind` | required | `"reject"` |
+| `path` | required | `string` |
 
 <a id="persistence-type-sha256-b062078e899958f99ae464514578b8c093924dfe34bd9a835932b420ff2150b1"></a>
 
@@ -7305,7 +7744,7 @@ SHA-256: `db06ef35b27a38425046b2228fa6bce9582abe140d781d363137eb2f4d233a1c`
 
 SHA-256: `8f1062573ea9184129dfdec43df1e8136eb5808746fd809bf6b539f3fd11362e`
 
-Sources: [`packages/api/session-controller/src/types.ts:402`](../packages/api/session-controller/src/types.ts)
+Sources: [`packages/api/session-controller/src/types.ts:411`](../packages/api/session-controller/src/types.ts)
 
 | Property | Presence | Type |
 |---|---|---|
@@ -7824,7 +8263,7 @@ Sources: [`packages/core/tools/src/index.ts:28`](../packages/core/tools/src/inde
 
 SHA-256: `a4afec59b75aad5d13ef82d6931f35cc2d98918503916cf069355b77c5e42302`
 
-Sources: [`packages/api/session-controller/src/types.ts:400`](../packages/api/session-controller/src/types.ts)
+Sources: [`packages/api/session-controller/src/types.ts:409`](../packages/api/session-controller/src/types.ts)
 
 | Property | Presence | Type |
 |---|---|---|
@@ -7954,6 +8393,24 @@ Sources: [`packages/session/working-directory/src/index.ts:29`](../packages/sess
 | Property | Presence | Type |
 |---|---|---|
 | `kind` | required | `"working-directory"` |
+
+<a id="persistence-type-sha256-cd8ab2a619e2a288e03dc6007220bb08f1c22dbd9baafd24c5c51b503f7f7efb"></a>
+
+### `{ kind: "written" }`
+
+SHA-256: `cd8ab2a619e2a288e03dc6007220bb08f1c22dbd9baafd24c5c51b503f7f7efb`
+
+Sources: [`packages/document/document-edit/src/history.ts:23`](../packages/document/document-edit/src/history.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `action` | required | [`WriteAction`](#persistence-type-sha256-c4aae3ca6daadf8ed672a788a4998287fc6608f0effbffcf37c3c1b18592fbda) |
+| `base` | required | `string` |
+| `change` | required | [`TextChange`](#persistence-type-sha256-84169762965af25ab57307061ea05f2916da053d5f0bbe8d8a0a4f1cbaec5c99) |
+| `kind` | required | `"written"` |
+| `path` | required | `string` |
+| `proposalId` | required | [`union (2 variants)`](#persistence-type-sha256-799231ac91869a6695666505343003905638e1b4d11349bff953d4dbfe3191ba) |
+| `version` | required | `string` |
 
 <a id="persistence-type-sha256-9c001ecb5e1d3c3894410db2a1e383842e5f8454fb52182338686158abc1b3ee"></a>
 
@@ -8493,6 +8950,86 @@ Sources: [`packages/web/web-search-deepseek/src/provider.ts:82`](../packages/web
 | Property | Presence | Type |
 |---|---|---|
 | `type` | required | `"disabled"` |
+
+<a id="persistence-type-sha256-f2d7d60af37155b0ac821fad20a70133b2e1d2155b00f060c4504ae930f37887"></a>
+
+<a id="persistence-type-eventdocument-editchange"></a>
+
+### `{ type: "document-edit/change" }`
+
+SHA-256: `f2d7d60af37155b0ac821fad20a70133b2e1d2155b00f060c4504ae930f37887`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`EditRecord`](#persistence-type-sha256-a68194575c055eafff9a560fa4c8783b9d9f102def9cfc98ad6845e9d33b9a20) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"document-edit/change"` |
+
+<a id="persistence-type-sha256-aacd822b311da1ba5f67155e75e80bd88ea13c739535fef6889a3c668637c1dc"></a>
+
+<a id="persistence-type-eventdocument-editpresentation"></a>
+
+### `{ type: "document-edit/presentation" }`
+
+SHA-256: `aacd822b311da1ba5f67155e75e80bd88ea13c739535fef6889a3c668637c1dc`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`WordRecord`](#persistence-type-sha256-bffc1931fd1d05946d1ff9de8445dd24c586bc1d6223c57f58d81be8692f669e) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"document-edit/presentation"` |
+
+<a id="persistence-type-sha256-3bcbd044887c091efeee7b27d50e37db33cbf690b0376d74963f7096223f1d7c"></a>
+
+<a id="persistence-type-eventdocument-editrequest"></a>
+
+### `{ type: "document-edit/request" }`
+
+SHA-256: `3bcbd044887c091efeee7b27d50e37db33cbf690b0376d74963f7096223f1d7c`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`DocumentEditModelRequest`](#persistence-type-sha256-0477eb71646cd81d16575099fecf9ca8dd79e21cd76114c38dec07ccd36c5c0c) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"document-edit/request"` |
+
+<a id="persistence-type-sha256-ee43482d13a0c96dfc90529c530477791ee30a5381ba13ba46ddda6efe406d99"></a>
+
+<a id="persistence-type-eventdocument-editword"></a>
+
+### `{ type: "document-edit/word" }`
+
+SHA-256: `ee43482d13a0c96dfc90529c530477791ee30a5381ba13ba46ddda6efe406d99`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`WordRecord`](#persistence-type-sha256-bffc1931fd1d05946d1ff9de8445dd24c586bc1d6223c57f58d81be8692f669e) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"document-edit/word"` |
+
+<a id="persistence-type-sha256-d6960d2bb66da5d2e1009149c9ac1888ab3e41f588481622c3970c4e20e752e3"></a>
+
+<a id="persistence-type-eventdocument-editworkbook"></a>
+
+### `{ type: "document-edit/workbook" }`
+
+SHA-256: `d6960d2bb66da5d2e1009149c9ac1888ab3e41f588481622c3970c4e20e752e3`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`WordRecord`](#persistence-type-sha256-bffc1931fd1d05946d1ff9de8445dd24c586bc1d6223c57f58d81be8692f669e) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"document-edit/workbook"` |
 
 <a id="persistence-type-sha256-3ee93b06f3a125850337602bcdf155d2538c43a5c944ec55b1b3c365152d6796"></a>
 

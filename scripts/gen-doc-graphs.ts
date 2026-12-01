@@ -107,6 +107,26 @@ const GROUP_ORDER = [
 ]
 
 const SERVICE_ROLES: ServiceRole[] = [
+  { key: 'documentEdit', pkg: 'document-edit', title: 'Versioned document editing', mode: 'seam', implementations: ['document-edit'], consumers: ['client-ui-document-edit'], note: 'Maps selected Markdown to checked file writes and records review decisions.' },
+  { key: 'libraryLocal', pkg: 'library-local', title: 'Local library index', mode: 'service', consumers: ['library'], note: 'Owns durable source registrations and a rebuildable local index.' },
+  { key: 'library', pkg: 'library', title: 'Library retrieval', mode: 'seam', implementations: ['library-local'], consumers: ['library-tools', 'client-ui-library'], note: 'Retrieves authorized source lines with version-bound citations.' },
+  { key: 'personalMemory', pkg: 'personal-memory', title: 'Explicit long-term memory', mode: 'service', consumers: ['client-ui-memory'], note: 'Stores scoped facts and contributes durable request context with explicit correction, deletion and disablement.' },
+  { key: 'connectors', pkg: 'connector', title: 'Account authorization and actions', mode: 'service', consumers: ['connector-oauth', 'connector-feishu', 'client-ui-connectors', 'office-experts'], note: 'Checks current grants and scopes and retains uncertain external-write receipts.' },
+  {
+    key: 'officeDeviceControl', pkg: 'office-app', title: 'Office browser and desktop control', mode: 'service',
+    consumers: ['experimental-browser-use-playwright-mcp', 'experimental-cua-macos'],
+    note: 'User commands pause or resume the device tools. A live task holds the desktop until takeover or disposal.',
+  },
+  {
+    key: 'officeSkills', pkg: 'office-skills', title: 'Managed instruction library', mode: 'service',
+    consumers: ['client-ui-office-skills'],
+    note: 'Retains imported instruction versions and checks local prerequisites through the existing skill catalog.',
+  },
+  {
+    key: 'officeExperts', pkg: 'office-experts', title: 'Versioned office experts', mode: 'service',
+    consumers: ['client-ui-office-experts'],
+    note: 'Stores immutable expert revisions, publishes retained preset identities and admits selected skills and connector tools per Agent.',
+  },
   {
     key: 'actionCards',
     pkg: 'action-cards',
@@ -931,6 +951,25 @@ const SERVICE_ROLES: ServiceRole[] = [
     mode: 'core',
     consumers: ['client-hmr'],
     note: 'Composes the __DSH_BOOT__ entry graph from an incremental dsh.client scan, serves plugin bundles, and notifies rebuilt/graph-changed subscribers.',
+  },
+  {
+    key: 'workplaceGroupLibrary', pkg: 'workplace-identity', title: 'Approved assistant sources', mode: 'seam',
+    implementations: ['storage-workplace'], consumers: ['workplace-identity'],
+    note: 'The team library rechecks document access when the group console or a bound Agent reads an approved revision.',
+  },
+  {
+    key:'workplaceUsageReports',pkg:'workplace-identity',title:'Company usage reconciliation',mode:'core',consumers:['workplace-identity'],
+    note:'The read-only reporting plugin groups authorized worker entries and model attempts by department, resource and assistant.',
+  },
+  {
+    key: 'workplaceGroupUsage', pkg: 'workplace-identity', title: 'Company job and usage totals', mode: 'seam',
+    implementations: ['cloud-execution'], consumers: ['workplace-identity'],
+    note: 'The group console reads company-scoped task counts and configured internal units from the worker ledger.',
+  },
+  {
+    key: 'workplaceExecutionProvider', pkg: 'cloud-execution', title: 'Isolated workplace document jobs', mode: 'seam',
+    implementations: ['cloud-execution'], consumers: ['cloud-execution'],
+    note: 'The workplace worker profile selects the Docker provider or an operator-installed execution adapter.',
   },
   {
     key: 'workflowEngine',

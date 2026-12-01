@@ -2,12 +2,12 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
-  IconChevronDownOutlineRegular, IconFolderOpenOutlineRegular, IconRightUpOutlineRegular, Menu, Tooltip,
+  isMobileDevice, IconChevronDownOutlineRegular, IconFolderOpenOutlineRegular, IconRightUpOutlineRegular, Menu, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
 import type { OpenInAppOutcome } from './outcome.ts'
-import type { NS } from './locales.ts'
+import { desktopActionLabel, type NS } from './locales.ts'
 import css from './OpenTargetButton.module.css'
 
 /** Application metadata supplied by either the directory catalog or a file association query. */
@@ -96,7 +96,9 @@ export function OpenTargetButton(props: OpenTargetButtonProps): ReactNode {
   const disabled = pending || props.busy === true || props.loading === true
   const hasMenu = props.loading === true || props.failed || applications.length + (kind === 'file' ? 1 : 0) > 1
   const revealDefault = kind === 'file' && preferred === undefined && props.loading !== true
-  const primaryLabel = preferred === undefined ? t('path.reveal') : t('open.title', { app: preferred.name })
+  const mobile = isMobileDevice()
+  const primaryLabel = desktopActionLabel(t, preferred === undefined ? t('path.reveal') : t('open.title', { app: preferred.name }))
+  const visibleLabel = mobile ? t('desktop.label') : props.prominent ? t(revealDefault ? 'path.reveal' : 'path.open') : undefined
   const run = (operation: OpenTargetOperation): void => { setMenuOpen(false); act(operation) }
   const primary = (): void => {
     if (revealDefault) { run({ kind: 'reveal' }); return }
@@ -136,16 +138,16 @@ export function OpenTargetButton(props: OpenTargetButtonProps): ReactNode {
         <div className={css.split} data-open-target={kind} data-size={props.prominent ? 'large' : 'compact'}
           data-open-path={kind === 'file' && !props.prominent ? '' : undefined} data-state={disabled ? 'busy' : 'idle'}>
           <Tooltip portal label={primaryLabel} shortcutKeys={props.shortcut?.keys} side="bottom" delayMs={500}>
-            <button type="button" className={css.main} disabled={disabled} aria-label={props.prominent ? undefined : primaryLabel}
+            <button type="button" className={css.main} disabled={disabled} aria-label={props.prominent && !mobile ? undefined : primaryLabel}
               aria-keyshortcuts={props.shortcut?.aria}
               data-open-path-open={kind === 'file' && !props.prominent ? '' : undefined}
               data-open-path-unpreviewable={props.prominent ? '' : undefined} onClick={primary}>
-              {icon}{(props.prominent) && (revealDefault ? t('path.reveal') : t('path.open'))}
+              {icon}{visibleLabel}
             </button>
           </Tooltip>
           {hasMenu && <button
             type="button" className={css.chevron} disabled={disabled}
-            aria-haspopup="menu" aria-expanded={menuOpen && !disabled} aria-label={t('path.more')}
+            aria-haspopup="menu" aria-expanded={menuOpen && !disabled} aria-label={desktopActionLabel(t, t('path.more'))}
             data-open-path-more={kind === 'file' && !props.prominent ? '' : undefined}
             onClick={() => {
               if (!menuOpen) props.refresh?.()

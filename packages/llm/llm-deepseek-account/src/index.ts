@@ -42,7 +42,7 @@ export function apply(ctx: Context, config: Config): void {
           return new LlmError(error.message, ACCOUNT_QUOTA_EXCEEDED_CODE, { ...error.failure, cause: error })
         }
         if (error.failure.status !== 401) return error
-        const rejected = new LlmError(error.message, 'ACCOUNT_TOKEN_INVALID', { ...error.failure, cause: error })
+        const rejected = new LlmError('Account authorization expired or was revoked. Sign in again.', 'ACCOUNT_TOKEN_INVALID', { ...error.failure, cause: error })
         await rejectDeepSeekAccountToken(ctx, token)
         return rejected
       },

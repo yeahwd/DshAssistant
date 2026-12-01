@@ -12,6 +12,8 @@ export interface JsExpr {
 
 const jsExprType = new yaml.Type('tag:yaml.org,2002:js', {
   kind: 'scalar',
+  predicate: isJsExpr,
+  represent: (value: object) => (value as JsExpr).__jsExpr,
   resolve: data => typeof data === 'string',
   construct: (data: unknown): JsExpr => {
     if (typeof data !== 'string') throw new TypeError('!!js requires a scalar string')
@@ -27,6 +29,14 @@ const schema = yaml.JSON_SCHEMA.extend(jsExprType)
  */
 export function loadCordisYaml(source: string): unknown {
   return yaml.load(source, { schema })
+}
+
+/** Serialize Loader patches while retaining deferred JavaScript expressions.
+ * @param value Parsed configuration entries.
+ * @returns YAML suitable for the Loader.
+ */
+export function dumpCordisYaml(value: unknown): string {
+  return yaml.dump(value, { schema, noRefs: true, lineWidth: -1 })
 }
 
 /**

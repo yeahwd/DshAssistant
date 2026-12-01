@@ -25,6 +25,8 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
+`toolNames(name)` 返回已连接服务端的实际公开工具身份。消费者必须通过此归属查询而非解析规范化工具名；断开或不存在的服务端返回空列表。
+
 每个宿主挂载一次管理器。Web 与 Desktop profile 将它作为 [`dsh-web-app`](../../bundle/web-app/README.zh.md) 的 `mcp-manager` 行挂载。其 volatile `config.servers` 存放配置条目；Settings 以所属条目 id 作为命名空间（下例为 `mcp`）。凭据模板经凭据提供方解析，因此只要条目可能使用模板，就为该行加上 `inject: [credentials]`。
 
 ### 何时选择它

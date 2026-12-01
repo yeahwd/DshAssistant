@@ -56,4 +56,18 @@ describe('SecretText', () => {
     expect(view.container.querySelector('[data-secret]')!.textContent).toBe(masked(OTHER))
     expect(view.getByRole('button', { name: 'Show secret' }).getAttribute('aria-pressed')).toBe('false')
   })
+
+  it.each([
+    { name: 'an address password', raw: 'p\u{1f642}\ud83dx', display: '****' },
+    { name: 'a private key block', raw: '-----BEGIN KEY-----\r\np\u{1f642}x\r\n-----END KEY-----', display: '-----BEGIN KEY-----\r\n***\r\n-----END KEY-----' },
+  ])('reveals every code point and retained line break in $name', ({ raw, display }) => {
+    const input = props(KEY, true, en)
+    const view = render(<SecretText {...input} raw={raw} node={{ ...input.node, end: raw.length, data: { masked: display } }} />)
+    const run = view.container.querySelector('[data-secret]')!
+    expect(run.textContent).toBe(display)
+    fireEvent.click(view.getByRole('button', { name: 'Show secret' }))
+    expect(run.textContent).toBe(raw)
+    fireEvent.click(view.getByRole('button', { name: 'Hide secret' }))
+    expect(run.textContent).toBe(display)
+  })
 })

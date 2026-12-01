@@ -4,17 +4,19 @@
 
 Schedule 独立于 Session 的激活状态存储宿主任务。同一管理 API 按 id 操作任务，同一求值器处理七种权威时间类型：`after`、`at`、`every`、`daily`、`weekly`、`cron` 和 `rrule`。目标可以复用已有 Session、创建一个 Session 后复用，或每次投递创建 Session。[包 README](../../packages/schedule/schedule/README.zh.md) 负责组合与提醒格式；完整值类型和请求类型以 [`types.ts`](../../packages/schedule/schedule/src/types.ts) 为准。
 
+[部署策略](../../packages/schedule/schedule/README.zh.md#storage-format)控制运行重叠、启动时错过的时点及未确认投递。`SchedulePresetChoice` 通过 `schedule/presets` 列出提供者拥有的专家版本，`ScheduleRequirementChoice` 为可用资源引用提供显示名称。`ScheduleRequirement` 引用在投递前由提供者拥有的 waterfall 处理器校验，解析后的上下文随提醒记入日志。
+
 <a id="durable-tasks"></a>
 ## 持久任务
 
-插件 README 拥有当前 [v2 任务 schema、v1 默认值与持久 JSON 示例](../../packages/schedule/schedule/README.zh.md#storage-format)。领域保留名称、路由和整单元布局。七种时间类型均保持权威性；规范化保留已提交发生时点，不将 Cron 转为 RRULE。
+插件 README 拥有当前 [v3 任务 schema、v1/v2 默认值与持久 JSON 示例](../../packages/schedule/schedule/README.zh.md#storage-format)。领域保留名称、路由和整单元布局。七种时间类型均保持权威性；规范化保留已提交发生时点，不将 Cron 转为 RRULE。
 
 损坏的存储、无效行、与任务身份不一致的键及不支持的版本在任务激活前拒绝。打开失败不改变介质。文件不存在时从空域开始。目标 Session 缺失的任务仍在管理界面中可见；读取任务从不激活其 Session。
 
 <a id="storage-versioning"></a>
 ## 存储版本
 
-README 定义[任务何时升级](../../packages/schedule/schedule/README.zh.md#storage-format)、SQLite 不变的物理 schema、修改成本以及未来兼容 v3。`compatibleVersions` 允许旧单元版本戳进入当前解码；正常编辑与投递持久化当前行。读取保持存储不变。共享的[领域版本策略](storage.zh.md#domain-versioning)同时适用于 JSON 和 SQLite。
+README 定义[任务何时升级](../../packages/schedule/schedule/README.zh.md#storage-format)、SQLite 不变的物理 schema、修改成本以及未来兼容版本。`compatibleVersions` 允许旧单元版本戳进入当前解码；正常编辑与投递持久化当前行。读取保持存储不变。共享的[领域版本策略](storage.zh.md#domain-versioning)同时适用于 JSON 和 SQLite。
 
 <a id="recurrence-rules"></a>
 ## 重复规则
@@ -99,7 +101,7 @@ RRULE 接受有界的 RFC 5545 子集，以共享的 [`rrule.ts` 解析器](../.
 | `run({ id }, signal?)` | 经正常准入立即投递，不改变已计划发生时点或生命周期。 |
 | `deliveryLimits()` | 读取 `new` 目标的配置最小间隔。 |
 
-Remote 路由提供 `create`、`list`、`catalog`、`view`、`history`、`edit`、`deleteInactive`、`run` 和 `deliveryLimits`；传输包装器委托给相同管理方法。Remote 验证失败使用带 Schedule 输入码的 `schedule/input-invalid`。原生调用方收到 `ScheduleInputError`。
+Remote 路由提供 `create`、`list`、`catalog`、`view`、`history`、`edit`、`deleteInactive`、`run`、`requirements` 和 `deliveryLimits`；传输包装器委托给相同管理方法。Remote 验证失败使用带 Schedule 输入码的 `schedule/input-invalid`。原生调用方收到 `ScheduleInputError`。
 
 非空的 `deleteInactive` 批量写入成功后发出 `schedule/changed`，供读取方刷新；不向 Agent 排入通知。批量写入被拒绝时也发出该事件，让读取方丢弃旧状态。正常失败保留全部行；`unknown-state` 失败可能已移除行，并隔离领域直到重新打开。失败调用以拒绝结束，不返回删除数量。
 
@@ -154,10 +156,29 @@ Shared management service; reads and management writes never activate a Session,
 `sessionPersistence` supplies header-only target validation and the `session/flush` listener that acknowledges durable inbox delivery through `ctx.sessions.flush()`.
 
 ```ts cordis-catalog
+/** Attach a durable delivery source to the host clock. The callback returns its next absolute deadline.
+ * @param drive Reconcile outstanding deliveries and return the next wake time.
+ * @returns Disposer for this source.
+ */
+registerDeadlineSource(drive: (now: number) => Promise<number | undefined>): () => void
+
+/** Recompute the shared clock after a source commits a changed deadline. */
+deadlinesChanged(): void
+
 /** Read effective delivery limits without loading or activating a task.
  * @returns The configured minimum spacing between deliveries that each create a Session, in seconds.
  */
 @Remote('deliveryLimits') deliveryLimits(): { readonly newSessionIntervalSeconds: number }
+
+/** List expert versions contributed for scheduled Session creation.
+ * @returns Provider-owned preset identities and display names.
+ */
+@Remote('presets') presets(): Promise<readonly SchedulePresetChoice[]>
+
+/** List references from available resource owners without activating a Session.
+ * @returns Non-secret choices that can be bound to a task.
+ */
+@Remote('requirements') requirements(): Promise<readonly ScheduleRequirementChoice[]>
 
 /**
  * Create one task with a Host-generated identity for a human Remote caller.
@@ -291,6 +312,52 @@ Durable task set changed; clients refetch global task and Session-active catalog
 ```
 
 Source: [`packages/schedule/schedule/src/types.ts`](../../packages/schedule/schedule/src/types.ts)
+
+<a id="schedulepresets--waterfall"></a>
+
+#### `schedule/presets` — waterfall
+
+List immutable expert versions contributed by their owning plugins.
+
+```ts cordis-catalog
+/** List immutable expert versions contributed by their owning plugins.
+ * @mode waterfall
+ */
+'schedule/presets'(next: () => Promise<readonly SchedulePresetChoice[]>): Promise<readonly SchedulePresetChoice[]>
+```
+
+Source: [`packages/schedule/schedule/src/index.ts`](../../packages/schedule/schedule/src/index.ts)
+
+<a id="schedulerequirement--waterfall"></a>
+
+#### `schedule/requirement` — waterfall
+
+Resolve one required resource into non-secret model context, or reject before inbox delivery.
+
+```ts cordis-catalog
+/** Resolve one required resource into non-secret model context, or reject before inbox delivery.
+ * @param requirement - Persisted resource reference owned by one registered plugin.
+ * @mode waterfall
+ */
+'schedule/requirement'(requirement: ScheduleRequirement, next: () => Promise<string>): Promise<string>
+```
+
+Source: [`packages/schedule/schedule/src/index.ts`](../../packages/schedule/schedule/src/index.ts)
+
+<a id="schedulerequirements--waterfall"></a>
+
+#### `schedule/requirements` — waterfall
+
+List currently selectable non-secret resource references.
+
+```ts cordis-catalog
+/** List currently selectable non-secret resource references.
+ * @mode waterfall
+ */
+'schedule/requirements'(next: () => Promise<readonly ScheduleRequirementChoice[]>): Promise<readonly ScheduleRequirementChoice[]>
+```
+
+Source: [`packages/schedule/schedule/src/index.ts`](../../packages/schedule/schedule/src/index.ts)
 
 <a id="scheduleresolve-agent--waterfall"></a>
 

@@ -195,6 +195,7 @@ export class AgentPresetRegistry extends TypertRemoteService {
       const broken = await this.diagnostic(record)
       return {
         id: record.config.id,
+        ...(record.config.selectable === undefined ? {} : { selectable: record.config.selectable }),
         ...(record.config.name === undefined ? {} : { name: record.config.name }),
         ...(record.config.description === undefined ? {} : { description: record.config.description }),
         ...(record.config.order === undefined ? {} : { order: record.config.order }),
@@ -363,6 +364,13 @@ export class AgentPresetRegistry extends TypertRemoteService {
    */
   @Remote('select')
   async select(agent: Agent, agentPreset: string): Promise<string> {
+    const existingId = this.composedPreset(agent.ctx)
+    if (this.definitions.get(agentPreset)?.config.selectable === false
+      || (existingId !== undefined && this.definitions.get(existingId)?.config.selectable === false)) {
+      throw new RemoteError('agent-preset/invalid', 'Start this preset through its owning workflow', {
+        agentPreset, reason: 'This preset does not support general-purpose selection',
+      })
+    }
     const turn = (this.switches.get(agent.id) ?? Promise.resolve()).then(async () => {
       const boundary = this.owner.agents.turnBoundaryOf(agent.session)
       if (boundary.openTurnStartSeq !== null || boundary.lastTurn > 0) {

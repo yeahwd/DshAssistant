@@ -1,6 +1,6 @@
 ---
 description: "Operate Chromium through Playwright MCP with separate browser state for each live Session."
-kind: "package-reference"
+kind: "package-bundle"
 ---
 
 # @deepseek-ai/dsh-experimental-browser-use-playwright-mcp
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Use Playwright MCP to inspect pages and operate Chromium through its upstream tools. The provider initializes a Session's MCP connection before creation or resume completes and retains it across turns. Launch a separate browser or attach one Session to an existing browser with its current tabs and login state. This published experimental package activates only when explicitly mounted.
+Use Playwright MCP to inspect pages and operate Chromium through its upstream tools. The provider initializes a Session's MCP connection before creation or resume completes and retains it across turns. Launch a separate browser or attach one Session to an existing browser with its current tabs and login state. Install the optional Playwright MCP bundle in the profile that needs these tools.
 
 ## Table of Contents
 
@@ -73,6 +73,9 @@ Browser state survives turns while its live Session remains attached. The MCP se
 - [Playwright MCP](https://github.com/microsoft/playwright-mcp) — upstream installation and browser behavior.
 
 -----
+
+
+The installation offers this Chromium provider as an optional bundle. The office device switch activates the provider under the Office approval service using the browser executable chosen for the profile.
 
 <a id="model-experience"></a>
 ## Model Experience

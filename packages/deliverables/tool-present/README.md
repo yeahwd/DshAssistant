@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 Use `present` to declare final files accessible through the Session filesystem, including files created through shell commands. Users open the current source files in their default application. The tool records paths and optional descriptions without copying file contents.
 
+The optional `/media` plugin saves new workspace files after approval. Its tool results record the brief, model, source call, byte count and SHA-256. A revision reuses the saved brief and saves a new file. A video submission returns a job receipt. Collection uses that receipt in the originating Session. Configure trusted HTTPS origins for video retrieval or public MP4 imports.
+
 ## Table of Contents
 
 - [Use this package](#use-this-package)

@@ -1,0 +1,55 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/storage/storage-workplace/README.md
+/:
+  en: 997f08d67118c9e3
+  zh: 6dddebb622dbee4a
+/deepseek-ai-dsh-storage-workplace:
+  en: f205edd240687d7f
+  zh: 0fbde68077ff75f4
+/deepseek-ai-dsh-storage-workplace/summary:
+  en: c5a5b3c928f8655d
+  zh: 7ea1b9b4d64597fb
+/deepseek-ai-dsh-storage-workplace/table-of-contents:
+  en: f849d9b018816328
+  zh: 30b8349bd7f2937d
+/deepseek-ai-dsh-storage-workplace/object-operations:
+  en: 2d92f3012a85d51a
+  zh: 22e38a92bc2e4f82
+/deepseek-ai-dsh-storage-workplace/upload-and-download:
+  en: 69cb8b72584813c6
+  zh: 92721bc2e28f8288
+/deepseek-ai-dsh-storage-workplace/durability-and-recovery:
+  en: 5657377944f5d5ce
+  zh: ce21a20a8b40ecd1
+/deepseek-ai-dsh-storage-workplace/team-library:
+  en: 551fc9e4264ade35
+  zh: 994d28e8a26e366c
+/deepseek-ai-dsh-storage-workplace/app-publishing:
+  en: 91e4173226a20422
+  zh: 26ae8cacf7222c0e
+/deepseek-ai-dsh-storage-workplace/extension-distribution:
+  en: 78d705034d88a8b9
+  zh: 78cbaba79c993bc4
+/deepseek-ai-dsh-storage-workplace/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-storage-workplace/model-experience/object-storage:
+  en: 321c56dc6689ec16
+  zh: 2d31860c3b4e66f8
+/deepseek-ai-dsh-storage-workplace/model-experience/object-storage/what-the-model-sees:
+  en: 4d05bd852e8b8071
+  zh: 3a1dec6191eaec5c
+/deepseek-ai-dsh-storage-workplace/model-experience/object-storage/token-effect:
+  en: 1c4ec1bfa2a30451
+  zh: f83d5b59eff74182
+/deepseek-ai-dsh-storage-workplace/model-experience/object-storage/kv-cache-effect:
+  en: 66701b027da3d45a
+  zh: b75acac29a87d1c4
+/deepseek-ai-dsh-storage-workplace/known-limitations-and-deferred-work:
+  en: 0b1b5145e6dcf16c
+  zh: 30936682c466b631
+/deepseek-ai-dsh-storage-workplace/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

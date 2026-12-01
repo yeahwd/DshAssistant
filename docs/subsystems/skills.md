@@ -244,6 +244,71 @@ The model-facing `skill({ name })` tool validates the kebab-case name, finds the
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
+<a id="ctxofficeskills--officeskills"></a>
+
+### `ctx.officeSkills` — `OfficeSkills`
+
+Owner-only management of instruction bundles; importing never installs executable plugins.
+
+```ts cordis-catalog
+/** Read managed versions and the selected workspace's existing catalog.
+ * @param workspaceId Existing workspace, or user-level discovery when omitted.
+ * @returns Availability and concrete missing prerequisites.
+ */
+@Remote async list(workspaceId?: WorkspaceId): Promise<OfficeSkillCatalog>
+
+/** Read instructions, including disabled managed entries.
+ * @param name Skill invocation name.
+ * @param workspaceId Workspace for read-only external skill discovery.
+ * @param id Managed identity when viewing a library row; omission reads the winning external catalog entry.
+ * @returns Saved or externally supplied instructions, if present.
+ */
+@Remote async detail(name: string, workspaceId?: WorkspaceId, id?: OfficeSkillId): Promise<string | undefined>
+
+/** Inspect a bounded local copy without installing or executing it.
+ * @param path Absolute Host directory or SKILL.md path.
+ * @returns Static risk indicators and current missing prerequisites; no findings does not establish safety.
+ */
+@Remote async inspect(path: string): Promise<SkillInspection>
+
+/** Read retained instructions without changing the selected version.
+ * @param id Managed library identity.
+ * @returns All installed versions in ascending order, including removed records.
+ */
+@Remote history(id: OfficeSkillId): SkillHistoryEntry[]
+
+/** Import an explicit local bundle under its declared skill name.
+ * @param path Absolute Host directory or SKILL.md path chosen by the owner.
+ * @returns Durable library identity.
+ */
+@Remote async import(path: string): Promise<OfficeSkillId>
+
+/** Validate a replacement before changing the installed version.
+ * @param id Library identity.
+ * @param revision Conflict token.
+ * @param path Absolute replacement bundle path; its invocation name must match.
+ * @returns Newly installed version number; failures retain the previous version.
+ */
+@Remote async update(id: OfficeSkillId, revision: number, path: string): Promise<number>
+
+/** Change future catalog visibility without deleting files.
+ * @param id Library identity.
+ * @param revision Conflict token.
+ * @param enabled Whether invocation is allowed when prerequisites are ready.
+ */
+@Remote async setEnabled(id: OfficeSkillId, revision: number, enabled: boolean): Promise<void>
+
+/** Remove future availability while retaining historical resource versions.
+ * @param id Library identity.
+ * @param revision Conflict token.
+ */
+@Remote async delete(id: OfficeSkillId, revision: number): Promise<void>
+```
+
+Types: [WorkspaceId](workspace.md)
+
+Source: [`packages/skill/office-skills/src/index.ts`](../../packages/skill/office-skills/src/index.ts)
+
 <a id="ctxsessionskillcatalog--sessionskillcatalog"></a>
 
 ### `ctx.sessionSkillCatalog` — `SessionSkillCatalog`
@@ -294,6 +359,12 @@ registerProvider(create: (control: SkillProviderControl) => SkillProvider): () =
  */
 register(skill: SkillRegistration): () => void
 
+/** Limit skill discovery and loading in this scope and its descendants.
+ * @param names Allowed skill names; an empty list hides every skill.
+ * @returns The lifecycle-owned disposer restoring the preceding policy.
+ */
+restrict(names: readonly string[]): () => void
+
 /**
  * List invocation-neutral skill summaries for a workspace. Consumers apply
  * model or user invocation policy at their operational boundary. Lookup
@@ -326,6 +397,26 @@ async get(name: string, options: SkillViewOptions = {}): Promise<SkillDefinition
 ```
 
 Source: [`packages/skill/skill/src/index.ts`](../../packages/skill/skill/src/index.ts)
+
+<a id="office-skills-events"></a>
+
+### `office-skills/*` events
+
+<a id="office-skillschanged--emit"></a>
+
+#### `office-skills/changed` — emit
+
+The managed library committed a mutation.
+
+```ts cordis-catalog
+/** The managed library committed a mutation.
+ * @mode emit
+ * @param change Changed library identity.
+ */
+'office-skills/changed'(change: { readonly id: OfficeSkillId }): void
+```
+
+Source: [`packages/skill/office-skills/src/types.ts`](../../packages/skill/office-skills/src/types.ts)
 
 <a id="skills-events"></a>
 

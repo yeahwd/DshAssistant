@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 Use `dsh-fs-local` to read, list, watch, write, edit, patch, delete, and move files on the host. Relative paths use a configurable base; absolute paths and parent traversal remain unrestricted. Aliases share one identity. Optional guards reject stale versions, and text publication preserves permissions. Moves can also apply hunks and report a published destination separately from source removal. Use `fs-sandbox` when mutations need confinement.
 
+Binary export uses atomic create-if-absent publication under the destination lock.
+
 ## Table of Contents
 
 - [Use this package](#use-this-package)

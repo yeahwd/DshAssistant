@@ -1,0 +1,18 @@
+- main:
+  - heading "组织账号" [level=1]
+  - paragraph: 账号 · rita 所属组织 · north
+  - button "退出登录"
+  - heading "成员" [level=2]
+  - list:
+    - listitem: rita · 管理员 · 有效
+    - listitem:
+      - text: sam · 成员 · 已撤权
+      - button "恢复访问"
+  - button "下载成员名单"
+  - heading "管理记录" [level=2]
+  - list:
+    - listitem: rita · 撤销访问 · sam · 已应用 · {{time}}
+  - heading "注销账号" [level=2]
+  - text: 输入本人账号名称以确认注销
+  - textbox "输入本人账号名称以确认注销"
+  - button "注销账号"

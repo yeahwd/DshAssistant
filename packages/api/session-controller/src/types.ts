@@ -7,7 +7,7 @@ import type {
 } from '@deepseek-ai/dsh-attachment'
 import type { Branded } from '@deepseek-ai/dsh-brand'
 import type { LlmAttemptId, MessageId } from '@deepseek-ai/dsh-llm/brand'
-import type { LlmModelBadge, TextBlock } from '@deepseek-ai/dsh-llm'
+import type { LlmModelBadge, LlmModelInfo, TextBlock } from '@deepseek-ai/dsh-llm'
 import type { SessionId, SessionSeq, SessionSeqCursor } from '@deepseek-ai/dsh-session/types'
 import type { SessionProjectionMap, SessionProjectionSummaryExcluded, SessionProjectionSummaryValues } from '@deepseek-ai/dsh-session-projection/types'
 import type { Principal } from '@deepseek-ai/dsh-typert-protocol'
@@ -16,6 +16,8 @@ import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 
 declare module '@deepseek-ai/dsh-session-projection/types' {
   interface SessionProjectionMap {
+    /** Latest recorded turn outcome; null before a turn starts. Live running state is separate. */
+    sessionOutcome: SessionOutcome
     /** Eligible latest failed turn/end for an empty prompt, or null. */
     conversationContinuation: SessionSeq | null
     /** Persisted facts used to summarize a Session without activating it. */
@@ -28,6 +30,9 @@ declare module '@deepseek-ai/dsh-session-projection/types' {
     imageLimits: SessionProjectionSummaryExcluded<ImageAttachmentLimits>
   }
 }
+
+/** Latest recorded turn result; missing projection data never implies successful completion. */
+export type SessionOutcome = 'completed' | 'stopped' | 'failed' | 'blocked' | 'limited' | 'incomplete' | null
 
 /** Persisted hints used to summarize a cold Session. */
 export interface SessionListMetadata {
@@ -109,6 +114,10 @@ export interface ModelReasoning {
 
 /** One model displayed inside its provider group. */
 export interface ModelCatalogModel {
+  /** Exact-route input types; omission means unknown. */
+  readonly inputModalities?: LlmModelInfo['inputModalities']
+  /** Combined input/output context capacity in tokens, when known. */
+  readonly contextWindow?: number
   readonly id: string
   readonly name: string
   readonly description?: string

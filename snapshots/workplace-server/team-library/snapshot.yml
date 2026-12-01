@@ -1,0 +1,9 @@
+version: 1
+scenario: team-library
+profile: workplace-server
+composition: workplace-server
+recording: authored
+platform: posix
+header:
+  class: team-library
+  pin: true

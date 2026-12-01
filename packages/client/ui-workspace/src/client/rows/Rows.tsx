@@ -40,7 +40,7 @@ type RowTranslate = WorkspaceBrowserProps['t']
 /**
  * Child-seat renderer threaded from the browser root: the row's action lists,
  * its leading and trailing decorations, and its hover-card section. The leading
- * seat is rendered only while the row's primary state is idle, so a status dot and a
+ * seat is rendered only when the row has no status indicator, so a status dot and a
  * leading occupant never share the row; the hover seat only while the row's
  * card is open.
  */
@@ -380,7 +380,7 @@ interface SessionStatus {
  * outranks completion reminders.
  */
 function sessionStatuses(
-  node: Pick<SessionNode, 'pendingInteraction' | 'running' | 'runningSubagentCount' | 'completed'>,
+  node: Pick<SessionNode, 'pendingInteraction' | 'running' | 'runningSubagentCount' | 'completed' | 'outcome'>,
   t: RowTranslate,
 ): readonly [SessionStatus, ...SessionStatus[]] {
   const subagents: SessionStatus | undefined = node.runningSubagentCount === 0
@@ -427,7 +427,22 @@ function sessionStatuses(
     return subagents === undefined ? [primary] : [primary, subagents]
   }
   if (subagents !== undefined) return [subagents]
-  if (node.completed) return [{ state: 'done', label: t('status.completed') }]
+  switch (node.outcome) {
+    case 'failed': return [{ state: 'error', label: t('status.failed') }]
+    case 'blocked': return [{ state: 'warning', label: t('status.blocked') }]
+    case 'limited': return [{ state: 'warning', label: t('status.limited') }]
+    case 'incomplete': return [{ state: 'warning', label: t('status.incomplete') }]
+    case 'stopped': return [{ state: 'idle', label: t('status.stopped') }]
+    case 'completed':
+      if (node.completed) return [{ state: 'done', label: t('status.completed') }]
+      break
+    case null:
+    case undefined:
+      if (node.completed) return [{ state: 'idle', label: t('status.updated') }]
+      break
+    /* v8 ignore next -- closed SessionOutcome union */
+    default: return assertNever(node.outcome)
+  }
   return [{ state: 'idle', label: t('status.idle') }]
 }
 
@@ -534,7 +549,7 @@ export function SearchResultItem({
             archived rows it stays blank — the grayed row carries the
             archived look. */}
         <span className={css.slot}>
-          {!result.archived && primaryStatus.state !== 'idle' && (
+          {!result.archived && (primaryStatus.state !== 'idle' || result.outcome === 'stopped' || result.completed) && (
             <SessionStatusDots statuses={statuses} />
           )}
         </span>
@@ -623,7 +638,7 @@ export function SessionNodeItem({
   const selected = node.id === currentId
   const statuses = sessionStatuses(node, t)
   const primaryStatus = statuses[0]
-  const showStatus = primaryStatus.state !== 'idle'
+  const showStatus = primaryStatus.state !== 'idle' || node.outcome === 'stopped' || node.completed
   // Archived rows hold their in-place grayed slot, so manual reorder cannot
   // move them. Pinned rows drag within the pinned block: the browser gates
   // their drop targets to fellow pinned rows.

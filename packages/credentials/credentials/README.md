@@ -156,6 +156,8 @@ Read these pages when the package-level contract is not enough. They move from t
 
 -----
 
+Providers supporting conditional record deletion evaluate the predicate and remove the matched record in one exclusive mutation. Providers without that capability report an error so the caller can retain a pending cleanup.
+
 <a id="model-experience"></a>
 ## Model Experience
 

@@ -1,0 +1,9 @@
+version: 1
+scenario: metering
+profile: workplace-server
+composition: workplace-server
+recording: authored
+platform: posix
+header:
+  class: metering
+  pin: true

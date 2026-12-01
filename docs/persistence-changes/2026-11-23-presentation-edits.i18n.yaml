@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-11-23-presentation-edits.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-11-23-presentation-edits.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-11-23-presentation-edits:
+  en: c6be6e074659b50d
+  zh: d84f545fed514611
+/2026-11-23-presentation-edits/summary:
+  en: 306ec0faa11d2726
+  zh: 7cb80e3a2d39936f
+/2026-11-23-presentation-edits/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-11-23-presentation-edits/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-11-23-presentation-edits/compatibility:
+  en: eec6cf515f3d879b
+  zh: 439532e10eadb0ba
+/2026-11-23-presentation-edits/verification:
+  en: f84b9a7c8898383f
+  zh: e488304fe59a2d9f
+/2026-11-23-presentation-edits/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

@@ -1,0 +1,27 @@
+- region "Experts":
+  - heading "Experts" [level=1]
+  - paragraph: Save role instructions and capabilities for repeatable tasks.
+  - button "Back to task"
+  - text: Task workspace
+  - combobox "Task workspace":
+    - option "workspace" [selected]
+  - button "Create expert" [disabled]
+  - button "Refresh"
+  - paragraph: Saving creates a new version. Existing tasks keep their selected version, even after this expert is disabled or deleted.
+  - text: Name
+  - textbox "Name": Writing expert
+  - text: Role instructions
+  - textbox "Role instructions": "Write concise reports. Preserve {{literal}}. Keep the requested audience and assumptions explicit when writing a long document."
+  - checkbox "Read and modify workspace files" [checked]
+  - text: Read and modify workspace files
+  - checkbox "Run shell commands"
+  - text: Run shell commands
+  - paragraph: Skill and connection choices reference existing installations. Their contents and availability can change independently. Shell access can invoke other local programs.
+  - group "Skills":
+    - text: Skills
+    - paragraph: No installed skills in this workspace.
+  - group "Connections":
+    - text: Connections
+    - paragraph: No configured connections.
+  - button "Save version"
+  - button "Cancel"

@@ -1,0 +1,37 @@
+- region "资料库与搜索":
+  - heading "资料库与搜索" [level=1]
+  - paragraph: 导入项目资料，统一检索资料库来源和会话内容
+  - button "返回会话"
+  - text: 资料库所属项目
+  - combobox "资料库所属项目":
+    - option "请选择项目"
+    - option "{{workspace}}" [selected]
+  - paragraph: 支持 UTF-8 的 .txt、.md、.csv 和有效 .json，文件保留在原位置；其他格式会显示索引未完成
+  - paragraph: 每次搜索都会重新检查访问权限和文件内容。结果对应上次搜索；打开引用会再次校验，旧会话摘录仍属于历史记录
+  - text: 项目内相对文件路径
+  - textbox "项目内相对文件路径": delivery.md
+  - text: 分类
+  - textbox "分类": 交付计划与需要换行展示的较长分类
+  - button "导入或更新分类"
+  - button "刷新索引"
+  - text: 搜索关键词
+  - textbox "搜索关键词": Copper
+  - button "搜索资料库与会话"
+  - heading "资料库 / 文件" [level=2]
+  - article:
+    - heading "delivery.md" [level=3]
+    - paragraph: 第 2 行 · 交付计划与需要换行展示的较长分类
+    - paragraph: Copper delivery is Friday.
+    - button "验证引用"
+  - heading "delivery.md" [level=2]
+  - paragraph: 第 2 行
+  - paragraph: Copper delivery is Friday.
+  - paragraph: "内容版本: 161d6885d58d173dac3d3980bafc68b32c148553617957f068b75d8b001d2a66"
+  - button "关闭引用"
+  - heading "会话（所有可访问项目）" [level=2]
+  - paragraph: 没有匹配的会话
+  - heading "已登记来源" [level=2]
+  - article:
+    - heading "delivery.md" [level=3]
+    - paragraph: 交付计划与需要换行展示的较长分类 · 已索引
+    - button "移出资料库"

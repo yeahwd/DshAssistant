@@ -6,6 +6,7 @@
  * @module @deepseek-ai/dsh-llm
  */
 
+import Schema from '@deepseek-ai/schemastery'
 import { Context } from '@deepseek-ai/cordis'
 import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import { deepFreeze } from '@deepseek-ai/dsh-util-values'
@@ -57,6 +58,8 @@ export type { ConfigureCall, LlmCallConfig, LlmCallConfigAdapterDefaults, LlmCal
 declare module '@deepseek-ai/cordis' {
   interface Context {
     llm: LlmRuntime
+    /** Trusted policy decision for the final provider and model selected for dispatch. */
+    modelAdmission: { allows(session: GenerateOptions['sessionId'], provider: string, model: string): boolean }
   }
 
   interface Events {
@@ -347,6 +350,12 @@ export interface DirectoryRegistrationHandle {
   replace(entries: readonly LlmConfigurableProvider[]): void
 }
 
+/** Optional provider-dispatch authorization. */
+export interface Config {
+  /** Reject dispatch when a trusted host policy is missing or denies the route. */
+  requireAdmission?: boolean
+}
+
 /**
  * The abstract `llm` service: an adapter registry plus a streaming model-call
  * API, interceptable via the `llm/stream` waterfall.
@@ -359,7 +368,9 @@ export class LlmRuntime extends TypertRemoteService {
     (request: LlmModelDiscoveryRequest, signal?: AbortSignal) => Promise<readonly LlmDiscoveredModel[]>
   >()
 
-  constructor(ctx: Context) {
+  static Config = Schema.object({ requireAdmission: Schema.boolean().default(false) })
+
+  constructor(ctx: Context, private readonly config: Config = {}) {
     super(ctx, 'llm')
   }
 
@@ -1118,6 +1129,9 @@ export class LlmRuntime extends TypertRemoteService {
           ...projectedTools.tools === undefined ? {} : { tools: projectedTools.tools as ToolSchema[] },
         }
         if (Object.isFrozen(resolvedOptions)) deepFreeze(projectedOptions)
+      }
+      if (this.config.requireAdmission && !this.ctx.get('modelAdmission')?.allows(options.sessionId, resolvedConfig.provider, resolvedConfig.model)) {
+        throw new LlmError('Organization policy denied this model request', 'AUTH')
       }
       const stream = dispatch(this.forAdapter(projectedOptions, adapter))
       iterator = stream[Symbol.asyncIterator]()

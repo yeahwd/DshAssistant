@@ -261,3 +261,4 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     throw new Error(`mcp-client(${config.serverName}): initial connection or tool synchronization failed`, { cause: outcome.error })
   }
 }
+export { restrictServerInstructions } from './server-context.ts'

@@ -1,0 +1,46 @@
+/** Library-owned page copy and safe recovery instructions. */
+export const en = {
+  collaboration: 'Team and Agent collaboration',
+  title: 'Library and search', subtitle: 'Import workspace text, then search library sources and conversations.',
+  workspace: 'Library workspace', choose: 'Choose a workspace', path: 'Relative file path', category: 'Category',
+  import: 'Import or update category', refresh: 'Refresh index', remove: 'Remove from library', cancel: 'Cancel',
+  confirm: 'Remove this registration? The original file and conversation history are kept.',
+  formats: 'UTF-8 .txt, .md, .csv and valid .json are supported. Files stay in their original location. Other formats remain incomplete.',
+  freshness: 'Search rechecks access and file content. Results describe the last search. Open a citation to revalidate it; old conversation excerpts remain historical.',
+  query: 'Search keywords', search: 'Search library and conversations', sources: 'Registered sources', library: 'Library / files', sessions: 'Conversations (all accessible workspaces)',
+  empty: 'No sources imported in this workspace.', noHits: 'No matching authorized sources.', noSessions: 'No matching conversations.',
+  incomplete: 'Some sources are not indexed. Results are incomplete.', truncated: 'More results exist; narrow your keywords.', indexed: 'Indexed',
+  'issue.missing': 'Index incomplete: file is missing', 'issue.forbidden': 'Index incomplete: access denied',
+  'issue.invalid': 'Index incomplete: invalid or corrupt file', 'issue.unsupported': 'Index incomplete: unsupported file type',
+  'issue.too-large': 'Index incomplete: file or line exceeds the limit', 'issue.changed': 'Index incomplete: file changed while reading',
+  'issue.unavailable': 'Index incomplete: provider unavailable',
+  failed: 'Could not finish. Refresh before retrying; your input is kept.',
+  citationFailed: 'This citation could not be verified. The file may have changed, been removed, or lost access. Search again.',
+  open: 'Verify citation', close: 'Close citation', line: 'Line {line}', version: 'Content version',
+  back: 'Back to conversation', openSession: 'Open conversation', noCategory: 'Uncategorized',
+  imported: 'Registration saved. Check its indexing state below.', removed: 'Registration removed; the original file is kept.',
+} as const
+/** Locale keys owned by the library browser. */
+export type LibraryLocaleKey = keyof typeof en
+/** Chinese copy shares the complete English key set. */
+export const zh: Record<LibraryLocaleKey, string> = {
+  collaboration: '多人多 Agent 协作',
+  title: '资料库与搜索', subtitle: '导入项目资料，统一检索资料库来源和会话内容',
+  workspace: '资料库所属项目', choose: '请选择项目', path: '项目内相对文件路径', category: '分类',
+  import: '导入或更新分类', refresh: '刷新索引', remove: '移出资料库', cancel: '取消',
+  confirm: '移除此来源？原文件和会话历史会保留',
+  formats: '支持 UTF-8 的 .txt、.md、.csv 和有效 .json，文件保留在原位置；其他格式会显示索引未完成',
+  freshness: '每次搜索都会重新检查访问权限和文件内容。结果对应上次搜索；打开引用会再次校验，旧会话摘录仍属于历史记录',
+  query: '搜索关键词', search: '搜索资料库与会话', sources: '已登记来源', library: '资料库 / 文件', sessions: '会话（所有可访问项目）',
+  empty: '这个项目尚未导入资料', noHits: '没有匹配且有权访问的来源', noSessions: '没有匹配的会话',
+  incomplete: '部分来源尚未完成索引，当前结果不完整', truncated: '还有更多结果，请缩小关键词范围', indexed: '已索引',
+  'issue.missing': '索引未完成：文件不存在', 'issue.forbidden': '索引未完成：无访问权限',
+  'issue.invalid': '索引未完成：文件无效或损坏', 'issue.unsupported': '索引未完成：暂不支持此格式',
+  'issue.too-large': '索引未完成：文件或单行超出限制', 'issue.changed': '索引未完成：读取时文件发生变化',
+  'issue.unavailable': '索引未完成：提供者不可用',
+  failed: '操作未完成，请先刷新再重试；已保留输入',
+  citationFailed: '无法验证此引用，文件可能已修改、移除或失去访问权限，请重新搜索',
+  open: '验证引用', close: '关闭引用', line: '第 {line} 行', version: '内容版本',
+  back: '返回会话', openSession: '打开会话', noCategory: '未分类',
+  imported: '已保存来源登记，请查看下方索引状态', removed: '已移出资料库，原文件仍保留',
+}

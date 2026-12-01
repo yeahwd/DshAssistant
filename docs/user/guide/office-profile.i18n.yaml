@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for office-profile.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/office-profile.md
+/start-a-separate-office-profile:
+  en: 5f4756d8bd341b3f
+  zh: 17504cbe586b5dc8
+/start-a-separate-office-profile/create-and-install:
+  en: a7c63a460ca55ea3
+  zh: 803a26de62efa0a0
+/start-a-separate-office-profile/manage-tasks-and-projects:
+  en: b33643f45d7de364
+  zh: c72a195c648f5e45
+/start-a-separate-office-profile/save-and-reuse-experts:
+  en: 7b210a246400b2e7
+  zh: 85eca05b0258d756
+/start-a-separate-office-profile/import-and-manage-skills:
+  en: f782ca7f7f88ec16
+  zh: 967128964fec6209
+/start-a-separate-office-profile/try-the-overlay:
+  en: 8f2fa05adc6fe5ca
+  zh: 5e669dbf85b55f42
+/start-a-separate-office-profile/disable-or-remove:
+  en: cf83525e2f761452
+  zh: 8c4dc9e543c64f12
+/start-a-separate-office-profile/deploy-and-recover-a-single-host-workplace:
+  en: 8dda816048d3944a
+  zh: 436523fa480d5dad

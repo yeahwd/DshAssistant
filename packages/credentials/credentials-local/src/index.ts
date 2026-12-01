@@ -711,20 +711,26 @@ export class LocalCredentialProvider extends CredentialProvider {
   }
 
   override async deleteRecord(key: CredentialKey): Promise<void> {
+    await this.deleteMatchingRecord(key,()=>true)
+  }
+
+  override async deleteMatchingRecord(key: CredentialKey,matches:(record:CredentialRecord)=>boolean): Promise<boolean> {
     if (this.isClosed()) throw new Error(`credentials-local is disposed: cannot delete "${key}"`)
-    await this.enqueue(async () => {
+    return this.enqueue(async () => {
       if (this.isClosed()) {
         throw new Error(`credentials-local was disposed before the queued "${key}" delete ran`)
       }
       await mkdir(dirname(this.spec.filename), { recursive: true, mode: 0o700 })
-      await withFileLock(this.spec.filename, async () => {
+      return withFileLock(this.spec.filename, async () => {
         await this.reconcileFromDisk()
-        if (!this.records.has(key)) return
+        const current=this.records.get(key)
+        if (!current || !matches(current)) return false
         const nextText = renderRecord(this.text, key, undefined)
         await writeFileAtomic(this.spec.filename, nextText, { mode: 0o600, dirMode: 0o700 })
         this.text = nextText
         this.records.delete(key)
         this.notifyRecordUpdated(key)
+        return true
       }, { waitMs: DOCUMENT_LOCK_WAIT_MS })
     })
   }

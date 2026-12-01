@@ -1,0 +1,16 @@
+.editor { font: 14px/1.5 var(--dsw-font-family, sans-serif); display: flex; flex-direction: column; gap: 12px; overflow: auto; min-width: 0; width: 100%; height: 100%; padding: 16px; box-sizing: border-box; color: var(--dsw-alias-label-primary); }
+.editor p, .editor h3, .editor pre { margin: 0; }
+.editor h3 { font: inherit; font-weight: 600; }
+.editor label, .review { display: grid; gap: 8px; }
+.editor input, .text, .editor button { border: 1px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-base); color: inherit; padding: 7px 10px; font: inherit; }
+.text { flex: 1 0 12em; min-height: 12em; resize: vertical; font-family: monospace; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tools button:disabled { opacity: .55; }
+.editor pre { padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--dsw-alias-interactive-bg-hover); }
+@media (pointer: coarse) { .editor button { min-height: 44px; } .editor input, .text { font-size: 16px; } }
+.wordFrame { border: 0; flex: 1 0 18rem; min-height: 18rem; width: 100%; }
+.sheetGrid { overflow: auto; max-height: 14rem; }
+.sheetGrid table { border-collapse: collapse; width: 100%; }
+.sheetGrid td, .sheetGrid th { padding: 4px 8px; text-align: left; overflow-wrap: anywhere; border-bottom: 1px solid var(--dsw-alias-settings-card-stroke); }
+.slidePreview { width: 100%; height: clamp(18rem, 45vh, 40rem); border: 1px solid var(--dsw-alias-settings-card-stroke); }
+.editor .layoutCheck { display: flex; align-items: center; gap: 8px; }

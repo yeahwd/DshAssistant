@@ -2,7 +2,7 @@
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
-import SessionStore from '@deepseek-ai/dsh-session'
+import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
 import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
 import TypertGateway from '@deepseek-ai/dsh-api-gateway'
 import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
@@ -14,6 +14,12 @@ import { openWorkspace, type Harness } from './harness.ts'
 
 let harness: Harness
 let rpc: ReturnType<typeof createWebConnectionRpc>
+
+declare module '@deepseek-ai/dsh-typert-protocol' {
+  interface PrincipalMap {
+    'workspace-file-reader': { readonly kind: 'workspace-file-reader' }
+  }
+}
 
 beforeEach(async () => {
   harness = await openWorkspace('dsh-workspace-binary-rpc-')
@@ -44,6 +50,44 @@ it('returns complete binary contents through the ordinary Remote endpoint', asyn
   await writeFile(join(harness.workspace, '字节.bin'), data)
   expect(await read('字节.bin', {})).toMatchObject({ ok: true, value: { offset: 0, eof: true, bytes: 4, data } })
   expect(harness.ctx.get('agents')).toBeUndefined()
+})
+
+it('rejects stale exports over the binary Remote without returning file bytes', async () => {
+  await writeFile(join(harness.workspace, 'file'), 'old')
+  const selected = await harness.ctx.workspaceFiles.stat(harness.scope, 'file', new AbortController().signal)
+  expect(await read('file', { expectedVersion: selected.version })).toMatchObject({ ok: true, value: { data: new Uint8Array(Buffer.from('old')) } })
+  await writeFile(join(harness.workspace, 'file'), 'new!')
+  const rejected = await read('file', { expectedVersion: selected.version })
+  expect(rejected).toMatchObject({ ok: false, error: { code: 'workspace-file/changed', details: { path: 'file' } } })
+  expect(rejected).not.toHaveProperty('value')
+})
+
+it('denies a different Session before reading files and confines directory traversal on the Host', async () => {
+  await writeFile(join(harness.workspace, 'file'), 'safe')
+  const ctx = harness.ctx
+  const other = SessionId('other-workspace')
+  ctx.sessions.create(other, { meta: { cwd: harness.outside, origin: 'subagent' } })
+  ctx.remoteAccess.registerPolicy('workspace-file-reader', {
+    bindings: () => [{
+      role: { name: 'read files', resource: 'session', actions: ['workspaceFiles/readBytes', 'workspaceFiles/list'] },
+      resource: { kind: 'session', id: harness.scope.sessionId },
+    }],
+  })
+  const connection = ctx.get('connection') as HostConnectionService
+  const peer = connection.createPeer({ principal: { kind: 'workspace-file-reader' } })
+  const handler = connection.createSharedFetchHandler('/api')
+  const restricted = createWebConnectionRpc(async (path, init) => handler.fetch(new Request(new URL(path, 'http://host'), init), peer))
+  const readBytes = vi.spyOn(ctx.fs, 'readBytes')
+  expect(await restricted.call('/api', 'workspaceFiles/readBytes', {
+    args: { workspaceFileScopeId: other, path: 'file', options: {} },
+  })).toMatchObject({ ok: false, error: { code: 'remote-access/denied' } })
+  expect(readBytes).not.toHaveBeenCalled()
+  expect(await restricted.call('/api', 'workspaceFiles/list', {
+    args: { workspaceFileScopeId: harness.scope.sessionId, path: '..' },
+  })).toMatchObject({ ok: false, error: { code: 'workspace-file/outside-workspace' } })
+  expect(await restricted.call('/api', 'workspaceFiles/readBytes', {
+    args: { workspaceFileScopeId: harness.scope.sessionId, path: 'file', options: {} },
+  })).toMatchObject({ ok: true, value: { data: new Uint8Array(Buffer.from('safe')) } })
 })
 
 it.each([

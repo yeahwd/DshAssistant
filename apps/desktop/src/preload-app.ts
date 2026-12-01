@@ -1,3 +1,4 @@
+import type { OfficeMember, OfficeMemberBridge } from '@deepseek-ai/dsh-client-ui-office-home'
 import type { FileSaveResult } from '@deepseek-ai/dsh-client-ui-file-actions/types'
 /** Origin-scoped boot, native directory selection, host paths of picked files, and update presentation with native confirmation actions. */
 
@@ -87,7 +88,7 @@ function createProductApi(): DshDesktopProductApi {
 }
 
 if (location.protocol === `${SCHEME}:` && location.hostname === 'app') {
-  contextBridge.exposeInMainWorld('dshOnboarding', {
+  if (process.env.DSH_DESKTOP_AUTH_MODE !== 'workplace') contextBridge.exposeInMainWorld('dshOnboarding', {
     hasApiKey: () => ipcRenderer.invoke(DESKTOP_IPC.onboardingApiKey) as Promise<boolean>,
     setActive: (active: boolean) => { ipcRenderer.send(DESKTOP_IPC.onboardingActive, active) },
   })
@@ -114,7 +115,24 @@ if (location.protocol === `${SCHEME}:` && location.hostname === 'app') {
     ready: () => ipcRenderer.invoke(DESKTOP_IPC.boot) as Promise<unknown>,
     failed: (message: string) => ipcRenderer.invoke(DESKTOP_IPC.bootFailed, message) as Promise<void>,
   })
-  contextBridge.exposeInMainWorld('dshPlatform', {
+  if (process.env.DSH_DESKTOP_AUTH_MODE === 'workplace' && process.isMainFrame) {
+    const account: OfficeMemberBridge = {
+      watch(listener) {
+        let initial = true
+        const change = (_: Electron.IpcRendererEvent, member: OfficeMember | null): void => {
+          initial = false
+          listener(member)
+        }
+        ipcRenderer.on(DESKTOP_IPC.officeMemberChanged, change)
+        void ipcRenderer.invoke(DESKTOP_IPC.officeMember).then((member: OfficeMember) => {
+          if (initial) listener(member)
+        }, () => { if (initial) listener(null) })
+        return () => { initial = false; ipcRenderer.off(DESKTOP_IPC.officeMemberChanged, change) }
+      },
+    }
+    contextBridge.exposeInMainWorld('dshOfficeAccount', account)
+  }
+  if (process.env.DSH_DESKTOP_AUTH_MODE !== 'workplace') contextBridge.exposeInMainWorld('dshPlatform', {
     open: (page: 'usage' | 'top-up', bounds: { x: number; y: number; width: number; height: number }) => ipcRenderer.invoke(PLATFORM_IPC.open, page, bounds),
     setBounds: (bounds: { x: number; y: number; width: number; height: number }) => ipcRenderer.invoke(PLATFORM_IPC.bounds, bounds),
     close: () => ipcRenderer.invoke(PLATFORM_IPC.close),

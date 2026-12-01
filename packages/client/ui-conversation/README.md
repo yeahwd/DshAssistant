@@ -72,6 +72,8 @@ The root-scoped `conversation.hero.frame` hoc Slot wraps the scroll body in ever
 
 Below 768px, Web view tabs align with the header's 20px left inset. Desktop and wider Web windows retain the additional 8px tab inset.
 
+Standalone blank homes expose `conversation.hero.heading` (single, root) and `conversation.hero.footer` (list, root). An absent heading keeps the standard headline; the footer follows the resident composer. Embedded conversations do not render these positions. Oversized home content scrolls from its top rather than centering above the reachable scroll area. Product presentations can replace home copy and add supporting actions without replacing input state or the conversation factory.
+
 The shared image slot props keep display choices separate from durable references: `thumbnail` requests a contained attachment-list thumbnail, while `compact` requests a cropped gallery tile. An optional per-image `label` supplies the accessible display name; loading and cache identity still use the original attachment reference. `MessageImagesContentInput` adds optional complete `MessageImageLabels` for the root-scoped `conversation.images.content` Factory. Message, tool, and Factory inputs carry the view's authorized `loadImage` callback explicitly; loading and URL caching remain with the resource owner. [ui-attachment](../ui-attachment/README.md) provides this Factory and owns rendering and the lightbox.
 
 The composer uses a minimum 16px draft font on coarse-pointer devices to avoid focus-triggered browser zoom; larger font preferences still apply.

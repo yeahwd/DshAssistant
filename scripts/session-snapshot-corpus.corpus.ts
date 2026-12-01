@@ -21,7 +21,7 @@ import { assertSnapshotCorpusPolicy } from './session-snapshot-corpus-policy.ts'
 
 const repoRoot = resolve(import.meta.dirname, '..')
 const corpusRoot = join(repoRoot, 'snapshots')
-const profiles = ['acp', 'sdk', 'session', 'web'] as const
+const profiles = ['acp', 'sdk', 'session', 'web', 'workplace-server'] as const
 const snapshotAdapters = [
   'apps/web/tests/code-language.snapshot.ts',
   'apps/web/tests/message-feedback-protocol.snapshot.ts',
@@ -31,6 +31,17 @@ const snapshotAdapters = [
   'snapshots/acp/acp.snapshot.ts',
   'snapshots/sdk/sdk.snapshot.ts',
   'snapshots/session/headless.snapshot.ts',
+  'snapshots/web/office-automation.snapshot.ts',
+  'snapshots/web/office-connectors.snapshot.ts',
+  'snapshots/web/office-experts.snapshot.ts',
+  'snapshots/web/office-feishu.snapshot.ts',
+  'snapshots/web/office-library.snapshot.ts',
+  'snapshots/web/office-memory-extraction.snapshot.ts',
+  'snapshots/web/office-memory.snapshot.ts',
+  'snapshots/web/office-skills.snapshot.ts',
+  'snapshots/web/office.snapshot.ts',
+  'snapshots/web/workplace-identity.snapshot.ts',
+  'snapshots/workplace-server/team-library.snapshot.ts',
 ] as const
 
 interface Scenario {

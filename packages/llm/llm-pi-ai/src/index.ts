@@ -64,7 +64,7 @@ import { assertUsableApiKey, LlmError, resolveImageAttachmentAccess } from '@dee
 import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigurableProvider } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-fs'
 import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
-import { PiAiAdapter } from './adapter.ts'
+import { PiAiAdapter, type PiAiAdapterOptions } from './adapter.ts'
 import { authContextFrom, credentialStoreFrom } from './auth.ts'
 import { catalogProvider, catalogProviderIds } from './catalog.ts'
 import { assertServiceable, Config, resolveProfiles } from './config.ts'
@@ -78,7 +78,7 @@ import type { PiAiRequestHeaderContext } from './types.ts'
 export { PiAiAdapter } from './adapter.ts'
 export type { PiAiAdapterOptions } from './adapter.ts'
 export type { PiAiRequestHeaderContext } from './types.ts'
-export { Config } from './config.ts'
+export { Config, resolveProfiles } from './config.ts'
 export type {
   Options,
   PiAiCompatProfile,
@@ -116,6 +116,22 @@ declare module '@deepseek-ai/cordis' {
 }
 
 const NS = 'llm-pi-ai'
+
+/**
+ * Build an adapter for host-managed routes using the supplied per-request credential.
+ * @param ctx Host services for attachment and credential resolution.
+ * @param profiles Current route descriptions from the trusted catalog.
+ * @param resolveApiKey Scoped request credential.
+ * @returns An adapter with the same conversation and attachment support as configured pi-ai routes.
+ */
+export function managedPiAiAdapter(ctx: Context, profiles: () => ReadonlyMap<string, ResolvedPiAiProviderProfile>,
+  resolveApiKey: PiAiAdapterOptions['resolveApiKey']): PiAiAdapter {
+  return new PiAiAdapter({ profiles, resolveApiKey,
+    auth: { credentials: credentialStoreFrom(ctx), authContext: authContextFrom(ctx) },
+    resolveAttachments: () => ctx.get('attachments'),
+    resolveImageAccess: (attachments, ref) => resolveImageAttachmentAccess(attachments, hostPath => ctx.get('fs')?.processPathFromHostPath(hostPath), ref),
+  })
+}
 
 /**
  * The registry captures these per route; a change here must re-register.

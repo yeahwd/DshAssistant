@@ -157,6 +157,8 @@
     # Workspace commands and reconnect-safe projection over Typert Remote.
     - id: workspace-controller
       name: '@deepseek-ai/dsh-api-workspace-controller'
+      config:
+        documentsDirectory: !!js process.env.DSH_WORKSPACE_DOCUMENTS_DIRECTORY
 
     - id: cordis-host-runner
       name: '@deepseek-ai/dsh-cordis-host-runner'
